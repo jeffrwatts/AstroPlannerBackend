@@ -1,0 +1,10 @@
+# Architecture Decision Records
+
+Significant decisions are recorded here as short, numbered documents. Copy
+[`0000-template.md`](0000-template.md) to `NNNN-short-title.md` with the next free number.
+Decisions about the app are in the app repository's `docs/adr/`.
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-sky-images-in-a-cloud-storage-bucket.md) | Sky images in a Cloud Storage bucket | Proposed |

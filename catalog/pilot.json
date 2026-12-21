@@ -1,0 +1,64 @@
+{
+  "objects": [
+    {
+      "objectId": "m51",
+      "name": "Whirlpool Galaxy",
+      "raHours": 13.497975,
+      "decDegrees": 47.1951667
+    },
+    {
+      "objectId": "m42",
+      "name": "Orion Nebula",
+      "raHours": 5.5879111,
+      "decDegrees": -5.3896667
+    },
+    {
+      "objectId": "m31",
+      "name": "Andromeda Galaxy",
+      "raHours": 0.7123194,
+      "decDegrees": 41.2690556
+    },
+    {
+      "objectId": "ngc7822",
+      "name": "Question Mark Nebula",
+      "raHours": 0.0598194,
+      "decDegrees": 67.1616389
+    },
+    {
+      "objectId": "m78",
+      "name": "Caspar Ghost (M78)",
+      "raHours": 5.7793944,
+      "decDegrees": 0.0793056
+    },
+    {
+      "objectId": "m104",
+      "name": "Sombrero Galaxy",
+      "raHours": 12.6665083,
+      "decDegrees": -11.6230556
+    },
+    {
+      "objectId": "ngc3372",
+      "name": "Carina Nebula",
+      "raHours": 10.7523694,
+      "decDegrees": -59.8666944
+    },
+    {
+      "objectId": "m82",
+      "name": "Cigar Galaxy",
+      "raHours": 9.9313139,
+      "decDegrees": 69.6793889
+    },
+    {
+      "objectId": "rhoophiuchi",
+      "name": "Rho Ophiuchi Complex",
+      "raHours": 16.4264,
+      "decDegrees": -23.45
+    },
+    {
+      "objectId": "sh2-224",
+      "name": "Sh2-224",
+      "raHours": 5.455,
+      "decDegrees": 42.9666666667
+    }
+  ]
+}
