@@ -1,0 +1,74 @@
+name: Sky images
+
+# Makes the survey images the bucket does not have yet and uploads them (specs/sky-images.md,
+# ADR 0002). Started by hand; images already in the bucket are never replaced.
+
+on:
+  workflow_dispatch:
+    inputs:
+      catalog:
+        description: Catalog file of objects to cover
+        required: true
+        default: catalog/pilot.json
+
+concurrency:
+  group: sky-images
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    # Only main's copy of this workflow may act as the image job's Google Cloud identity.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write # exchanged for the sky-image-job service account (Workload Identity Federation)
+    env:
+      BUCKET: ${{ vars.SKY_IMAGE_BUCKET }}
+      CATALOG: ${{ inputs.catalog }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Make missing images
+        id: make
+        run: |
+          [[ "$CATALOG" =~ ^catalog/[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/"; exit 1; }
+          # The job exits 1 if any image failed; the images that worked are still uploaded below.
+          set +e
+          ./gradlew --no-configuration-cache :sky-images:run \
+            --args="$GITHUB_WORKSPACE/$CATALOG $GITHUB_WORKSPACE/out https://storage.googleapis.com/$BUCKET"
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Upload
+        run: |
+          if [ ! -d out ]; then echo "Nothing to upload."; exit 0; fi
+          # Images never change at a path, so phones and Google's edge may keep them for a year.
+          gcloud storage rsync out "gs://$BUCKET" --recursive --exclude='.*\.txt$' \
+            --content-type=image/jpeg --cache-control='public, max-age=31536000, immutable'
+          gcloud storage rsync out "gs://$BUCKET" --recursive --exclude='.*\.jpg$' \
+            --content-type='text/plain; charset=utf-8' --cache-control='public, max-age=3600'
+          { echo; echo "Uploaded:"; find out -type f | sed 's|^out/|- |'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Result
+        if: steps.make.outputs.status != '0'
+        run: |
+          echo "::error::Some images could not be made; see the table on the Summary page."
+          exit 1
