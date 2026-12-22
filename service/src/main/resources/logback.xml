@@ -1,0 +1,9 @@
+<configuration>
+    <!-- One line per event on stdout; Cloud Run sends it to Cloud Logging. -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>%level %logger{20} - %msg%n</pattern></encoder>
+    </appender>
+    <root level="INFO"><appender-ref ref="STDOUT"/></root>
+    <logger name="io.grpc" level="WARN"/>
+    <logger name="io.netty" level="WARN"/>
+</configuration>

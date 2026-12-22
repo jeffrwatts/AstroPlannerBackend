@@ -23,6 +23,25 @@ mirror), then NED, with timeouts and a circuit breaker per source
 ./gradlew :resolver:run --args="Wizard Nebula"
 ```
 
+## Lookup service
+
+`:service` is the Ktor service the app calls to find objects by name: `GET /v1/objects/resolve?name=`
+([`specs/openapi.yaml`](specs/openapi.yaml), [ADR 0004](docs/adr/0004-lookup-service-on-cloud-run.md)).
+It runs on Cloud Run and is deployed by the **Deploy lookup service** workflow on merges to `main`.
+
+Run it locally, with an in-memory store instead of Firestore:
+
+```
+./gradlew :service:run
+curl "http://localhost:8080/v1/objects/resolve?name=Wizard%20Nebula"
+```
+
+Pause outside lookups (only the catalog and earlier answers are used):
+
+```
+gcloud run services update lookup --region us-west1 --update-env-vars OUTSIDE_LOOKUPS=off
+```
+
 ## Build
 
 ```

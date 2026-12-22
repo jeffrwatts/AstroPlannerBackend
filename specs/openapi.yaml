@@ -1,0 +1,99 @@
+openapi: 3.1.0
+info:
+  title: AstroPlanner backend
+  version: "1"
+  description: >
+    The lookup service (AstroPlanner issue #64, phase 2). Positions are J2000, in degrees.
+servers:
+  - url: https://lookup-<hash>.us-west1.run.app
+paths:
+  /v1/objects/resolve:
+    get:
+      summary: Find an object by catalog ID or name
+      description: >
+        Answered from the app's catalog, then from earlier lookups, then from outside sources
+        (ADR 0003). Requests pass App Check (when enforced), then the per-install and per-address
+        limits, then name validation.
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: At most 64 characters from letters, digits, spaces and +-.'()[]_/*:
+          schema: { type: string, maxLength: 64 }
+          example: Wizard Nebula
+        - name: X-Firebase-AppCheck
+          in: header
+          required: false
+          description: Firebase App Check token. Required once App Check is enforced.
+          schema: { type: string }
+        - name: X-Install-Id
+          in: header
+          required: false
+          description: A random UUID the app creates once per install; used only for the per-install limit.
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Found.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResolveResponse" }
+        "404":
+          description: Every source answered and none knows the name.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResolveResponse" }
+        "503":
+          description: The sources could not answer, or outside lookups are paused. Try again later.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResolveResponse" }
+        "400":
+          description: The name is empty, too long or has characters no object name uses.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          description: App Check is enforced and the token is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Too many lookups from this install or address. See Retry-After (seconds).
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        "200": { description: ok }
+components:
+  schemas:
+    ResolveResponse:
+      type: object
+      required: [status, cached]
+      properties:
+        status: { type: string, enum: [found, notFound, unavailable] }
+        obj: { $ref: "#/components/schemas/Object" }
+        cached: { type: boolean, description: Answered without asking an outside service. }
+        message: { type: string, description: For unavailable; safe to show. }
+    Object:
+      type: object
+      required: [mainId, names, raDegrees, decDegrees, type, subType, source]
+      properties:
+        mainId: { type: string, example: SH 2-142 }
+        names: { type: array, items: { type: string } }
+        raDegrees: { type: number }
+        decDegrees: { type: number }
+        type: { type: string, enum: [galaxy, nebula, cluster, star, other] }
+        subType: { type: string, example: Emission Nebula }
+        sourceType: { type: string, description: The source's own classification, e.g. HII. }
+        source: { type: string, enum: [catalog, sesame, ned] }
+        catalogId: { type: string, description: Set when the object is in the app's catalog. }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }

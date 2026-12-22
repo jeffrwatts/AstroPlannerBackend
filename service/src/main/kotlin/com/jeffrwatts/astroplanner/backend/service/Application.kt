@@ -1,0 +1,124 @@
+package com.jeffrwatts.astroplanner.backend.service
+
+import com.google.cloud.firestore.FirestoreOptions
+import com.jeffrwatts.astroplanner.backend.resolver.NedResolver
+import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
+import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
+import com.jeffrwatts.astroplanner.backend.resolver.SesameResolver
+import com.jeffrwatts.astroplanner.backend.resolver.resolverHttpClient
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.install
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.origin
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.response.header
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
+import io.ktor.server.routing.routing
+import org.slf4j.LoggerFactory
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+
+fun main() {
+    val config = Config.fromEnvironment()
+    val client = resolverHttpClient()
+    val catalog = CatalogSource(client, config.catalogFeedUrl)
+    val store = config.firestoreProject
+        ?.let { FirestoreResolvedNameStore(FirestoreOptions.newBuilder().setProjectId(it).build().service) }
+        ?: InMemoryResolvedNameStore()
+    val service = ResolveService(
+        catalog = { catalog.current },
+        outside = ResolverChain(listOf(SesameResolver(client), NedResolver(client))),
+        store = store,
+        outsideLookups = config.outsideLookups,
+        outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),
+    )
+    val verifier = config.firebaseProjectNumber?.let { FirebaseAppCheckVerifier(it) } ?: AppCheckVerifier { AppCheckResult.Missing }
+    embeddedServer(CIO, port = config.port) {
+        catalog.start(this)
+        lookupApi(
+            service = service,
+            appCheck = verifier,
+            appCheckMode = config.appCheckMode,
+            installLimiter = RateLimiter(config.limits.perInstallPerHour, 1.hours),
+            addressLimiter = RateLimiter(config.limits.perAddressPerHour, 1.hours),
+        )
+    }.start(wait = true)
+}
+
+private val log = LoggerFactory.getLogger("LookupApi")
+private val INSTALL_ID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+const val INSTALL_ID_HEADER = "X-Install-Id"
+
+/**
+ * The HTTP API (specs/openapi.yaml). Each lookup passes, in order: App Check (per [appCheckMode]),
+ * the per-install and per-address limits, then name validation, before [ResolveService] sees it.
+ */
+fun Application.lookupApi(
+    service: ResolveService,
+    appCheck: AppCheckVerifier,
+    appCheckMode: AppCheckMode,
+    installLimiter: RateLimiter,
+    addressLimiter: RateLimiter,
+) {
+    install(ContentNegotiation) { json() }
+    install(CallLogging)
+    install(StatusPages) {
+        exception<Throwable> { call, cause ->
+            log.error("unhandled", cause)
+            call.respond(HttpStatusCode.InternalServerError, ErrorResponse("Something went wrong."))
+        }
+    }
+    routing {
+        get("/healthz") { call.respondText("ok") }
+
+        get("/v1/objects/resolve") {
+            if (appCheckMode != AppCheckMode.OFF) {
+                val result = appCheck.verify(call.request.headers[FirebaseAppCheckVerifier.HEADER])
+                if (result !is AppCheckResult.Valid) {
+                    if (appCheckMode == AppCheckMode.ENFORCE) {
+                        return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("This service answers AstroPlanner only."))
+                    }
+                    log.info("app check would refuse: {}", result)
+                }
+            }
+
+            val installId = call.request.headers[INSTALL_ID_HEADER]?.takeIf { INSTALL_ID.matches(it) }
+            val refusedFor = installId?.let { installLimiter.acquire(it) } ?: addressLimiter.acquire(call.clientAddress())
+            if (refusedFor != null) return@get call.tooMany(refusedFor)
+
+            val name = ObjectName.parse(call.request.queryParameters["name"].orEmpty())
+                ?: return@get call.respond(HttpStatusCode.BadRequest, ErrorResponse("Enter a catalog ID or name of up to ${ObjectName.MAX_LENGTH} characters."))
+
+            val response = service.resolve(name)
+            val status = when (response.status) {
+                ResolveResponse.Status.found -> HttpStatusCode.OK
+                ResolveResponse.Status.notFound -> HttpStatusCode.NotFound
+                ResolveResponse.Status.unavailable -> HttpStatusCode.ServiceUnavailable
+            }
+            call.respond(status, response)
+        }
+    }
+}
+
+/**
+ * The caller's address. Cloud Run appends the address it received the request from to
+ * `X-Forwarded-For`, after anything the caller put there, so only the last entry can be trusted.
+ */
+private fun ApplicationCall.clientAddress(): String =
+    request.headers[HttpHeaders.XForwardedFor]?.substringAfterLast(',')?.trim()?.takeIf { it.isNotEmpty() }
+        ?: request.origin.remoteHost
+
+private suspend fun ApplicationCall.tooMany(retryAfter: Duration) {
+    response.header(HttpHeaders.RetryAfter, retryAfter.inWholeSeconds.coerceAtLeast(1).toString())
+    respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many lookups; try again later."))
+}
