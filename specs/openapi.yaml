@@ -64,7 +64,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-  /healthz:
+  /health:
     get:
       summary: Liveness
       responses:
