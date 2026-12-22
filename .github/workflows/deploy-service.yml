@@ -1,0 +1,79 @@
+name: Deploy lookup service
+
+# Builds the lookup service's container and deploys it to Cloud Run (ADR 0004) when its code
+# changes on main, or by hand. The service is private (no unauthenticated access) until the app
+# sends App Check tokens.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - service/**
+      - resolver/**
+      - gradle/**
+      - "*.gradle.kts"
+      - .github/workflows/deploy-service.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-service
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGION: us-west1
+  SERVICE: lookup
+  IMAGE: us-west1-docker.pkg.dev/astroplanner-backend/backend/lookup
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # exchanged for the backend-deployer service account (Workload Identity Federation)
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test and build
+        run: ./gradlew :resolver:test :service:test :service:installDist
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f service/Dockerfile -t "$IMAGE:$GITHUB_SHA" .
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Deploy
+        env:
+          RUN_SERVICE_ACCOUNT: ${{ vars.GCP_RUN_SERVICE_ACCOUNT }}
+        run: |
+          # Limits that bound cost whatever the traffic: at most 2 instances, none when idle.
+          gcloud run deploy "$SERVICE" \
+            --image "$IMAGE:$GITHUB_SHA" \
+            --region "$REGION" \
+            --service-account "$RUN_SERVICE_ACCOUNT" \
+            --no-allow-unauthenticated \
+            --min-instances 0 --max-instances 2 \
+            --concurrency 20 --cpu 1 --memory 512Mi --timeout 30s \
+            --update-env-vars FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=off \
+            --quiet
+          gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)' \
+            | sed 's/^/Deployed: /' >> "$GITHUB_STEP_SUMMARY"
