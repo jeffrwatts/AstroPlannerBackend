@@ -35,8 +35,10 @@ services it asks, and it holds no personal data.
   4. A **global limit** on outside lookups (20 a minute) and a **kill switch**
      (`OUTSIDE_LOOKUPS=off`), with which only the catalog and Firestore answer.
   Limits are counted in memory per instance: no addresses or install IDs are stored.
-- **Private until App Check:** deployed without unauthenticated access. It becomes public in the
-  same change that turns on App Check in the app.
+- **Private until App Check:** first deployed without unauthenticated access. The app sends App
+  Check tokens from AstroPlanner PR #70 (its ADR 0025). Rollout: `APP_CHECK_MODE=monitor`, which
+  logs every outcome; then the owner grants `allUsers` the invoker role once (deploys leave the
+  service's IAM policy alone); then `enforce` once the logs show valid tokens from the Play build.
 - The API is specified in `specs/openapi.yaml`, versioned `/v1`.
 
 ## Consequences

@@ -66,14 +66,15 @@ jobs:
           RUN_SERVICE_ACCOUNT: ${{ vars.GCP_RUN_SERVICE_ACCOUNT }}
         run: |
           # Limits that bound cost whatever the traffic: at most 2 instances, none when idle.
+          # Who may call is not set here: deploys keep the service's IAM policy as it stands.
+          # Public access (allUsers as invoker) is granted once by the owner (ADR 0004).
           gcloud run deploy "$SERVICE" \
             --image "$IMAGE:$GITHUB_SHA" \
             --region "$REGION" \
             --service-account "$RUN_SERVICE_ACCOUNT" \
-            --no-allow-unauthenticated \
             --min-instances 0 --max-instances 2 \
             --concurrency 20 --cpu 1 --memory 512Mi --timeout 30s \
-            --update-env-vars FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=off \
+            --update-env-vars FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=monitor,FIREBASE_PROJECT_NUMBER=662528039437 \
             --quiet
           gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)' \
             | sed 's/^/Deployed: /' >> "$GITHUB_STEP_SUMMARY"
