@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 
 include(":sky-images")
+include(":resolver")
