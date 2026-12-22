@@ -84,12 +84,12 @@ fun Application.lookupApi(
         get("/v1/objects/resolve") {
             if (appCheckMode != AppCheckMode.OFF) {
                 val result = appCheck.verify(call.request.headers[FirebaseAppCheckVerifier.HEADER])
-                if (result !is AppCheckResult.Valid) {
-                    if (appCheckMode == AppCheckMode.ENFORCE) {
-                        return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("This service answers AstroPlanner only."))
-                    }
-                    log.info("app check would refuse: {}", result)
+                if (result !is AppCheckResult.Valid && appCheckMode == AppCheckMode.ENFORCE) {
+                    return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("This service answers AstroPlanner only."))
                 }
+                // Monitor mode logs every outcome, valid ones too, so the switch to enforce can be
+                // judged from the logs: which apps send valid tokens and how many calls would fail.
+                if (appCheckMode == AppCheckMode.MONITOR) log.info("app check: {}", result)
             }
 
             val installId = call.request.headers[INSTALL_ID_HEADER]?.takeIf { INSTALL_ID.matches(it) }
