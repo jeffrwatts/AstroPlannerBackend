@@ -13,6 +13,18 @@ bucket instead of rendered on request for every phone.
   images the bucket does not have yet, under `<out dir>`. The **Sky images** workflow runs it on
   `main` and uploads the result.
 
+## Name resolution
+
+`:resolver` turns a typed name into an object: our catalog first, then CDS Sesame (with its
+mirror), then NED, with timeouts and a circuit breaker per source
+([ADR 0003](docs/adr/0003-name-resolution-chain.md)). Try it against the real services:
+
+```
+./gradlew :resolver:run --args="Wizard Nebula"
+```
+
+## Build
+
 ```
 ./gradlew check
 ```

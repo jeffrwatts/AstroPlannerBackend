@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Sesame xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:noNamespaceSchemaLocation="https://vizier.cds.unistra.fr/xml/sesame_4x.xsd">
+<Target option="SNV">
+  <name>Wizard Nebula</name>
+  <!-- Q367496 #1 -->
+  <Resolver name="Sca=Simbad (CfA, via client/server)"><!--delay: 0ms [0] -->
+    <INFO>from cache</INFO>
+    <oid>124436</oid>
+    <otype>HII</otype>
+    <jpos>22:47:31.99 +58:02:53.9</jpos>
+    <jradeg>341.88333333</jradeg>
+    <jdedeg>58.04833333</jdedeg>
+    <oname>SH  2-142</oname>
+    <alias>NAME Wizard Nebula</alias>
+    <alias>LBN 511</alias>
+    <alias>LBN 107.04-00.97</alias>
+    <alias>SH 2-142</alias>
+    <nrefs>100</nrefs>
+  </Resolver>
+</Target>
+</Sesame>
+<!--- ====Done (2026-Dec-22,05:36:44z)==== -->

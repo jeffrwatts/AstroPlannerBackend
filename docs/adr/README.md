@@ -8,3 +8,4 @@ Decisions about the app are in the app repository's `docs/adr/`.
 |-----|-------|--------|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-sky-images-in-a-cloud-storage-bucket.md) | Sky images in a Cloud Storage bucket | Proposed |
+| [0003](0003-name-resolution-chain.md) | Name resolution through a chain of sources | Proposed |
