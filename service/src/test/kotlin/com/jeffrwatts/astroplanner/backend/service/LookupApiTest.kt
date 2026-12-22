@@ -92,6 +92,6 @@ class LookupApiTest {
     @Test
     fun healthCheck() = testApplication {
         api()
-        assertTrue(client.get("/healthz").bodyAsText() == "ok")
+        assertTrue(client.get("/health").bodyAsText() == "ok")
     }
 }

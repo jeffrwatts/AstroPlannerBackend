@@ -79,7 +79,7 @@ fun Application.lookupApi(
         }
     }
     routing {
-        get("/healthz") { call.respondText("ok") }
+        get("/health") { call.respondText("ok") }
 
         get("/v1/objects/resolve") {
             if (appCheckMode != AppCheckMode.OFF) {
