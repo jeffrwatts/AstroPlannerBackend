@@ -22,8 +22,9 @@ which an exact SIMBAD identifier match does not.
 `:resolver` turns a name into an object by asking sources in order, stopping at the first that
 finds it:
 
-1. **Our catalog** (the app's `dso.json`), in memory: no network, and the answer matches what the
-   app already shows.
+1. **Our catalog** (the app's catalog, `specs/catalog-v2.md`), in memory: no network, and the
+   answer matches what the app already shows. Matched by any designation or name, so Caldwell
+   numbers, which SIMBAD lacks, resolve here.
 2. **OpenNGC** (CC BY-SA 4.0), bundled with the service, in memory: every NGC and IC object and
    its addendum, matched by designation, Messier number, common name or other identifier.
 3. **SIMBAD**, asked directly through its script interface (which normalises names the way

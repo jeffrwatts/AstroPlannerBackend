@@ -12,7 +12,7 @@ import kotlinx.serialization.json.Json
 import kotlin.system.exitProcess
 
 const val USER_AGENT = "AstroPlanner (+https://github.com/jeffrwatts/AstroPlanner)"
-const val CATALOG_FEED_URL = "https://jeffrwatts.github.io/AstroPlannerData/mobile/dso.json"
+const val CATALOG_FEED_URL = "https://storage.googleapis.com/astroplanner-sky-images/catalog/v2/catalog.json"
 
 /** The chain in the order the service uses: our catalog, OpenNGC, then SIMBAD and NED. */
 fun defaultChain(client: HttpClient, catalog: CatalogResolver) =

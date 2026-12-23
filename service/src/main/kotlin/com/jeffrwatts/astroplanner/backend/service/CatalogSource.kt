@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * The app's catalog feed, loaded at start and refreshed every few hours. Until the first load
+ * The app's catalog (`specs/catalog-v2.md`, published to the bucket by `:catalog`), loaded at start and refreshed every few hours. Until the first load
  * succeeds the catalog is empty, and lookups go to the store and outside sources instead.
  */
 class CatalogSource(private val client: HttpClient, private val url: String) {
