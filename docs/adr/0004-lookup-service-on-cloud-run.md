@@ -38,7 +38,8 @@ services it asks, and it holds no personal data.
 - **Private until App Check:** first deployed without unauthenticated access. The app sends App
   Check tokens from AstroPlanner PR #70 (its ADR 0025). Rollout: `APP_CHECK_MODE=monitor`, which
   logs every outcome; then the owner grants `allUsers` the invoker role once (deploys leave the
-  service's IAM policy alone); then `enforce` once the logs show valid tokens from the Play build.
+  service's IAM policy alone); then `enforce` once the logs show valid tokens from the Play build (both done 2026-12-22: valid
+  tokens logged from the Play build, versionCode 152, and from a debug build).
 - The API is specified in `specs/openapi.yaml`, versioned `/v1`.
 
 ## Consequences

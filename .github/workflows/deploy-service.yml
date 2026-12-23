@@ -74,7 +74,7 @@ jobs:
             --service-account "$RUN_SERVICE_ACCOUNT" \
             --min-instances 0 --max-instances 2 \
             --concurrency 20 --cpu 1 --memory 512Mi --timeout 30s \
-            --update-env-vars FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=monitor,FIREBASE_PROJECT_NUMBER=662528039437 \
+            --update-env-vars FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=enforce,FIREBASE_PROJECT_NUMBER=662528039437 \
             --quiet
           gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)' \
             | sed 's/^/Deployed: /' >> "$GITHUB_STEP_SUMMARY"
