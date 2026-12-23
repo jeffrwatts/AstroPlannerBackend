@@ -10,39 +10,37 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Builds the catalog from the Picks and the lists, in that order:
- * 1. **Picks** (AstroPlannerData's `dso.json`) keep their id, name, position and type as curated.
- * 2. **Messier**, **Caldwell**, then the **selections** add objects, or add their designations
- *    and catalogs to an object already there under any of its designations.
+ * Builds the catalog from the lists (Messier, Caldwell, then the selections). Each list entry adds
+ * an object, or adds its designations and catalogs to an object already there under any of them.
  *
  * An object's data comes from OpenNGC when OpenNGC knows it, otherwise from the catalogue that
- * named it ([VizierTables]). Nothing is guessed: what can't be resolved is left out and listed
- * in the report.
+ * named it ([VizierTables]). Nothing is guessed: what can't be resolved is left out and listed in
+ * the report.
+ *
+ * Names are generated (the source's common name, else the best designation) unless `names.csv`
+ * gives one: see [applyNames].
  */
 class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: VizierTables) {
 
     private class Draft(
         val id: String,
-        var name: String,
-        /** True when [name] was chosen (a Pick's or a list's name), false when it is a fallback designation. */
-        var nameChosen: Boolean,
         val designations: LinkedHashSet<String>,
-        val aliases: LinkedHashSet<String>,
+        /** Common names from the sources, best first. */
+        val commonNames: LinkedHashSet<String>,
         val catalogs: MutableSet<String>,
-        var featured: Boolean,
         val raDegrees: Double,
         val decDegrees: Double,
         val type: ObjectType,
         val subType: String,
         var size: Size?,
-        /** A Pick framing several objects (`m106ngc4217`): no single size applies. */
-        val combined: Boolean,
+        /** The name from `names.csv`, if any. */
+        var nameOverride: String? = null,
     )
 
     /** What a source says about one designation. */
     private data class Found(
         val designations: List<String>,
-        val aliases: List<String>,
+        val commonNames: List<String>,
         val raDegrees: Double,
         val decDegrees: Double,
         val type: ObjectType,
@@ -54,51 +52,9 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
     private val index = HashMap<String, Draft>()
     private val unresolved = mutableListOf<String>()
     private val conflicts = mutableListOf<String>()
+    private val unusedNames = mutableListOf<String>()
 
-    /** Pick ids replaced by their member objects ([addPicks]), for the report and checks. */
-    val splitPicks = mutableListOf<String>()
-
-    /**
-     * Adds the Picks. A Pick in [splits] frames several objects; the catalog holds objects only,
-     * so its members are added instead, each one a Pick.
-     */
-    fun addPicks(picks: List<Pick>, splits: Map<String, List<ListEntry>> = emptyMap()) {
-        val unknown = splits.keys - picks.map { it.objectId }.toSet()
-        unknown.forEach { unresolved += "picks-split.csv: no Pick with id $it" }
-        // Single-object Picks first, so a member that is also a Pick of its own (NGC 3628) keeps that Pick's id and name.
-        val (framing, oneObject) = picks.partition { it.objectId in splits }
-        for (pick in oneObject) {
-            val own = (Designations.inId(pick.objectId) + Designations.inText(pick.displayName)).distinctBy(Designations::key)
-            val members = own.mapNotNull(::resolve)
-            // One object under several names (`Cave Nebula (Caldwell9)` is Sh2-155 and C 9) still has a size.
-            val single = own.isNotEmpty() && own.size == members.size && members.distinctBy { it.raDegrees to it.decDegrees }.size == 1
-            val draft = Draft(
-                id = pick.objectId,
-                name = pick.displayName,
-                nameChosen = true,
-                designations = linkedSetOf(),
-                aliases = linkedSetOf(),
-                catalogs = sortedSetOf(),
-                featured = true,
-                raDegrees = pick.ra * 15.0,
-                decDegrees = pick.dec,
-                type = Inputs.objectType(pick.type),
-                subType = pick.subType,
-                size = if (single) members.firstOrNull()?.size else null,
-                combined = !single,
-            )
-            drafts += draft
-            attach(draft, own + members.flatMap { it.designations }, if (single) members.flatMap { it.aliases } else emptyList(), catalog = null)
-        }
-        for (pick in framing) {
-            splitPicks += pick.objectId
-            addEntries(splits.getValue(pick.objectId), featured = true)
-        }
-    }
-
-    fun addList(entries: List<ListEntry>) = addEntries(entries, featured = false)
-
-    private fun addEntries(entries: List<ListEntry>, featured: Boolean) {
+    fun addList(entries: List<ListEntry>) {
         for (entry in entries) {
             val found = entry.designations.firstNotNullOfOrNull(::resolve)
             if (found == null) {
@@ -110,41 +66,44 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             if (existing.size > 1) {
                 conflicts += "${entry.designations.first()} matches ${existing.joinToString(" and ") { it.id }}; added to ${existing.first().id}"
             }
-            val target = existing.firstOrNull() ?: newDraft(entry, found, designations).also { drafts += it }
-            if (featured) target.featured = true
-            if (!target.nameChosen && entry.name != null) {
-                target.name = entry.name
-                target.nameChosen = true
-            }
-            if (target.size == null && !target.combined) target.size = found.size
-            attach(target, designations, found.aliases + listOfNotNull(entry.name), entry.catalog)
+            val target = existing.firstOrNull() ?: newDraft(found, designations).also { drafts += it }
+            if (target.size == null) target.size = found.size
+            target.commonNames += found.commonNames
+            attach(target, designations, entry.catalog)
         }
     }
 
-    private fun newDraft(entry: ListEntry, found: Found, designations: List<String>): Draft {
-        val fallback = if (entry.catalog == "messier") entry.designations.first()
-        else designations.firstOrNull { CatalogCode.of(Designations.key(it)) != "caldwell" } ?: designations.first()
-        val name = entry.name ?: found.aliases.firstOrNull() ?: fallback
-        return Draft(
-            id = idFor(designations),
-            name = name,
-            nameChosen = entry.name != null || found.aliases.isNotEmpty(),
-            designations = linkedSetOf(),
-            aliases = linkedSetOf(),
-            catalogs = sortedSetOf(),
-            featured = false,
-            raDegrees = found.raDegrees,
-            decDegrees = found.decDegrees,
-            type = found.type,
-            subType = found.subType,
-            size = found.size,
-            combined = false,
-        )
+    /**
+     * Gives the objects in [names] (`names.csv`) their curated name. A row names its object by any
+     * of its designations; the generated name stays findable as an alias.
+     */
+    fun applyNames(names: List<NameOverride>) {
+        for (row in names) {
+            val draft = index[Designations.key(row.designation)]
+            if (draft == null) {
+                unusedNames += "${row.designation};${row.name}"
+                continue
+            }
+            if (draft.nameOverride != null) conflicts += "names.csv names ${draft.id} twice; kept \"${draft.nameOverride}\""
+            else draft.nameOverride = row.name
+        }
     }
 
-    /** Adds designations, aliases and catalogs to [draft], and makes each designation find it. */
-    private fun attach(draft: Draft, designations: List<String>, aliases: List<String>, catalog: String?) {
-        for (d in designations.withAbellClusterNames()) {
+    private fun newDraft(found: Found, designations: List<String>) = Draft(
+        id = idFor(designations),
+        designations = linkedSetOf(),
+        commonNames = linkedSetOf(),
+        catalogs = sortedSetOf(),
+        raDegrees = found.raDegrees,
+        decDegrees = found.decDegrees,
+        type = found.type,
+        subType = found.subType,
+        size = found.size,
+    )
+
+    /** Adds designations and catalogs to [draft], and makes each designation find it. */
+    private fun attach(draft: Draft, designations: List<String>, catalog: String) {
+        for (d in designations) {
             val key = Designations.key(d)
             val owner = index.getOrPut(key) { draft }
             if (owner !== draft) {
@@ -154,15 +113,14 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             draft.designations += d
             CatalogCode.of(key)?.let { draft.catalogs += it }
         }
-        if (catalog != null && catalog != "other" && catalog != "picks") draft.catalogs += catalog
-        aliases.filter { it != draft.name }.forEach { draft.aliases += it }
+        if (catalog != "other") draft.catalogs += catalog
     }
 
     /** People write `Abell 1656` for the Coma cluster; that name is added unless an Abell planetary has the number. */
     private fun List<String>.withAbellClusterNames(): List<String> = flatMap { d ->
         val n = ACO.matchEntire(d)?.groupValues?.get(1)?.toInt()
         if (n != null && n > LAST_ABELL_PN) listOf(d, "Abell $n") else listOf(d)
-    }
+    }.distinctBy(Designations::key)
 
     private fun resolve(designation: String): Found? {
         openNgc.find(designation)?.let { return fromOpenNgc(it) }
@@ -171,7 +129,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         row.sameAs?.let(openNgc::find)?.let { o -> return fromOpenNgc(o).let { it.copy(designations = listOf(row.designation) + it.designations) } }
         return Found(
             designations = listOfNotNull(row.designation, row.sameAs?.let(Designations::canonical)),
-            aliases = emptyList(),
+            commonNames = emptyList(),
             raDegrees = row.raDegrees,
             decDegrees = row.decDegrees,
             type = row.type,
@@ -188,7 +146,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                     listOfNotNull(o.messier.takeIf { it.isNotEmpty() }?.let { "M $it" }) +
                     o.crossRefs + o.identifiers.mapNotNull(Designations::canonical)
                 ).distinctBy(Designations::key),
-            aliases = o.commonNames,
+            commonNames = o.commonNames,
             raDegrees = o.raDegrees,
             decDegrees = o.decDegrees,
             type = type,
@@ -207,13 +165,16 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
 
     fun build(credits: List<Credit>): Pair<CatalogFile, String> {
         val objects = drafts.map { d ->
+            val designations = d.designations.sortedBy { designationRank(it) }
+            // With no common name, the designation people use: M before NGC, and a Caldwell number last.
+            val generated = d.commonNames.firstOrNull() ?: designations.minBy { idRank(it) }
+            val name = d.nameOverride ?: generated
             CatalogObject(
                 id = d.id,
-                name = d.name,
-                designations = d.designations.sortedBy { designationRank(it) },
-                aliases = d.aliases.toList(),
+                name = name,
+                designations = designations,
+                aliases = (d.commonNames + generated).filter { it != name && it !in designations }.distinct(),
                 catalogs = d.catalogs.toList(),
-                featured = d.featured,
                 raHours = round7(d.raDegrees / 15.0),
                 decDegrees = round7(d.decDegrees),
                 type = d.type,
@@ -232,9 +193,9 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         appendLine("## Counts")
         appendLine()
         appendLine("- Objects: ${objects.size}")
-        appendLine("- AstroPlanner Picks: ${objects.count { it.featured }} (${splitPicks.size} Picks framing several objects are listed as their members: ${splitPicks.joinToString(", ")})")
         for ((code, label) in CATALOG_LABELS) appendLine("- $label: ${objects.count { code in it.catalogs }}")
         appendLine("- With a size: ${objects.count { it.sizeArcmin != null }}")
+        appendLine("- Named by names.csv: ${drafts.count { it.nameOverride != null }}")
         appendLine()
         val messier = (1..110).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "m$n" } } }
         val caldwell = (1..109).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "c$n" } } }
@@ -245,9 +206,12 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         appendLine()
         section("Caldwell numbers that differ from OpenNGC's", caldwellMismatches(objects))
         section("Not resolved (left out)", unresolved)
+        section("names.csv rows matching no object", unusedNames)
         section("Designation conflicts", conflicts)
         section("Objects closer than 3′ to another (possible duplicates)", closePairs(objects))
         section("Without a size", objects.filter { it.sizeArcmin == null }.map { "${it.id} (${it.name})" })
+        section("Named only by a designation (add a name to names.csv if it has a better one)",
+            objects.filter { it.name in it.designations }.map { it.name })
     }
 
     /** OpenNGC records some Caldwell numbers among its identifiers (`IC 342` → `C 005`); each must agree with `caldwell.csv`. */
@@ -284,17 +248,23 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         val CALDWELL = Regex("""C \d+""")
         /** Abell's planetary nebulae run to Abell 86; cluster numbers above that are unambiguous. */
         const val LAST_ABELL_PN = 86
-        val ID_PREFERENCE = listOf("m", "ngc", "ic", "sh2-", "abell", "aco", "b", "ldn", "vdb", "arp", "mel", "cr", "c")
+        val ID_PREFERENCE = listOf("m", "ngc", "ic", "sh2-", "abell", "aco", "b", "ldn", "vdb", "lbn", "arp", "mel", "cr", "wr", "c")
         val CATALOG_LABELS = listOf(
             "messier" to "Messier", "caldwell" to "Caldwell", "sharpless" to "Sharpless", "abell" to "Abell",
             "barnard" to "Barnard", "ldn" to "LDN", "vdb" to "vdB", "arp" to "Arp",
         )
-        private val RANK_PREFIX = listOf("m", "c", "ngc", "ic", "sh2-", "abell", "aco", "b", "ldn", "vdb", "arp", "mel", "cr", "lbn", "ugc", "pgc")
+        private val RANK_PREFIX = listOf("m", "c", "ngc", "ic", "sh2-", "abell", "aco", "b", "ldn", "vdb", "lbn", "arp", "mel", "cr", "wr", "ugc", "pgc")
 
         fun designationRank(d: String): Int {
             val key = Designations.key(d)
             val i = RANK_PREFIX.indexOfFirst { key.startsWith(it) && key.drop(it.length).firstOrNull()?.isDigit() == true }
             return if (i < 0) RANK_PREFIX.size else i
+        }
+
+        fun idRank(d: String): Int {
+            val key = Designations.key(d)
+            val i = ID_PREFERENCE.indexOfFirst { key.startsWith(it) && key.drop(it.length).firstOrNull()?.isDigit() == true }
+            return if (i < 0) ID_PREFERENCE.size else i
         }
 
         fun round7(x: Double) = Math.round(x * 1e7) / 1e7

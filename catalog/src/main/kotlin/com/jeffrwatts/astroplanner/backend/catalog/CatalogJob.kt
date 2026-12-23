@@ -16,15 +16,11 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.system.exitProcess
 
-/** AstroPlannerData's published feed of hand-curated objects: the Picks. */
-const val PICKS_URL = "https://jeffrwatts.github.io/AstroPlannerData/mobile/dso.json"
-
 /** Paths, relative to the `catalog/` module. */
 object CatalogPaths {
     val data = File("data")
     val cache = File("cache")
     val vizier = File(cache, "vizier")
-    val picks = File(cache, "picks-dso.json")
     val out = File("out")
     val catalog = File(out, "catalog.json")
     val report = File(out, "report.md")
@@ -40,13 +36,15 @@ val CREDITS = listOf(
     Credit("Abell, Corwin and Olowin (1989), Rich Clusters of Galaxies (VII/110A)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/110A"),
     Credit("Acker et al. (1992), Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (V/84)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/84"),
     Credit("Arp (1966), Atlas of Peculiar Galaxies (VII/192)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/192"),
+    Credit("Lynds (1965), Catalogue of Bright Nebulae (VII/9)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/9"),
+    Credit("van der Hucht (2001), 7th Catalogue of Galactic Wolf-Rayet Stars (III/215)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/III/215"),
 )
 
 private val json = Json { prettyPrint = true; encodeDefaults = false; explicitNulls = false }
 
 /**
  * `build` rebuilds `out/catalog.json` and `out/report.md` from `data/` and `cache/`, offline.
- * `fetch` refreshes `cache/`: the VizieR tables and the Picks feed.
+ * `fetch` refreshes `cache/`: the VizieR tables.
  */
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
@@ -68,10 +66,10 @@ fun main(args: Array<String>) {
 /** The catalog and its report, from the committed inputs and caches only. */
 fun buildCatalog(): Pair<CatalogFile, String> {
     val builder = CatalogBuilder(OpenNgcData.bundled(), VizierTables(CatalogPaths.vizier))
-    builder.addPicks(Inputs.picks(CatalogPaths.picks), Inputs.splits(File(CatalogPaths.data, "picks-split.csv")))
     builder.addList(Inputs.numbered(File(CatalogPaths.data, "messier.csv"), "messier", "M"))
     builder.addList(Inputs.numbered(File(CatalogPaths.data, "caldwell.csv"), "caldwell", "C"))
     builder.addList(Inputs.selections(File(CatalogPaths.data, "selections.csv")))
+    builder.applyNames(Inputs.names(File(CatalogPaths.data, "names.csv")))
     return builder.build(CREDITS)
 }
 
@@ -94,14 +92,6 @@ private suspend fun fetch() {
         } else {
             File(CatalogPaths.vizier, table.file).writeText(body)
         }
-    }
-    val picks = runCatching { client.get(PICKS_URL).bodyAsText() }.getOrNull()
-    if (picks != null && picks.trimStart().startsWith("[")) {
-        CatalogPaths.picks.writeText(picks)
-        println("picks-dso.json: from $PICKS_URL")
-    } else {
-        System.err.println("picks-dso.json: not fetched; the cached copy is kept")
-        failed = true
     }
     client.close()
     if (failed) exitProcess(1)

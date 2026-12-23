@@ -26,12 +26,11 @@ apps ignore.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | Stable lowercase id. An AstroPlanner Pick keeps its own (`m42`, `vdb106`); otherwise the best designation's key (`ngc188`, `sh2-101`, `abell39`, `b33`). Never reused for another object. |
-| `name` | string | The name to show. |
-| `designations` | string[] | Catalog designations in the usual written form, best first: `M 42`, `C 9`, `NGC 1976`, `IC 434`, `Sh2-281`, `Abell 39`, `ACO 1656`, `B 33`, `LDN 1235`, `vdB 141`, `Arp 244`, `Mel 25`, `Cr 399`, `LBN 974`, `UGC 454`, `PGC 2557`. |
-| `aliases` | string[] | Other common names, besides `name`. Optional (absent = none). Two objects can share one: Sh2-136 and vdB 141 are both called the Ghost Nebula. |
+| `id` | string | Stable lowercase id: the key of its best designation, by M, NGC, IC, Sh2, Abell, ACO, B, LDN, vdB, LBN, Arp, Mel, Cr, WR, C (`m42`, `ngc188`, `sh2-101`, `abell39`, `b72`). Never reused for another object. |
+| `name` | string | The name to show: the curated name from `catalog/data/names.csv` if there is one, else the source's common name, else the usual designation (M before NGC; a Caldwell number last). |
+| `designations` | string[] | Catalog designations in the usual written form, best first: `M 42`, `C 9`, `NGC 1976`, `IC 434`, `Sh2-281`, `Abell 39`, `ACO 1656`, `B 33`, `LDN 1235`, `vdB 141`, `LBN 974`, `Arp 244`, `Mel 25`, `Cr 399`, `WR 134`, `UGC 454`, `PGC 2557`. |
+| `aliases` | string[] | Other common names, besides `name`, including the generated name when `names.csv` replaced it. Optional (absent = none). |
 | `catalogs` | string[] | Any of `messier`, `caldwell`, `sharpless`, `abell`, `barnard`, `ldn`, `vdb`, `arp`, for filtering. |
-| `featured` | boolean | True for AstroPlanner Picks. Optional (absent = false). |
 | `raHours`, `decDegrees` | number | J2000 position. |
 | `type` | string | `galaxy`, `nebula`, `cluster`, `star` or `other`. |
 | `subType` | string | Finer classification for display, e.g. `Emission Nebula`, `Barred Spiral Galaxy`. |
@@ -40,8 +39,7 @@ apps ignore.
 There is no constellation field: the app computes it from the position.
 
 The catalog holds single objects only. A shot framing several of them (the Leo Triplet, Markarian's
-Chain) is a framing: the user's own centre, rotation and frame, a separate feature. Picks that framed
-several objects are listed as their members (`catalog/data/picks-split.csv`), each one a Pick.
+Chain) is a framing: the user's own centre, rotation and frame, a separate feature.
 
 ## Matching names
 

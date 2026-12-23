@@ -16,9 +16,9 @@ data class Credit(val source: String, val url: String, val licence: String? = nu
 
 @Serializable
 data class CatalogObject(
-    /** Stable lowercase id: an AstroPlanner Pick's own id, otherwise its best designation (`ngc188`, `sh2-101`). */
+    /** Stable lowercase id: the key of its best designation (`m42`, `ngc188`, `sh2-101`, `b72`). */
     val id: String,
-    /** The name shown in the list. */
+    /** The name shown in the list: `names.csv`'s, else the source's common name, else the best designation. */
     val name: String,
     /** Catalog designations in the usual written form (`M 42`, `NGC 1976`, `Sh2-281`, `C 9`), best first. */
     val designations: List<String>,
@@ -26,8 +26,6 @@ data class CatalogObject(
     val aliases: List<String> = emptyList(),
     /** Catalogs it belongs to, from [CatalogCode]. */
     val catalogs: List<String>,
-    /** True for AstroPlanner Picks, the hand-curated imaging targets. */
-    val featured: Boolean = false,
     val raHours: Double,
     val decDegrees: Double,
     val type: ObjectType,

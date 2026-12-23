@@ -33,27 +33,28 @@ class CatalogBuildTest {
     }
 
     @Test
-    fun picksKeepTheirIdsNamesAndPositions() {
-        val splits = Inputs.splits(java.io.File(CatalogPaths.data, "picks-split.csv"))
-        val picks = Inputs.picks(CatalogPaths.picks).filter { it.objectId !in splits }
-        val featured = objects.filter { it.featured }.associateBy { it.id }
-        assertTrue(featured.keys.containsAll(picks.map { it.objectId }))
-        for (p in picks) {
-            val o = featured.getValue(p.objectId)
-            assertEquals(p.displayName, o.name)
-            assertEquals(p.ra, o.raHours, 1e-6)
-            assertEquals(p.dec, o.decDegrees, 1e-6)
-        }
+    fun idsFollowOneRuleForEveryObject() {
+        assertEquals("m42", byDesignation("NGC 1976").id)
+        assertEquals("b72", byDesignation("Barnard 72").id)
+        assertEquals("sh2-155", byDesignation("C 9").id)
+        assertEquals("m84", byDesignation("M 84").id)
+        assertEquals("ngc3628", byDesignation("NGC 3628").id)
     }
 
     @Test
-    fun picksFramingSeveralObjectsAreListedAsTheirMembers() {
-        assertTrue(objects.none { it.id in setOf("leotriplet", "markarian", "whalehockey", "m106ngc4217") })
-        for (member in listOf("M 65", "M 66", "NGC 3628", "M 84", "M 86", "NGC 4631", "NGC 4656", "M 106", "NGC 4217")) {
-            assertTrue(byDesignation(member).featured, "$member should be a Pick")
-        }
-        assertEquals("m84", byDesignation("M 84").id)
-        assertEquals("ngc3628", byDesignation("NGC 3628").id, "NGC 3628 is a Pick of its own and keeps its id")
+    fun namesCsvOverridesTheGeneratedName() {
+        val m42 = byDesignation("M 42")
+        assertEquals("Orion Nebula", m42.name)
+        assertTrue("Great Orion Nebula" in m42.aliases, "the generated name stays findable")
+        assertEquals("Snake Nebula", byDesignation("B 72").name)
+        val names = Inputs.names(java.io.File(CatalogPaths.data, "names.csv"))
+        for (row in names) assertEquals(row.name, byDesignation(row.designation).name)
+    }
+
+    @Test
+    fun withNoCommonNameTheUsualDesignationIsTheName() {
+        assertEquals("M 3", byDesignation("M 3").name)
+        assertEquals("IC 1613", byDesignation("C 51").name, "a Caldwell number is not the first choice")
     }
 
     @Test
@@ -62,7 +63,7 @@ class CatalogBuildTest {
         assertEquals("ngc2237", byDesignation("NGC 2237").id)
         assertEquals("sh2-155", byDesignation("C 9").id)
         assertEquals("sh2-155", byDesignation("Sharpless 155").id)
-        assertTrue("Cave Nebula" in byDesignation("C 9").aliases)
+        assertEquals("Cave Nebula", byDesignation("C 9").name)
         assertEquals("m42", byDesignation("NGC 1976").id)
         assertEquals("ngc4038", byDesignation("Arp 244").id)
     }

@@ -15,13 +15,13 @@ bucket instead of rendered on request for every phone.
 
 ## Catalog
 
-`:catalog` builds the app's full catalog (Messier, Caldwell, the AstroPlanner Picks and chosen
+`:catalog` builds the app's full catalog (Messier, Caldwell and chosen
 Sharpless, Abell, Barnard, Lynds, van den Bergh and Arp objects) from small input files and committed
-source caches ([ADR 0005](docs/adr/0005-catalog-built-from-source-catalogues.md),
+source caches, with display names curated in `catalog/data/names.csv` ([ADR 0005](docs/adr/0005-catalog-built-from-source-catalogues.md),
 [`specs/catalog-v2.md`](specs/catalog-v2.md)). The **Publish catalog** workflow uploads it on merges to `main`.
 
 ```
-./gradlew :catalog:run --args=fetch   # refresh catalog/cache (VizieR tables, the Picks feed)
+./gradlew :catalog:run --args=fetch   # refresh catalog/cache (VizieR tables)
 ./gradlew :catalog:run --args=build   # rebuild catalog/out/catalog.json and report.md, offline
 ```
 
@@ -73,6 +73,7 @@ SkyView. Full text: [`ATTRIBUTION` in SurveySources.kt](sky-images/src/main/kotl
   built from it is shared under the same licence.
 - Source catalogues from [VizieR](https://vizier.cds.unistra.fr) (CDS, Strasbourg), cached in
   `catalog/cache/vizier/`: Sharpless (VII/20), Barnard (VII/220A), Lynds (VII/7A), van den Bergh (VII/21),
-  Abell, Corwin & Olowin (VII/110A), Strasbourg-ESO planetary nebulae (V/84), Arp (VII/192).
+  Abell, Corwin & Olowin (VII/110A), Strasbourg-ESO planetary nebulae (V/84), Arp (VII/192),
+  Lynds bright nebulae (VII/9), Wolf-Rayet stars (III/215).
 - Lookups query [SIMBAD](https://simbad.cds.unistra.fr) (CDS, Strasbourg, and its mirrors) and the
   [NASA/IPAC Extragalactic Database](https://ned.ipac.caltech.edu).

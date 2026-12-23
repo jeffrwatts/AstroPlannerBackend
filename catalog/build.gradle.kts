@@ -18,7 +18,7 @@ dependencies {
 }
 
 // `./gradlew :catalog:run --args="build"` rebuilds catalog/out from the inputs and caches, offline.
-// `./gradlew :catalog:run --args="fetch"` refreshes the caches (VizieR tables, the Picks feed).
+// `./gradlew :catalog:run --args="fetch"` refreshes the cached VizieR tables.
 application {
     mainClass = "com.jeffrwatts.astroplanner.backend.catalog.CatalogJobKt"
 }

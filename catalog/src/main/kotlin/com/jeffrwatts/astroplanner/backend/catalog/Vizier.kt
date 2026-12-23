@@ -35,6 +35,8 @@ class VizierTables(private val dir: File) {
         PN("pn.tsv", "-source=V/84/main&-out=PNG,Name"),
         PN_DIAMETERS("pn-diameters.tsv", "-source=V/84/diam&-out=PNG,oDiam"),
         ARP("arp.tsv", "-source=VII/192&-out=Arp,Name,Size"),
+        LBN("lbn.tsv", "-source=VII/9&-out=Seq,Diam1,Diam2"),
+        WOLF_RAYET("wolf-rayet.tsv", "-source=III/215&-out=WR"),
         ;
 
         fun url(mirror: String) = "$mirror/viz-bin/asu-tsv?$query&-out.add=_RAJ2000,_DEJ2000&-out.max=unlimited"
@@ -68,6 +70,14 @@ class VizierTables(private val dir: File) {
                 // Diameters are in arcseconds.
                 val diameter = pnDiameters[r.text("PNG")]?.let { round1(it / 60) }
                 add(entry("Abell $number", r, ObjectType.NEBULA, "Planetary Nebula", diameter?.let { Size(it) }))
+            }
+            rows(Table.LBN).filter { it.int("Seq") != null }.forEach { r ->
+                // Lynds' bright nebulae are numbered by their sequence in the catalogue.
+                val major = r.double("Diam1")
+                add(entry("LBN ${r.int("Seq")}", r, ObjectType.NEBULA, "Bright Nebula", major?.let { Size(it, r.double("Diam2")?.takeIf { m -> m != it }) }))
+            }
+            rows(Table.WOLF_RAYET).filter { it.text("WR").isNotEmpty() }.forEach { r ->
+                add(entry("WR ${r.text("WR")}", r, ObjectType.STAR, "Wolf-Rayet Star", null))
             }
             rows(Table.ARP).filter { it.int("Arp") != null }.forEach { r ->
                 add(entry("Arp ${r.int("Arp")}", r, ObjectType.GALAXY, "Interacting Galaxies", r.double("Size")?.let { Size(it) }, sameAs = r.text("Name")))
