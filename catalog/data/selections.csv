@@ -1,0 +1,142 @@
+# Objects beyond Messier and Caldwell, proposed for review. Columns, separated by ';':
+#   catalog ; designations, comma-separated (the first is looked up; the rest are other names, so
+#             an object already in the catalog under one of them gains this entry's names) ; name (blank = source's)
+# Sharpless: the HII regions imagers shoot most, with their NGC/IC/Messier names where they have one.
+sharpless;Sh2-8,NGC 6334;Cat's Paw Nebula
+sharpless;Sh2-11,NGC 6357;War and Peace Nebula
+sharpless;Sh2-25,M 8;
+sharpless;Sh2-27;Zeta Ophiuchi Nebula
+sharpless;Sh2-29;
+sharpless;Sh2-45,M 17;
+sharpless;Sh2-49,M 16;
+sharpless;Sh2-54;
+sharpless;Sh2-86,NGC 6820;
+sharpless;Sh2-101;Tulip Nebula
+sharpless;Sh2-106;Celestial Snow Angel
+sharpless;Sh2-108,IC 1318;Gamma Cygni Nebula
+sharpless;Sh2-112;
+sharpless;Sh2-115;
+sharpless;Sh2-119;Clamshell Nebula
+sharpless;Sh2-125,IC 5146;
+sharpless;Sh2-129;Flying Bat Nebula
+sharpless;Sh2-131,IC 1396;
+sharpless;Sh2-132;
+sharpless;Sh2-136,vdB 141;Ghost Nebula
+sharpless;Sh2-140;
+sharpless;Sh2-142,NGC 7380;Wizard Nebula
+sharpless;Sh2-157;Lobster Claw Nebula
+sharpless;Sh2-162,NGC 7635;
+sharpless;Sh2-170;Little Rosette Nebula
+sharpless;Sh2-171,NGC 7822;
+sharpless;Sh2-184,NGC 281;Pacman Nebula
+sharpless;Sh2-185,IC 63;
+sharpless;Sh2-188;
+sharpless;Sh2-190,IC 1805;Heart Nebula
+sharpless;Sh2-199,IC 1848;Soul Nebula
+sharpless;Sh2-202;
+sharpless;Sh2-216;
+sharpless;Sh2-220,NGC 1499;California Nebula
+sharpless;Sh2-223;
+sharpless;Sh2-224;
+sharpless;Sh2-229,IC 405;
+sharpless;Sh2-232;
+sharpless;Sh2-235;
+sharpless;Sh2-236,IC 410;
+sharpless;Sh2-240;Spaghetti Nebula
+sharpless;Sh2-249;
+sharpless;Sh2-261;Lower's Nebula
+sharpless;Sh2-264;Angelfish Nebula
+sharpless;Sh2-273,NGC 2264;
+sharpless;Sh2-274,Abell 21;Medusa Nebula
+sharpless;Sh2-275,NGC 2237;
+sharpless;Sh2-276;Barnard's Loop
+sharpless;Sh2-277,NGC 2024;Flame Nebula
+sharpless;Sh2-279,NGC 1977;
+sharpless;Sh2-281,M 42;
+sharpless;Sh2-292;
+sharpless;Sh2-296,IC 2177;Seagull Nebula
+sharpless;Sh2-298,NGC 2359;Thor's Helmet
+sharpless;Sh2-301;
+sharpless;Sh2-302;
+sharpless;Sh2-308;Dolphin Nebula
+sharpless;Sh2-311,NGC 2467;
+# Abell planetary nebulae: large, faint, popular narrowband targets.
+abell;Abell 31;
+abell;Abell 33;
+abell;Abell 35;
+abell;Abell 36;
+abell;Abell 39;
+abell;Abell 43;
+abell;Abell 70;
+abell;Abell 72;
+abell;Abell 74;
+abell;Abell 78;
+# Abell galaxy clusters (ACO numbers; "Abell N" also works where no planetary shares the number).
+abell;ACO 262;Abell 262
+abell;ACO 426;Perseus Cluster
+abell;ACO 1060;Hydra Cluster
+abell;ACO 1367;Leo Cluster
+abell;ACO 1656;Coma Cluster
+abell;ACO 2151;Hercules Cluster
+# Dark nebulae.
+barnard;B 33,IC 434;Horsehead Nebula
+barnard;B 59;
+barnard;B 68;
+barnard;B 72;Snake Nebula
+barnard;B 78;Pipe Nebula
+barnard;B 86;Ink Spot Nebula
+barnard;B 92;
+barnard;B 142;
+barnard;B 143;
+barnard;B 150;Seahorse Nebula
+barnard;B 361;
+ldn;LDN 673;
+ldn;LDN 1082;
+ldn;LDN 1228;
+ldn;LDN 1235;Shark Nebula
+ldn;LDN 1251;
+ldn;LDN 1622;
+# Reflection nebulae.
+vdb;vdB 1;
+vdb;vdB 14;
+vdb;vdB 15;
+vdb;vdB 31;
+vdb;vdB 106;
+vdb;vdB 123;
+vdb;vdB 141;Ghost Nebula
+vdb;vdB 142;
+vdb;vdB 152;
+# Arp peculiar galaxies: the pairs and groups most often imaged.
+arp;Arp 77;
+arp;Arp 82;
+arp;Arp 84;
+arp;Arp 85;
+arp;Arp 86;
+arp;Arp 87;
+arp;Arp 94;
+arp;Arp 104;
+arp;Arp 116;
+arp;Arp 148;
+arp;Arp 188;Tadpole Galaxy
+arp;Arp 214;
+arp;Arp 220;
+arp;Arp 240;
+arp;Arp 242;Mice Galaxies
+arp;Arp 244;
+arp;Arp 271;
+arp;Arp 273;
+arp;Arp 274;
+arp;Arp 286;
+arp;Arp 299;
+arp;Arp 316;
+arp;Arp 317;
+arp;Arp 319;Stephan's Quintet
+arp;Arp 336;
+# Other well-known imaging targets outside these catalogs.
+other;NGC 6188;Fighting Dragons of Ara
+other;IC 4592;Blue Horsehead Nebula
+other;NGC 7129;
+other;NGC 6914;
+other;NGC 2170;
+other;NGC 1788;
+other;Cr 399,Cl 399;Coathanger

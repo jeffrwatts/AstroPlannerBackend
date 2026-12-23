@@ -1,0 +1,49 @@
+name: Publish catalog
+
+# Uploads the committed catalog (catalog/out/catalog.json, specs/catalog-v2.md, ADR 0005) to the
+# public bucket when a change to it reaches main. The file is built and reviewed in the pull
+# request; this workflow builds nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: [catalog/out/catalog.json]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-catalog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # Only main's copy of this workflow may act as the image job's Google Cloud identity.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # exchanged for the sky-image-job service account (Workload Identity Federation)
+    env:
+      BUCKET: ${{ vars.SKY_IMAGE_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the file parses and holds objects
+        run: jq -e '.version == 2 and (.objects | length) > 0' catalog/out/catalog.json > /dev/null
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Upload
+        run: |
+          # Phones re-read the catalog at most hourly; the path stays the same for every v2 release.
+          gcloud storage cp catalog/out/catalog.json "gs://$BUCKET/catalog/v2/catalog.json" \
+            --content-type='application/json; charset=utf-8' --cache-control='public, max-age=3600'
+          echo "Published $(jq '.objects | length' catalog/out/catalog.json) objects to https://storage.googleapis.com/$BUCKET/catalog/v2/catalog.json" >> "$GITHUB_STEP_SUMMARY"
