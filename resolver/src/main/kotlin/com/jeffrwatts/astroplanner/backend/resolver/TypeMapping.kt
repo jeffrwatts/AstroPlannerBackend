@@ -47,6 +47,36 @@ object TypeMapping {
             // SIMBAD's star classes end in `*` (`V*`, `**`, `PM*`) apart from the clusters above.
             ?: if (otype.endsWith("*")) ObjectType.STAR to "Star" else ObjectType.OTHER to otype
 
+    /**
+     * OpenNGC's types; galaxies are refined by Hubble type (`SBb` → barred spiral), as the
+     * catalog notebook in AstroPlannerData does.
+     */
+    fun fromOpenNgc(type: String, hubble: String): Pair<ObjectType, String> = when (type) {
+        "G" -> ObjectType.GALAXY to when {
+            hubble.startsWith("SB") -> "Barred Spiral Galaxy"
+            hubble.startsWith("S0") -> "Lenticular Galaxy"
+            hubble.startsWith("S") -> "Spiral Galaxy"
+            hubble.startsWith("E") -> "Elliptical Galaxy"
+            hubble.startsWith("I") -> "Irregular Galaxy"
+            else -> "Galaxy"
+        }
+        "GPair" -> ObjectType.GALAXY to "Interacting Galaxies"
+        "GTrpl", "GGroup" -> ObjectType.GALAXY to "Galaxy Group"
+        "OCl", "Cl+N" -> ObjectType.CLUSTER to "Open Cluster"
+        "GCl" -> ObjectType.CLUSTER to "Globular Cluster"
+        "*Ass" -> ObjectType.CLUSTER to "Association"
+        "PN" -> ObjectType.NEBULA to "Planetary Nebula"
+        "SNR" -> ObjectType.NEBULA to "Supernova Remnant"
+        "HII", "EmN" -> ObjectType.NEBULA to "Emission Nebula"
+        "RfN" -> ObjectType.NEBULA to "Reflection Nebula"
+        "DrkN" -> ObjectType.NEBULA to "Dark Nebula"
+        "Neb" -> ObjectType.NEBULA to "Nebula"
+        "*" -> ObjectType.STAR to "Star"
+        "**" -> ObjectType.STAR to "Double Star"
+        "Nova" -> ObjectType.STAR to "Nova"
+        else -> ObjectType.OTHER to type
+    }
+
     fun fromNed(objType: String): Pair<ObjectType, String> = ned[objType] ?: (ObjectType.OTHER to objType)
 
     private fun MutableMap<String, Pair<ObjectType, String>>.nebula(subType: String, vararg codes: String) =

@@ -3,8 +3,9 @@ package com.jeffrwatts.astroplanner.backend.service
 import com.google.cloud.firestore.FirestoreOptions
 import com.jeffrwatts.astroplanner.backend.resolver.NedResolver
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
+import com.jeffrwatts.astroplanner.backend.resolver.OpenNgcResolver
 import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
-import com.jeffrwatts.astroplanner.backend.resolver.SesameResolver
+import com.jeffrwatts.astroplanner.backend.resolver.SimbadResolver
 import com.jeffrwatts.astroplanner.backend.resolver.resolverHttpClient
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -37,7 +38,8 @@ fun main() {
         ?: InMemoryResolvedNameStore()
     val service = ResolveService(
         catalog = { catalog.current },
-        outside = ResolverChain(listOf(SesameResolver(client), NedResolver(client))),
+        reference = OpenNgcResolver.bundled(),
+        outside = ResolverChain(listOf(SimbadResolver(client), NedResolver(client))),
         store = store,
         outsideLookups = config.outsideLookups,
         outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),

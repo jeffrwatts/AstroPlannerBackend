@@ -90,7 +90,7 @@ components:
         type: { type: string, enum: [galaxy, nebula, cluster, star, other] }
         subType: { type: string, example: Emission Nebula }
         sourceType: { type: string, description: The source's own classification, e.g. HII. }
-        source: { type: string, enum: [catalog, sesame, ned] }
+        source: { type: string, enum: [catalog, openngc, simbad, ned, sesame], description: "Which source answered. sesame appears only on answers stored before 2026-12-22." }
         catalogId: { type: string, description: Set when the object is in the app's catalog. }
     Error:
       type: object

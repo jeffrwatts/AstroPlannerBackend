@@ -14,9 +14,9 @@ import kotlin.system.exitProcess
 const val USER_AGENT = "AstroPlanner (+https://github.com/jeffrwatts/AstroPlanner)"
 const val CATALOG_FEED_URL = "https://jeffrwatts.github.io/AstroPlannerData/mobile/dso.json"
 
-/** The chain in the order the service will use: our catalog, then Sesame, then NED. */
+/** The chain in the order the service uses: our catalog, OpenNGC, then SIMBAD and NED. */
 fun defaultChain(client: HttpClient, catalog: CatalogResolver) =
-    ResolverChain(listOf(catalog, SesameResolver(client), NedResolver(client)))
+    ResolverChain(listOf(catalog, OpenNgcResolver.bundled(), SimbadResolver(client), NedResolver(client)))
 
 fun resolverHttpClient() = HttpClient(CIO) {
     install(HttpTimeout) { requestTimeoutMillis = 8_000 }
