@@ -1,9 +1,13 @@
 package com.jeffrwatts.astroplanner.backend.catalog
 
+import com.jeffrwatts.astroplanner.backend.resolver.CatalogResolver
 import com.jeffrwatts.astroplanner.backend.resolver.Designations
+import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
+import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -21,6 +25,7 @@ class CatalogBuildTest {
     @Test
     fun committedOutputMatchesItsInputs() {
         val committed = Json.decodeFromString(CatalogFile.serializer(), CatalogPaths.catalog.readText())
+        assertTrue(CatalogPaths.catalog.readText().contains("\"version\": 2"), "the file states its format version")
         assertEquals(committed, catalog, "out/catalog.json is stale: run ./gradlew :catalog:run --args=build and commit out/")
         assertEquals(CatalogPaths.report.readText(), built.second, "out/report.md is stale: run ./gradlew :catalog:run --args=build and commit out/")
     }
@@ -66,6 +71,15 @@ class CatalogBuildTest {
         assertEquals("Cave Nebula", byDesignation("C 9").name)
         assertEquals("m42", byDesignation("NGC 1976").id)
         assertEquals("ngc4038", byDesignation("Arp 244").id)
+    }
+
+    @Test
+    fun theLookupServiceResolvesFromThePublishedFile() = kotlinx.coroutines.test.runTest {
+        val resolver = CatalogResolver.fromFeed(CatalogPaths.catalog.readText())
+        for ((typed, id) in listOf("Caldwell 49" to "ngc2237", "C9" to "sh2-155", "Cave Nebula" to "sh2-155", "Barnard 72" to "b72", "Orion Nebula" to "m42")) {
+            val found = assertIs<ResolveOutcome.Found>(resolver.resolve(requireNotNull(ObjectName.parse(typed))), typed)
+            assertEquals(id, found.obj.mainId, typed)
+        }
     }
 
     @Test

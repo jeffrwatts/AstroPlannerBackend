@@ -9,7 +9,7 @@ on:
       catalog:
         description: Catalog file of objects to cover
         required: true
-        default: catalog/pilot.json
+        default: catalog/out/catalog.json
 
 concurrency:
   group: sky-images
@@ -23,7 +23,8 @@ jobs:
     # Only main's copy of this workflow may act as the image job's Google Cloud identity.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # About 30 s an image: the full catalog's first run takes a few hours; later runs only add new objects.
+    timeout-minutes: 330
     permissions:
       contents: read
       id-token: write # exchanged for the sky-image-job service account (Workload Identity Federation)
@@ -43,7 +44,7 @@ jobs:
       - name: Make missing images
         id: make
         run: |
-          [[ "$CATALOG" =~ ^catalog/[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/"; exit 1; }
+          [[ "$CATALOG" =~ ^catalog/([A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/"; exit 1; }
           # The job exits 1 if any image failed; the images that worked are still uploaded below.
           set +e
           ./gradlew --no-configuration-cache :sky-images:run \

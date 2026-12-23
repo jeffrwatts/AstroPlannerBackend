@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
     testImplementation(kotlin("test"))
+    testImplementation(libs.coroutines.test)
 }
 
 // `./gradlew :catalog:run --args="build"` rebuilds catalog/out from the inputs and caches, offline.
