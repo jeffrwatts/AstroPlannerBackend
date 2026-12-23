@@ -1,0 +1,500 @@
+{
+    "version": 2,
+    "credits": [
+        {
+            "source": "OpenNGC, by Mattia Verga",
+            "url": "https://github.com/mattiaverga/OpenNGC",
+            "licence": "CC BY-SA 4.0"
+        },
+        {
+            "source": "VizieR catalogue service, CDS, Strasbourg",
+            "url": "https://vizier.cds.unistra.fr"
+        },
+        {
+            "source": "Sharpless (1959), Catalogue of HII Regions (VII/20)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/20"
+        },
+        {
+            "source": "Barnard (1927), Catalogue of Dark Objects (VII/220A)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/220A"
+        },
+        {
+            "source": "Lynds (1962), Catalogue of Dark Nebulae (VII/7A)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/7A"
+        },
+        {
+            "source": "van den Bergh (1966), Catalogue of Reflection Nebulae (VII/21)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/21"
+        },
+        {
+            "source": "Abell, Corwin and Olowin (1989), Rich Clusters of Galaxies (VII/110A)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/110A"
+        },
+        {
+            "source": "Acker et al. (1992), Strasbourg-ESO Catalogue of Galactic Planetary Nebulae (V/84)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/84"
+        },
+        {
+            "source": "Arp (1966), Atlas of Peculiar Galaxies (VII/192)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/192"
+        },
+        {
+            "source": "Lynds (1965), Catalogue of Bright Nebulae (VII/9)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/9"
+        },
+        {
+            "source": "van der Hucht (2001), 7th Catalogue of Galactic Wolf-Rayet Stars (III/215)",
+            "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/III/215"
+        }
+    ],
+    "objects": [
+        {
+            "id": "m31",
+            "name": "Andromeda Galaxy",
+            "designations": [
+                "M 31",
+                "NGC 224",
+                "UGC 454",
+                "PGC 2557"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "raHours": 0.7123194,
+            "decDegrees": 41.2690556,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 177.83,
+                "minor": 69.66
+            }
+        },
+        {
+            "id": "m42",
+            "name": "Orion Nebula",
+            "designations": [
+                "M 42",
+                "NGC 1976",
+                "Sh2-281",
+                "LBN 974"
+            ],
+            "aliases": [
+                "Great Orion Nebula"
+            ],
+            "catalogs": [
+                "messier",
+                "sharpless"
+            ],
+            "raHours": 5.5879111,
+            "decDegrees": -5.3896667,
+            "type": "cluster",
+            "subType": "Open Cluster",
+            "sizeArcmin": {
+                "major": 90.0,
+                "minor": 60.0
+            }
+        },
+        {
+            "id": "m45",
+            "name": "Pleiades",
+            "designations": [
+                "M 45",
+                "Mel 22"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "raHours": 3.7912778,
+            "decDegrees": 24.1052778,
+            "type": "cluster",
+            "subType": "Open Cluster",
+            "sizeArcmin": {
+                "major": 150.0,
+                "minor": 150.0
+            }
+        },
+        {
+            "id": "m51",
+            "name": "Whirlpool Galaxy",
+            "designations": [
+                "M 51",
+                "NGC 5194",
+                "Arp 85",
+                "UGC 8493",
+                "PGC 47404"
+            ],
+            "catalogs": [
+                "arp",
+                "messier"
+            ],
+            "raHours": 13.497975,
+            "decDegrees": 47.1951667,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 13.71,
+                "minor": 11.67
+            }
+        },
+        {
+            "id": "ngc7000",
+            "name": "North America Nebula",
+            "designations": [
+                "C 20",
+                "NGC 7000",
+                "LBN 373"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 20.9880944,
+            "decDegrees": 44.5287778,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 120.0,
+                "minor": 30.0
+            }
+        },
+        {
+            "id": "ngc2237",
+            "name": "Rosette Nebula",
+            "designations": [
+                "C 49",
+                "NGC 2237",
+                "NGC 2238",
+                "Sh2-275",
+                "LBN 948"
+            ],
+            "catalogs": [
+                "caldwell",
+                "sharpless"
+            ],
+            "raHours": 6.5112139,
+            "decDegrees": 5.0130556,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 80.0,
+                "minor": 60.0
+            }
+        },
+        {
+            "id": "sh2-155",
+            "name": "Cave Nebula",
+            "designations": [
+                "C 9",
+                "Sh2-155",
+                "LBN 529"
+            ],
+            "catalogs": [
+                "caldwell",
+                "sharpless"
+            ],
+            "raHours": 22.965,
+            "decDegrees": 62.5183333,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 50.0,
+                "minor": 30.0
+            }
+        },
+        {
+            "id": "sh2-240",
+            "name": "Spaghetti Nebula",
+            "designations": [
+                "Sh2-240"
+            ],
+            "catalogs": [
+                "sharpless"
+            ],
+            "raHours": 5.6834257,
+            "decDegrees": 28.103714,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 180.0
+            }
+        },
+        {
+            "id": "sh2-136",
+            "name": "Ghost Nebula",
+            "designations": [
+                "Sh2-136",
+                "vdB 141"
+            ],
+            "catalogs": [
+                "sharpless",
+                "vdb"
+            ],
+            "raHours": 21.2749281,
+            "decDegrees": 68.253069,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 5.0
+            }
+        },
+        {
+            "id": "ic434",
+            "name": "Horsehead Nebula",
+            "designations": [
+                "IC 434",
+                "B 33"
+            ],
+            "catalogs": [
+                "barnard"
+            ],
+            "raHours": 5.6830556,
+            "decDegrees": -2.4583333,
+            "type": "nebula",
+            "subType": "Dark Nebula",
+            "sizeArcmin": {
+                "major": 6.0,
+                "minor": 4.0
+            }
+        },
+        {
+            "id": "b72",
+            "name": "Snake Nebula",
+            "designations": [
+                "B 72"
+            ],
+            "catalogs": [
+                "barnard"
+            ],
+            "raHours": 17.39332,
+            "decDegrees": -23.6215,
+            "type": "nebula",
+            "subType": "Dark Nebula"
+        },
+        {
+            "id": "ldn1235",
+            "name": "Shark Nebula",
+            "designations": [
+                "LDN 1235"
+            ],
+            "catalogs": [
+                "ldn"
+            ],
+            "raHours": 22.2485867,
+            "decDegrees": 73.4159,
+            "type": "nebula",
+            "subType": "Dark Nebula",
+            "sizeArcmin": {
+                "major": 13.0
+            }
+        },
+        {
+            "id": "ic4604",
+            "name": "Rho Ophiuchi Nebula",
+            "designations": [
+                "IC 4604",
+                "vdB 106",
+                "LBN 1111"
+            ],
+            "aliases": [
+                "rho Oph Nebula"
+            ],
+            "catalogs": [
+                "vdb"
+            ],
+            "raHours": 16.425325,
+            "decDegrees": -23.4365833,
+            "type": "nebula",
+            "subType": "Nebula",
+            "sizeArcmin": {
+                "major": 60.0,
+                "minor": 25.0
+            }
+        },
+        {
+            "id": "abell39",
+            "name": "Abell 39",
+            "designations": [
+                "Abell 39"
+            ],
+            "catalogs": [
+                "abell"
+            ],
+            "raHours": 16.4592861,
+            "decDegrees": 27.9096517,
+            "type": "nebula",
+            "subType": "Planetary Nebula",
+            "sizeArcmin": {
+                "major": 2.9
+            }
+        },
+        {
+            "id": "abell1656",
+            "name": "Coma Cluster",
+            "designations": [
+                "Abell 1656",
+                "ACO 1656"
+            ],
+            "catalogs": [
+                "abell"
+            ],
+            "raHours": 12.9968733,
+            "decDegrees": 27.9808,
+            "type": "galaxy",
+            "subType": "Cluster of Galaxies"
+        },
+        {
+            "id": "arp273",
+            "name": "Arp 273",
+            "designations": [
+                "Arp 273"
+            ],
+            "catalogs": [
+                "arp"
+            ],
+            "raHours": 2.358,
+            "decDegrees": 39.375,
+            "type": "galaxy",
+            "subType": "Interacting Galaxies",
+            "sizeArcmin": {
+                "major": 3.5
+            }
+        },
+        {
+            "id": "lbn420",
+            "name": "Comet of Dust",
+            "designations": [
+                "LBN 420"
+            ],
+            "catalogs": [],
+            "raHours": 22.08444,
+            "decDegrees": 42.7434,
+            "type": "nebula",
+            "subType": "Bright Nebula",
+            "sizeArcmin": {
+                "major": 190.0,
+                "minor": 90.0
+            }
+        },
+        {
+            "id": "wr134",
+            "name": "WR 134",
+            "designations": [
+                "WR 134"
+            ],
+            "catalogs": [],
+            "raHours": 20.1706111,
+            "decDegrees": 36.1764167,
+            "type": "star",
+            "subType": "Wolf-Rayet Star"
+        },
+        {
+            "id": "c99",
+            "name": "Coalsack Nebula",
+            "designations": [
+                "C 99"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 12.5219444,
+            "decDegrees": -63.7433333,
+            "type": "nebula",
+            "subType": "Dark Nebula"
+        },
+        {
+            "id": "ngc104",
+            "name": "47 Tucanae",
+            "designations": [
+                "C 106",
+                "NGC 104"
+            ],
+            "aliases": [
+                "47 Tuc Cluster"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 0.4014889,
+            "decDegrees": -72.0814444,
+            "type": "cluster",
+            "subType": "Globular Cluster",
+            "sizeArcmin": {
+                "major": 31.8
+            }
+        },
+        {
+            "id": "ngc188",
+            "name": "NGC 188",
+            "designations": [
+                "C 1",
+                "NGC 188"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 0.7909806,
+            "decDegrees": 85.2696389,
+            "type": "cluster",
+            "subType": "Open Cluster",
+            "sizeArcmin": {
+                "major": 17.7
+            }
+        },
+        {
+            "id": "mel25",
+            "name": "Hyades",
+            "designations": [
+                "C 41",
+                "Mel 25"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 4.4483333,
+            "decDegrees": 15.8666667,
+            "type": "cluster",
+            "subType": "Open Cluster",
+            "sizeArcmin": {
+                "major": 329.0
+            }
+        },
+        {
+            "id": "ngc3628",
+            "name": "Hamburger Galaxy",
+            "designations": [
+                "NGC 3628",
+                "UGC 6350",
+                "PGC 34697"
+            ],
+            "catalogs": [],
+            "raHours": 11.3380472,
+            "decDegrees": 13.5896944,
+            "type": "galaxy",
+            "subType": "Barred Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 11.04,
+                "minor": 3.44
+            }
+        },
+        {
+            "id": "ic1613",
+            "name": "IC 1613",
+            "designations": [
+                "C 51",
+                "IC 1613",
+                "UGC 668",
+                "PGC 3844"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 1.0799417,
+            "decDegrees": 2.1177778,
+            "type": "galaxy",
+            "subType": "Irregular Galaxy",
+            "sizeArcmin": {
+                "major": 18.32,
+                "minor": 17.14
+            }
+        }
+    ]
+}
