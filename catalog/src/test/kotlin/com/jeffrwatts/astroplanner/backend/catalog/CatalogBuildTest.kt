@@ -21,6 +21,7 @@ class CatalogBuildTest {
     @Test
     fun committedOutputMatchesItsInputs() {
         val committed = Json.decodeFromString(CatalogFile.serializer(), CatalogPaths.catalog.readText())
+        assertTrue(CatalogPaths.catalog.readText().contains("\"version\": 2"), "the file states its format version")
         assertEquals(committed, catalog, "out/catalog.json is stale: run ./gradlew :catalog:run --args=build and commit out/")
         assertEquals(CatalogPaths.report.readText(), built.second, "out/report.md is stale: run ./gradlew :catalog:run --args=build and commit out/")
     }

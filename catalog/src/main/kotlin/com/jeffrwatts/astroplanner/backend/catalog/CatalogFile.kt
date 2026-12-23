@@ -1,12 +1,16 @@
 package com.jeffrwatts.astroplanner.backend.catalog
 
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** The published catalog, format version 2 (`specs/catalog-v2.md`). */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CatalogFile(
-    val version: Int = 2,
+    /** Always written, so readers can check it. */
+    @EncodeDefault val version: Int = 2,
     val credits: List<Credit>,
     val objects: List<CatalogObject>,
 )
