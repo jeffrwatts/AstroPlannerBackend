@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       catalog:
-        description: Catalog file of objects to cover
+        description: Catalog file of objects to cover (catalog/out/sample.json to try a sample first)
         required: true
         default: catalog/out/catalog.json
 

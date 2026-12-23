@@ -24,6 +24,7 @@ object CatalogPaths {
     val out = File("out")
     val catalog = File(out, "catalog.json")
     val report = File(out, "report.md")
+    val sample = File(out, "sample.json")
 }
 
 val CREDITS = listOf(
@@ -53,6 +54,7 @@ fun main(args: Array<String>) {
             CatalogPaths.out.mkdirs()
             CatalogPaths.catalog.writeText(json.encodeToString(CatalogFile.serializer(), catalog) + "\n")
             CatalogPaths.report.writeText(report)
+            CatalogPaths.sample.writeText(json.encodeToString(CatalogFile.serializer(), sampleOf(catalog)) + "\n")
             println("Wrote ${catalog.objects.size} objects to ${CatalogPaths.catalog.path}; see ${CatalogPaths.report.path}")
         }
         "fetch" -> runBlocking { fetch() }
@@ -61,6 +63,17 @@ fun main(args: Array<String>) {
             exitProcess(2)
         }
     }
+}
+
+/** The objects listed in `data/sample.csv`, in that order, for trying the sky-image job. */
+fun sampleOf(catalog: CatalogFile): CatalogFile {
+    val byId = catalog.objects.associateBy { it.id }
+    val ids = File(CatalogPaths.data, "sample.csv").readLines()
+        .filter { it.isNotBlank() && !it.startsWith("#") }
+        .map { it.substringBefore(';').trim() }
+    val missing = ids.filter { it !in byId }
+    require(missing.isEmpty()) { "sample.csv names ids not in the catalog: ${missing.joinToString()}" }
+    return catalog.copy(objects = ids.map(byId::getValue))
 }
 
 /** The catalog and its report, from the committed inputs and caches only. */

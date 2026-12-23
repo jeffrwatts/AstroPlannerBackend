@@ -1,0 +1,28 @@
+# A sample of the catalog for trying the sky-image job before a full run: every source, the
+# largest and smallest frames, both poles, and objects with no size. The build writes the same
+# objects, positions and all, to out/sample.json. Columns, separated by ';':
+#   catalog id ; why it is in the sample
+m31;the largest galaxy frame (OpenNGC)
+m42;bright nebula, already imaged by the pilot (its position now comes from OpenNGC)
+m45;large open cluster (OpenNGC addendum)
+m51;galaxy, already imaged by the pilot
+ngc7000;large nebula (OpenNGC)
+ngc2237;nebula found by several catalogs (C 49, NGC 2237, Sh2-275)
+sh2-155;Caldwell object named by Sharpless (C 9)
+sh2-240;very large faint nebula (VizieR Sharpless)
+sh2-136;Sharpless and vdB as one object (VizieR Sharpless)
+ic434;Horsehead with B 33 merged in (OpenNGC)
+b72;dark nebula with no size (VizieR Barnard)
+ldn1235;dark nebula (VizieR Lynds)
+ic4604;reflection nebula, also vdB 106 (OpenNGC)
+abell39;small planetary nebula (VizieR Strasbourg-ESO)
+abell1656;galaxy cluster with no size (VizieR ACO)
+arp273;interacting galaxies (VizieR Arp)
+lbn420;bright nebula (VizieR Lynds bright nebulae)
+wr134;Wolf-Rayet star, no size (VizieR)
+c99;far south, no size (OpenNGC addendum)
+ngc104;far south globular cluster
+ngc188;near the north celestial pole
+mel25;the largest frame of all (Hyades)
+ngc3628;galaxy that was part of a group Pick
+ic1613;named by its IC number, not C 51
