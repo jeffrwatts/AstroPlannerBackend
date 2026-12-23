@@ -107,8 +107,14 @@ class OpenNgcResolver(csvFiles: List<String>) : NameResolver {
         private val DESIGNATION = Regex("""([A-Za-z]+)(\d+)(.*)""")
         private val LEADING_ZEROS = Regex("""^([a-z]+)0+(?=\d)""")
 
-        /** Lower case, no spaces, no leading zeros after a letter prefix: `NGC0869`, `ngc 869` → `ngc869`. */
-        internal fun designationKey(text: String) = text.lowercase().replace(" ", "").replace(LEADING_ZEROS, "$1")
+        private val MESSIER = Regex("""^messier(?=\d)""")
+
+        /**
+         * Lower case, no spaces, no leading zeros after a letter prefix, `messier` as `m`:
+         * `NGC0869`, `ngc 869` → `ngc869`; `Messier 90` → `m90`.
+         */
+        internal fun designationKey(text: String) =
+            text.lowercase().replace(" ", "").replace(MESSIER, "m").replace(LEADING_ZEROS, "$1")
 
         private fun String.isCaldwell() = matches(Regex("""C\d+"""))
 

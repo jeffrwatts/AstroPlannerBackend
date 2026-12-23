@@ -39,7 +39,7 @@ class OpenNgcResolverTest {
 
     @Test
     fun designationsMatchWithOrWithoutSpacesAndZeros() = runTest {
-        for (text in listOf("NGC 224", "ngc224", "NGC 0224", "M 31", "m31", "Andromeda Galaxy", "PGC 2557", "UGC 454")) {
+        for (text in listOf("NGC 224", "ngc224", "NGC 0224", "M 31", "m31", "Messier 31", "messier31", "Andromeda Galaxy", "PGC 2557", "UGC 454")) {
             assertEquals("NGC 224", found(text).mainId, text)
         }
     }

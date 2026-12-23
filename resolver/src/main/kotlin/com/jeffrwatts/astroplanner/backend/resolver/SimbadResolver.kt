@@ -80,11 +80,20 @@ class SimbadResolver(
         val mainId = tidyIdentifier(fields[0]).removePrefix("NAME ")
         val otype = fields[3].trim().takeIf { it.isNotEmpty() }
         val (type, subType) = otype?.let(TypeMapping::fromSimbad) ?: (ObjectType.OTHER to "Unknown")
-        // Common names first: they are what people recognise among the other identifiers.
-        val (common, catalogIds) = fields[4].split('~').map(::tidyIdentifier).filter { it.isNotEmpty() }.partition { it.startsWith("NAME ") }
-        val names = (common.map { it.removePrefix("NAME ") } + catalogIds).filter { it != mainId }.distinct()
+        val names = readableOrder(fields[4].split('~').map(::tidyIdentifier).filter { it.isNotEmpty() })
+            .map { it.removePrefix("NAME ") }
+            .filter { it != mainId }
+            .distinct()
         return ResolveOutcome.Found(ResolvedObject(mainId, names, ra, dec, type, subType, otype, this.name))
     }
+
+    /**
+     * SIMBAD lists identifiers in no useful order, and objects often have dozens (survey IDs
+     * such as `2MASX J…`, `Gaia DR3 …`). People recognise common names first, then the visual
+     * catalogs observers use; everything else keeps SIMBAD's order after them.
+     */
+    private fun readableOrder(ids: List<String>): List<String> =
+        ids.sortedBy { id -> READABLE_PREFIXES.indexOfFirst { id.startsWith(it) }.let { if (it < 0) READABLE_PREFIXES.size else it } }
 
     private fun hostOf(url: String) = url.substringAfter("://").substringBefore('/')
 
@@ -99,6 +108,12 @@ class SimbadResolver(
             "https://simbad.cds.unistra.fr",
             "https://simbad.idia.ac.za",
             "https://simbad.harvard.edu",
+        )
+
+        /** Identifier prefixes in the order people recognise them; `sortedBy` is stable. */
+        private val READABLE_PREFIXES = listOf(
+            "NAME ", "M ", "NGC ", "IC ", "SH 2-", "Sh 2-", "APG ", "Arp ", "Abell ", "ACO ", "Barnard ", "B ", "LDN ", "LBN ",
+            "vdB ", "Cr ", "Mel ", "Ced ", "UGC ", "PGC ", "MCG",
         )
 
         // Main identifier | ICRS J2000 position in degrees | object type (3-letter code) | all identifiers, ~-separated.
