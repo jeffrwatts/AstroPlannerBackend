@@ -14,20 +14,26 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNames
 import java.io.File
 import kotlin.system.exitProcess
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
-/** The objects to make images for: `catalog/pilot.json`. Right ascension in hours, as in the app's feed. */
+/**
+ * The objects to make images for: the app's catalog (`catalog/out/catalog.json`, `specs/catalog-v2.md`)
+ * or a smaller file of the same shape. Right ascension in hours.
+ */
 @Serializable
 data class SkyImageCatalog(val objects: List<CatalogObject>)
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class CatalogObject(val objectId: String, val name: String, val raHours: Double, val decDegrees: Double) {
+data class CatalogObject(@JsonNames("id") val objectId: String, val name: String, val raHours: Double, val decDegrees: Double) {
     val raDegrees: Double get() = raHours * 15.0
 }
 
@@ -134,7 +140,7 @@ fun report(results: List<ObjectResult>): String = buildString {
 fun main(args: Array<String>) {
     require(args.size == 3) { "Usage: sky-images <catalog.json> <out dir> <public base URL>" }
     val (catalogFile, outDir, baseUrl) = args
-    val catalog = Json.decodeFromString<SkyImageCatalog>(File(catalogFile).readText())
+    val catalog = Json { ignoreUnknownKeys = true }.decodeFromString<SkyImageCatalog>(File(catalogFile).readText())
     val client = HttpClient(CIO) {
         // hips2fits renders a 3000-pixel cut-out in about 25 s; SkyView is slower still.
         install(HttpTimeout) { requestTimeoutMillis = 180_000 }

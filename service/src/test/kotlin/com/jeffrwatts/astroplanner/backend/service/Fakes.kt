@@ -19,7 +19,7 @@ class TestClock(var now: Instant = Instant.fromEpochSeconds(1_800_000_000)) : Cl
 val ARP_273 = ResolvedObject("UGC 1810", listOf("Arp 273"), 35.37, 39.38, ObjectType.GALAXY, "Interacting Galaxies", "IG", "sesame")
 
 val CATALOG = CatalogResolver(
-    listOf(CatalogEntry("ngc7380", "Wizard Nebula", 22.7891694, 58.1324167, ObjectType.NEBULA, "Emission Nebula", "Cepheus")),
+    listOf(CatalogEntry("ngc7380", "Wizard Nebula", listOf("NGC 7380", "Sh2-142"), emptyList(), 22.7891694, 58.1324167, ObjectType.NEBULA, "Emission Nebula")),
 )
 
 /** An outside source with a scripted answer that counts how often it was asked. */

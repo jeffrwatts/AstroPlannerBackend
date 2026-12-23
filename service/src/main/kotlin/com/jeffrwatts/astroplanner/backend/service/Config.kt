@@ -9,7 +9,7 @@ enum class AppCheckMode { OFF, MONITOR, ENFORCE }
  */
 data class Config(
     val port: Int = 8080,
-    val catalogFeedUrl: String = "https://jeffrwatts.github.io/AstroPlannerData/mobile/dso.json",
+    val catalogFeedUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/catalog/v2/catalog.json",
     /** Firestore when set; an in-memory store otherwise (local runs and tests). */
     val firestoreProject: String? = null,
     val appCheckMode: AppCheckMode = AppCheckMode.OFF,
