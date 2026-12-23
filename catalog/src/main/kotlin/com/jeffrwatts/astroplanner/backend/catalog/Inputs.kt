@@ -1,0 +1,38 @@
+package com.jeffrwatts.astroplanner.backend.catalog
+
+import java.io.File
+
+/** One row of `messier.csv`, `caldwell.csv` or `selections.csv`. */
+data class ListEntry(
+    /** The catalog the list adds (`messier`, `caldwell`, `sharpless`, …, or `other`). */
+    val catalog: String,
+    /** Designations, the first looked up; for Messier and Caldwell rows the M or C number comes first. */
+    val designations: List<String>,
+)
+
+/** One row of `names.csv`: an object, by any of its designations, and the name to show for it. */
+data class NameOverride(val designation: String, val name: String)
+
+object Inputs {
+    /** `messier.csv` and `caldwell.csv`: `number;designations`. The M or C number is added as the first designation. */
+    fun numbered(file: File, catalog: String, prefix: String): List<ListEntry> = csvRows(file).map { row ->
+        ListEntry(catalog, listOf("$prefix ${row[0]}") + split(row.getOrElse(1) { "" }))
+    }
+
+    /** `selections.csv`: `catalog;designations`. */
+    fun selections(file: File): List<ListEntry> = csvRows(file).map { row ->
+        ListEntry(row[0], split(row.getOrElse(1) { "" }))
+    }
+
+    /** `names.csv`: `designation;name`. */
+    fun names(file: File): List<NameOverride> = csvRows(file).map { row ->
+        require(row.size == 2 && row.all { it.isNotEmpty() }) { "names.csv: expected `designation;name`, got ${row.joinToString(";")}" }
+        NameOverride(row[0], row[1])
+    }
+
+    private fun split(designations: String) = designations.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun csvRows(file: File): List<List<String>> = file.readLines()
+        .filter { it.isNotBlank() && !it.startsWith("#") }
+        .map { line -> line.split(';').map { it.trim() } }
+}

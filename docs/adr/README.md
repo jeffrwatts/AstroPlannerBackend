@@ -10,3 +10,4 @@ Decisions about the app are in the app repository's `docs/adr/`.
 | [0002](0002-sky-images-in-a-cloud-storage-bucket.md) | Sky images in a Cloud Storage bucket | Proposed |
 | [0003](0003-name-resolution-chain.md) | Name resolution through a chain of sources | Proposed |
 | [0004](0004-lookup-service-on-cloud-run.md) | Lookup service on Cloud Run | Proposed |
+| [0005](0005-catalog-built-from-source-catalogues.md) | The app's catalog, built here from source catalogues | Proposed |

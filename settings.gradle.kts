@@ -15,4 +15,5 @@ dependencyResolutionManagement {
 
 include(":sky-images")
 include(":resolver")
+include(":catalog")
 include(":service")

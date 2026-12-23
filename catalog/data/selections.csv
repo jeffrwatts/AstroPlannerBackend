@@ -1,0 +1,177 @@
+# Objects beyond Messier and Caldwell, proposed for review. Columns, separated by ';':
+#   catalog ; designations, comma-separated (the first is looked up; the rest are other names, so
+#             an object already in the catalog under one of them gains this entry's names)
+# Names are not set here: see names.csv.
+# Sharpless: the HII regions imagers shoot most, with their NGC/IC/Messier names where they have one.
+sharpless;Sh2-8,NGC 6334
+sharpless;Sh2-11,NGC 6357
+sharpless;Sh2-25,M 8
+sharpless;Sh2-27
+sharpless;Sh2-29
+sharpless;Sh2-45,M 17
+sharpless;Sh2-49,M 16
+sharpless;Sh2-54
+sharpless;Sh2-86,NGC 6820
+sharpless;Sh2-101
+sharpless;Sh2-106
+sharpless;Sh2-108,IC 1318
+sharpless;Sh2-112
+sharpless;Sh2-115
+sharpless;Sh2-119
+sharpless;Sh2-125,IC 5146
+sharpless;Sh2-129
+sharpless;Sh2-131,IC 1396
+sharpless;Sh2-132
+sharpless;Sh2-136,vdB 141
+sharpless;Sh2-140
+sharpless;Sh2-142,NGC 7380
+sharpless;Sh2-157
+sharpless;Sh2-162,NGC 7635
+sharpless;Sh2-170
+sharpless;Sh2-171,NGC 7822
+sharpless;Sh2-184,NGC 281
+sharpless;Sh2-185,IC 63
+sharpless;Sh2-188
+sharpless;Sh2-190,IC 1805
+sharpless;Sh2-199,IC 1848
+sharpless;Sh2-202
+sharpless;Sh2-216
+sharpless;Sh2-220,NGC 1499
+sharpless;Sh2-223
+sharpless;Sh2-224
+sharpless;Sh2-229,IC 405
+sharpless;Sh2-232
+sharpless;Sh2-235
+sharpless;Sh2-236,IC 410
+sharpless;Sh2-240
+sharpless;Sh2-249
+sharpless;Sh2-261
+sharpless;Sh2-264
+sharpless;Sh2-273,NGC 2264
+sharpless;Sh2-274,Abell 21
+sharpless;Sh2-275,NGC 2237
+sharpless;Sh2-276
+sharpless;Sh2-277,NGC 2024
+sharpless;Sh2-279,NGC 1977
+sharpless;Sh2-281,M 42
+sharpless;Sh2-292
+sharpless;Sh2-296,IC 2177
+sharpless;Sh2-298,NGC 2359
+sharpless;Sh2-301
+sharpless;Sh2-302
+sharpless;Sh2-308
+sharpless;Sh2-311,NGC 2467
+# Abell planetary nebulae: large, faint, popular narrowband targets.
+abell;Abell 31
+abell;Abell 33
+abell;Abell 35
+abell;Abell 36
+abell;Abell 39
+abell;Abell 43
+abell;Abell 70
+abell;Abell 72
+abell;Abell 74
+abell;Abell 78
+# Abell galaxy clusters (ACO numbers; "Abell N" also works where no planetary shares the number).
+abell;ACO 262
+abell;ACO 426
+abell;ACO 1060
+abell;ACO 1367
+abell;ACO 1656
+abell;ACO 2151
+# Dark nebulae.
+barnard;B 33,IC 434
+barnard;B 59
+barnard;B 68
+barnard;B 72
+barnard;B 78
+barnard;B 86
+barnard;B 92
+barnard;B 142
+barnard;B 143
+barnard;B 150
+barnard;B 361
+ldn;LDN 673
+ldn;LDN 1082
+ldn;LDN 1228
+ldn;LDN 1235
+ldn;LDN 1251
+ldn;LDN 1622
+# Reflection nebulae.
+vdb;vdB 1
+vdb;vdB 14
+vdb;vdB 15
+vdb;vdB 31
+vdb;IC 4604,vdB 106
+vdb;IC 4603,vdB 105
+vdb;vdB 123
+vdb;vdB 141
+vdb;vdB 142
+vdb;vdB 152
+# Arp peculiar galaxies: the pairs and groups most often imaged.
+arp;Arp 77
+arp;Arp 82
+arp;Arp 84
+arp;Arp 85
+arp;Arp 86
+arp;Arp 87
+arp;Arp 94
+arp;Arp 104
+arp;Arp 116
+arp;Arp 148
+arp;Arp 188
+arp;Arp 214
+arp;Arp 220
+arp;Arp 240
+arp;Arp 242
+arp;Arp 244
+arp;Arp 271
+arp;Arp 273
+arp;Arp 274
+arp;Arp 286
+arp;Arp 299
+arp;Arp 316
+arp;Arp 317
+arp;Arp 319
+arp;Arp 336
+# Other well-known imaging targets outside these catalogs.
+other;NGC 6188
+other;IC 4592
+other;NGC 7129
+other;NGC 6914
+other;NGC 2170
+other;NGC 1788
+other;Cr 399,Cl 399
+
+# Objects imaged as part of a wider field, and other favourites, that no list above includes.
+other;IC 2118,NGC 1909
+other;IC 443
+other;IC 5070
+other;LBN 420
+other;NGC 1333
+other;NGC 1365
+other;NGC 2174
+other;NGC 2903
+other;NGC 3166
+other;NGC 3169
+other;NGC 5101
+other;NGC 5363
+other;NGC 5364
+other;NGC 5367
+other;NGC 6726
+other;NGC 6979
+other;NGC 896
+other;WR 134
+other;NGC 3628
+other;NGC 4435
+other;NGC 4438
+other;NGC 4458
+other;NGC 4461
+other;NGC 4473
+other;NGC 4477
+other;NGC 4217
+other;NGC 4656
+other;IC 59
+other;IC 348
+barnard;B 3
+other;IC 1985

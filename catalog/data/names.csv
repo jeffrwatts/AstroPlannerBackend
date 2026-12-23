@@ -1,0 +1,115 @@
+# Curated display names. The catalog names each object itself (the source's common name, else its
+# designation); a row here replaces that name, and the generated one stays findable as an alias.
+# Add a row only where the generated name isn't the one you want. Columns, separated by ';':
+#   any one designation of the object ; the name to show
+NGC 40;Bow-Tie Nebula
+NGC 7023;Iris Nebula
+IC 342;Hidden Galaxy
+NGC 6543;Cat's Eye Nebula
+Sh2-155;Cave Nebula
+NGC 7635;Bubble Nebula
+NGC 6946;Fireworks Galaxy
+NGC 457;Owl Cluster
+C 14;Double Cluster
+NGC 6826;Blinking Planetary
+IC 5146;Cocoon Nebula
+NGC 7000;North America Nebula
+NGC 7662;Blue Snowball Nebula
+NGC 1275;Perseus A
+NGC 6888;Crescent Nebula
+IC 405;Flaming Star Nebula
+NGC 4631;Whale Galaxy
+NGC 6992;Eastern Veil Nebula
+NGC 6960;Western Veil Nebula
+NGC 4565;Needle Galaxy
+NGC 2392;Eskimo Nebula
+Mel 25;Hyades
+NGC 2261;Hubble's Variable Nebula
+NGC 2237;Rosette Nebula
+NGC 3115;Spindle Galaxy
+NGC 7009;Saturn Nebula
+NGC 6822;Barnard's Galaxy
+NGC 3242;Ghost of Jupiter
+NGC 4038;Antennae Galaxies
+NGC 7293;Helix Nebula
+NGC 253;Sculptor Galaxy
+NGC 6729;R Coronae Australis Nebula
+NGC 6302;Bug Nebula
+NGC 3132;Eight-Burst Nebula
+NGC 5128;Centaurus A
+NGC 5139;Omega Centauri
+IC 2391;Omicron Velorum Cluster
+NGC 3532;Wishing Well Cluster
+NGC 3372;Carina Nebula
+NGC 4755;Jewel Box
+NGC 3766;Pearl Cluster
+C 99;Coalsack Nebula
+IC 2944;Running Chicken Nebula
+IC 2602;Southern Pleiades
+NGC 2070;Tarantula Nebula
+NGC 104;47 Tucanae
+Sh2-8;Cat's Paw Nebula
+Sh2-11;War and Peace Nebula
+Sh2-27;Zeta Ophiuchi Nebula
+Sh2-101;Tulip Nebula
+Sh2-106;Celestial Snow Angel
+Sh2-119;Clamshell Nebula
+Sh2-129;Flying Bat Nebula
+Sh2-136;Ghost Nebula
+Sh2-142;Wizard Nebula
+Sh2-157;Lobster Claw Nebula
+Sh2-170;Little Rosette Nebula
+Sh2-184;Pacman Nebula
+Sh2-190;Heart Nebula
+Sh2-199;Soul Nebula
+Sh2-220;California Nebula
+Sh2-240;Spaghetti Nebula
+Sh2-261;Lower's Nebula
+Sh2-264;Angelfish Nebula
+Sh2-274;Medusa Nebula
+Sh2-276;Barnard's Loop
+Sh2-277;Flame Nebula
+Sh2-296;Seagull Nebula
+Sh2-298;Thor's Helmet
+ACO 262;Abell 262
+ACO 426;Perseus Cluster
+ACO 1060;Hydra Cluster
+ACO 1367;Leo Cluster
+ACO 1656;Coma Cluster
+ACO 2151;Hercules Cluster
+B 33;Horsehead Nebula
+B 72;Snake Nebula
+B 78;Pipe Nebula
+B 86;Ink Spot Nebula
+B 150;Seahorse Nebula
+LDN 1235;Shark Nebula
+Arp 188;Tadpole Galaxy
+Arp 242;Mice Galaxies
+Arp 319;Stephan's Quintet
+NGC 6188;Fighting Dragons of Ara
+IC 4592;Blue Horsehead Nebula
+Cr 399;Coathanger
+LBN 420;Comet of Dust
+NGC 6726;Corona Australis Molecular Cloud
+NGC 6979;Pickering Triangle
+NGC 1977;Running Man Nebula
+NGC 2264;Christmas Tree Cluster & Cone Nebula
+IC 410;Tadpoles Nebula
+NGC 896;Fish Head Nebula
+NGC 7822;Question Mark Nebula
+Sh2-132;Lion Nebula
+IC 443;Jellyfish Nebula
+IC 4604;Rho Ophiuchi Nebula
+Sh2-308;Dolphin Head Nebula
+IC 1318;Sadr Region
+IC 1396;Elephant Trunk Nebula
+NGC 1909;Witch Head Nebula
+NGC 1333;Embryo Nebula
+NGC 2467;Skull and Crossbones Nebula
+Sh2-188;Shrimp Nebula
+NGC 1365;Great Barred Spiral Galaxy
+LDN 1082;Seahorse Nebula
+M 17;Omega Nebula
+M 42;Orion Nebula
+NGC 3628;Hamburger Galaxy
+M 101;Pinwheel Galaxy

@@ -13,6 +13,18 @@ bucket instead of rendered on request for every phone.
   images the bucket does not have yet, under `<out dir>`. The **Sky images** workflow runs it on
   `main` and uploads the result.
 
+## Catalog
+
+`:catalog` builds the app's full catalog (Messier, Caldwell and chosen
+Sharpless, Abell, Barnard, Lynds, van den Bergh and Arp objects) from small input files and committed
+source caches, with display names curated in `catalog/data/names.csv` ([ADR 0005](docs/adr/0005-catalog-built-from-source-catalogues.md),
+[`specs/catalog-v2.md`](specs/catalog-v2.md)). The **Publish catalog** workflow uploads it on merges to `main`.
+
+```
+./gradlew :catalog:run --args=fetch   # refresh catalog/cache (VizieR tables)
+./gradlew :catalog:run --args=build   # rebuild catalog/out/catalog.json and report.md, offline
+```
+
 ## Name resolution
 
 `:resolver` turns a typed name into an object: our catalog first, then OpenNGC (bundled), then
@@ -57,6 +69,11 @@ SkyView. Full text: [`ATTRIBUTION` in SurveySources.kt](sky-images/src/main/kotl
 ## Third-party data
 
 - [OpenNGC](https://github.com/mattiaverga/OpenNGC) by Mattia Verga, CC BY-SA 4.0, bundled in
-  `resolver/src/main/resources/openngc/` (version and update steps in its README).
+  `resolver/src/main/resources/openngc/` (version and update steps in its README). The catalog
+  built from it is shared under the same licence.
+- Source catalogues from [VizieR](https://vizier.cds.unistra.fr) (CDS, Strasbourg), cached in
+  `catalog/cache/vizier/`: Sharpless (VII/20), Barnard (VII/220A), Lynds (VII/7A), van den Bergh (VII/21),
+  Abell, Corwin & Olowin (VII/110A), Strasbourg-ESO planetary nebulae (V/84), Arp (VII/192),
+  Lynds bright nebulae (VII/9), Wolf-Rayet stars (III/215).
 - Lookups query [SIMBAD](https://simbad.cds.unistra.fr) (CDS, Strasbourg, and its mirrors) and the
   [NASA/IPAC Extragalactic Database](https://ned.ipac.caltech.edu).
