@@ -34,7 +34,10 @@ class SimbadResolverTest {
         val obj = assertIs<ResolveOutcome.Found>(simbad(recorded("simbad_arp273.txt")).resolve(name("Arp 273"))).obj
         assertEquals("UGC 1810", obj.mainId)
         assertEquals("Interacting Galaxies", obj.subType)
-        assertTrue("APG 273" in obj.names)
+        // Observers' catalogs come before survey IDs such as Gaia DR3.
+        assertEquals("APG 273", obj.names.first())
+        assertTrue(obj.names.indexOf("LEDA 8961") > obj.names.indexOf("APG 273"))
+        assertTrue(obj.names.indexOf("Gaia DR3 332053546678251904") > obj.names.indexOf("MCG+06-06-023"))
     }
 
     @Test
