@@ -32,6 +32,10 @@ Four requirements shaped the build:
 
   AstroPlannerData's published `dso.json` is read as the **Picks**: their ids, names, positions
   and types win.
+- **Objects only.** The catalog lists single objects, never a group shot. Seven Picks frame several
+  objects (Leo Triplet, Markarian's Chain, Ghosts of Cass, …). `picks-split.csv` lists them as
+  their member objects, each one a Pick, so "M 66" finds M 66. Framings (a centre, rotation and
+  frame the user saves from the field-of-view view) are user data, decided with that feature.
 - **Sources:**
   - OpenNGC for anything it knows.
   - Otherwise the catalogue that named the object, from VizieR: Sharpless VII/20, Barnard
@@ -63,8 +67,10 @@ Four requirements shaped the build:
   generated JSON.
 - The Picks stay curated in the notebook. A change there reaches this catalog on the next
   `fetch` and build.
-- Sizes are missing where no source gives one (20 of 354 objects, mostly galaxy clusters and
-  combined framings). The app treats a missing size as unknown.
+- Sizes are missing where no source gives one (13 of 366 objects, mostly galaxy clusters). The
+  app treats a missing size as unknown.
+- The seven split Picks' ids leave the catalog. The app maps them to their members when it moves
+  to this catalog.
 - SIMBAD isn't used yet. A later build can add its cross-identifiers once CDS is dependable
   again, without changing the format.
 - Data from OpenNGC is CC BY-SA 4.0. The catalog carries a `credits` block, and the app shows it.

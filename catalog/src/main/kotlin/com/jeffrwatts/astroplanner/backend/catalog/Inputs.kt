@@ -43,6 +43,11 @@ object Inputs {
         ListEntry(catalog, split(designations), name.ifBlank { null })
     }
 
+    /** `picks-split.csv`: `pick id;designations;name`, one row per member object, grouped by Pick. */
+    fun splits(file: File): Map<String, List<ListEntry>> = csvRows(file).groupBy({ it[0] }) { (_, designations, name) ->
+        ListEntry("picks", split(designations), name.ifBlank { null })
+    }
+
     /** The app's object types, as the Picks feed writes them. */
     fun objectType(feedType: String): ObjectType =
         ObjectType.entries.firstOrNull { it.name.equals(feedType, ignoreCase = true) } ?: ObjectType.OTHER

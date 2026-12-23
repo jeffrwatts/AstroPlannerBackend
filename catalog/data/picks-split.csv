@@ -1,0 +1,26 @@
+# Picks that frame several objects. The catalog holds objects only, so each of these Picks is
+# replaced by its member objects, each one a Pick. (Framings, a centre, rotation and frame of
+# the user's own, are a separate, later feature.) Columns, separated by ';':
+#   pick id ; member designations, comma-separated (first one looked up) ; name (blank = the source's common name)
+leotriplet;M 65;
+leotriplet;M 66;
+leotriplet;NGC 3628;Hamburger Galaxy
+markarian;M 84;
+markarian;M 86;
+markarian;NGC 4435;
+markarian;NGC 4438;
+markarian;NGC 4458;
+markarian;NGC 4461;
+markarian;NGC 4473;
+markarian;NGC 4477;
+m106ngc4217;M 106;
+m106ngc4217;NGC 4217;
+whalehockey;NGC 4631;Whale Galaxy
+whalehockey;NGC 4656;Hockey Stick Galaxy
+ic59ic63;IC 59;
+ic59ic63;IC 63;
+barn3ic348;IC 348;
+barn3ic348;B 3;
+barn3ic348;IC 1985,LBN 749;
+rhoophiuchi;IC 4604,vdB 106;Rho Ophiuchi Nebula
+rhoophiuchi;IC 4603,vdB 105;

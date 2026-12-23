@@ -34,15 +34,26 @@ class CatalogBuildTest {
 
     @Test
     fun picksKeepTheirIdsNamesAndPositions() {
-        val picks = Inputs.picks(CatalogPaths.picks)
+        val splits = Inputs.splits(java.io.File(CatalogPaths.data, "picks-split.csv"))
+        val picks = Inputs.picks(CatalogPaths.picks).filter { it.objectId !in splits }
         val featured = objects.filter { it.featured }.associateBy { it.id }
-        assertEquals(picks.map { it.objectId }.toSet(), featured.keys)
+        assertTrue(featured.keys.containsAll(picks.map { it.objectId }))
         for (p in picks) {
             val o = featured.getValue(p.objectId)
             assertEquals(p.displayName, o.name)
             assertEquals(p.ra, o.raHours, 1e-6)
             assertEquals(p.dec, o.decDegrees, 1e-6)
         }
+    }
+
+    @Test
+    fun picksFramingSeveralObjectsAreListedAsTheirMembers() {
+        assertTrue(objects.none { it.id in setOf("leotriplet", "markarian", "whalehockey", "m106ngc4217") })
+        for (member in listOf("M 65", "M 66", "NGC 3628", "M 84", "M 86", "NGC 4631", "NGC 4656", "M 106", "NGC 4217")) {
+            assertTrue(byDesignation(member).featured, "$member should be a Pick")
+        }
+        assertEquals("m84", byDesignation("M 84").id)
+        assertEquals("ngc3628", byDesignation("NGC 3628").id, "NGC 3628 is a Pick of its own and keeps its id")
     }
 
     @Test
@@ -67,6 +78,7 @@ class CatalogBuildTest {
     fun sizesComeFromTheSourcesNotGuesses() {
         assertNotNull(byDesignation("M 31").sizeArcmin)
         assertEquals(Size(50.0, 30.0), byDesignation("C 9").sizeArcmin)
-        assertEquals(null, byDesignation("M 106").sizeArcmin, "a Pick framing several objects has no single size")
+        assertNotNull(byDesignation("M 106").sizeArcmin)
+        assertEquals(null, byDesignation("M 40").sizeArcmin, "no source gives M 40 a size")
     }
 }

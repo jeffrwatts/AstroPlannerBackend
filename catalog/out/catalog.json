@@ -424,6 +424,24 @@
             }
         },
         {
+            "id": "b3",
+            "name": "B 3",
+            "designations": [
+                "B 3"
+            ],
+            "catalogs": [
+                "barnard"
+            ],
+            "featured": true,
+            "raHours": 3.6672,
+            "decDegrees": 31.9754,
+            "type": "nebula",
+            "subType": "Dark Nebula",
+            "sizeArcmin": {
+                "major": 20.0
+            }
+        },
+        {
             "id": "b361",
             "name": "B 361",
             "designations": [
@@ -524,25 +542,6 @@
             "sizeArcmin": {
                 "major": 12.0
             }
-        },
-        {
-            "id": "barn3ic348",
-            "name": "Barnard 3, IC 348 and LBN 749",
-            "designations": [
-                "IC 348",
-                "IC 1985",
-                "B 3",
-                "LBN 749",
-                "LBN 758"
-            ],
-            "catalogs": [
-                "barnard"
-            ],
-            "featured": true,
-            "raHours": 3.7419467,
-            "decDegrees": 32.1586,
-            "type": "nebula",
-            "subType": "Emission Nebula"
         },
         {
             "id": "barnard72",
@@ -829,6 +828,26 @@
             }
         },
         {
+            "id": "ic348",
+            "name": "omi Per Cloud",
+            "designations": [
+                "IC 348",
+                "IC 1985",
+                "LBN 758",
+                "LBN 749"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 3.7428306,
+            "decDegrees": 32.1628333,
+            "type": "cluster",
+            "subType": "Open Cluster",
+            "sizeArcmin": {
+                "major": 10.0,
+                "minor": 10.0
+            }
+        },
+        {
             "id": "ic405",
             "name": "Flaming Star Nebula",
             "designations": [
@@ -958,6 +977,27 @@
             }
         },
         {
+            "id": "ic4603",
+            "name": "IC 4603",
+            "designations": [
+                "IC 4603",
+                "vdB 105",
+                "LBN 1109"
+            ],
+            "catalogs": [
+                "vdb"
+            ],
+            "featured": true,
+            "raHours": 16.4234667,
+            "decDegrees": -24.4683611,
+            "type": "nebula",
+            "subType": "Nebula",
+            "sizeArcmin": {
+                "major": 20.0,
+                "minor": 5.0
+            }
+        },
+        {
             "id": "ic5070",
             "name": "Pelican Nebula",
             "designations": [
@@ -999,23 +1039,43 @@
             }
         },
         {
-            "id": "ic59ic63",
-            "name": "Ghosts of Cass (IC59, IC63)",
+            "id": "ic59",
+            "name": "IC 59",
             "designations": [
                 "IC 59",
+                "LBN 620"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 0.9579472,
+            "decDegrees": 61.1436667,
+            "type": "nebula",
+            "subType": "Reflection Nebula",
+            "sizeArcmin": {
+                "major": 10.0,
+                "minor": 5.0
+            }
+        },
+        {
+            "id": "ic63",
+            "name": "IC 63",
+            "designations": [
                 "IC 63",
                 "Sh2-185",
-                "LBN 620",
                 "LBN 622"
             ],
             "catalogs": [
                 "sharpless"
             ],
             "featured": true,
-            "raHours": 0.9725,
-            "decDegrees": 60.9278,
+            "raHours": 0.9913444,
+            "decDegrees": 60.9116944,
             "type": "nebula",
-            "subType": "Emission Nebula"
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 10.0,
+                "minor": 3.0
+            }
         },
         {
             "id": "lbn420",
@@ -1132,30 +1192,6 @@
             "sizeArcmin": {
                 "major": 30.2
             }
-        },
-        {
-            "id": "leotriplet",
-            "name": "Leo Triplet (M65, M66, Hamburger)",
-            "designations": [
-                "M 65",
-                "M 66",
-                "NGC 3623",
-                "NGC 3627",
-                "Arp 317",
-                "UGC 6328",
-                "UGC 6346",
-                "PGC 34612",
-                "PGC 34695"
-            ],
-            "catalogs": [
-                "arp",
-                "messier"
-            ],
-            "featured": true,
-            "raHours": 11.3308667,
-            "decDegrees": 13.28,
-            "type": "galaxy",
-            "subType": "Galaxy Group"
         },
         {
             "id": "m1",
@@ -1321,25 +1357,26 @@
             }
         },
         {
-            "id": "m106ngc4217",
-            "name": "M106 with NGC 4217",
+            "id": "m106",
+            "name": "M 106",
             "designations": [
                 "M 106",
-                "NGC 4217",
                 "NGC 4258",
                 "UGC 7353",
-                "UGC 7282",
-                "PGC 39600",
-                "PGC 39241"
+                "PGC 39600"
             ],
             "catalogs": [
                 "messier"
             ],
             "featured": true,
-            "raHours": 12.2883333,
-            "decDegrees": 47.1939,
+            "raHours": 12.3159722,
+            "decDegrees": 47.3039722,
             "type": "galaxy",
-            "subType": "Galaxy Group"
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 16.98,
+                "minor": 7.24
+            }
         },
         {
             "id": "m107",
@@ -2573,6 +2610,52 @@
             }
         },
         {
+            "id": "m65",
+            "name": "M 65",
+            "designations": [
+                "M 65",
+                "NGC 3623",
+                "Arp 317",
+                "UGC 6328",
+                "PGC 34612"
+            ],
+            "catalogs": [
+                "arp",
+                "messier"
+            ],
+            "featured": true,
+            "raHours": 11.3155333,
+            "decDegrees": 13.0923611,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 7.64,
+                "minor": 1.97
+            }
+        },
+        {
+            "id": "m66",
+            "name": "M 66",
+            "designations": [
+                "M 66",
+                "NGC 3627",
+                "UGC 6346",
+                "PGC 34695"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "featured": true,
+            "raHours": 11.3374889,
+            "decDegrees": 12.9915278,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 10.28,
+                "minor": 4.61
+            }
+        },
+        {
             "id": "m67",
             "name": "M 67",
             "designations": [
@@ -2943,6 +3026,28 @@
             }
         },
         {
+            "id": "m84",
+            "name": "M 84",
+            "designations": [
+                "M 84",
+                "NGC 4374",
+                "UGC 7494",
+                "PGC 40455"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "featured": true,
+            "raHours": 12.4177056,
+            "decDegrees": 12.8869722,
+            "type": "galaxy",
+            "subType": "Elliptical Galaxy",
+            "sizeArcmin": {
+                "major": 7.41,
+                "minor": 6.44
+            }
+        },
+        {
             "id": "m85",
             "name": "M 85",
             "designations": [
@@ -2961,6 +3066,28 @@
             "sizeArcmin": {
                 "major": 6.95,
                 "minor": 5.35
+            }
+        },
+        {
+            "id": "m86",
+            "name": "M 86",
+            "designations": [
+                "M 86",
+                "NGC 4406",
+                "UGC 7532",
+                "PGC 40653"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "featured": true,
+            "raHours": 12.4365944,
+            "decDegrees": 12.9462222,
+            "type": "galaxy",
+            "subType": "Elliptical Galaxy",
+            "sizeArcmin": {
+                "major": 11.53,
+                "minor": 8.43
             }
         },
         {
@@ -3250,28 +3377,6 @@
                 "major": 5.04,
                 "minor": 4.74
             }
-        },
-        {
-            "id": "markarian",
-            "name": "Markarian's Chain (M84, M86, etc..)",
-            "designations": [
-                "M 84",
-                "M 86",
-                "NGC 4374",
-                "NGC 4406",
-                "UGC 7494",
-                "UGC 7532",
-                "PGC 40455",
-                "PGC 40653"
-            ],
-            "catalogs": [
-                "messier"
-            ],
-            "featured": true,
-            "raHours": 12.4438667,
-            "decDegrees": 12.9367,
-            "type": "galaxy",
-            "subType": "Galaxy Group"
         },
         {
             "id": "mel25",
@@ -4500,6 +4605,25 @@
             }
         },
         {
+            "id": "ngc4217",
+            "name": "NGC 4217",
+            "designations": [
+                "NGC 4217",
+                "UGC 7282",
+                "PGC 39241"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.2641389,
+            "decDegrees": 47.0917778,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 5.43,
+                "minor": 1.61
+            }
+        },
+        {
             "id": "ngc4236",
             "name": "NGC 4236",
             "designations": [
@@ -4560,6 +4684,44 @@
             }
         },
         {
+            "id": "ngc4435",
+            "name": "Eyes",
+            "designations": [
+                "NGC 4435",
+                "UGC 7575",
+                "PGC 40898"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.4612472,
+            "decDegrees": 13.0789444,
+            "type": "galaxy",
+            "subType": "Lenticular Galaxy",
+            "sizeArcmin": {
+                "major": 3.03,
+                "minor": 2.14
+            }
+        },
+        {
+            "id": "ngc4438",
+            "name": "Eyes",
+            "designations": [
+                "NGC 4438",
+                "UGC 7574",
+                "PGC 40914"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.4626639,
+            "decDegrees": 13.0088333,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 9.16,
+                "minor": 4.02
+            }
+        },
+        {
             "id": "ngc4449",
             "name": "NGC 4449",
             "designations": [
@@ -4578,6 +4740,83 @@
             "sizeArcmin": {
                 "major": 4.66,
                 "minor": 2.71
+            }
+        },
+        {
+            "id": "ngc4458",
+            "name": "NGC 4458",
+            "designations": [
+                "NGC 4458",
+                "UGC 7610",
+                "PGC 41095"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.4826583,
+            "decDegrees": 13.2418889,
+            "type": "galaxy",
+            "subType": "Elliptical Galaxy",
+            "sizeArcmin": {
+                "major": 1.59,
+                "minor": 1.48
+            }
+        },
+        {
+            "id": "ngc4461",
+            "name": "NGC 4461",
+            "designations": [
+                "NGC 4461",
+                "NGC 4443",
+                "UGC 7613",
+                "PGC 41111"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.4841694,
+            "decDegrees": 13.18375,
+            "type": "galaxy",
+            "subType": "Lenticular Galaxy",
+            "sizeArcmin": {
+                "major": 3.61,
+                "minor": 1.23
+            }
+        },
+        {
+            "id": "ngc4473",
+            "name": "NGC 4473",
+            "designations": [
+                "NGC 4473",
+                "UGC 7631",
+                "PGC 41228"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.4969083,
+            "decDegrees": 13.4293611,
+            "type": "galaxy",
+            "subType": "Elliptical Galaxy",
+            "sizeArcmin": {
+                "major": 4.27,
+                "minor": 2.51
+            }
+        },
+        {
+            "id": "ngc4477",
+            "name": "NGC 4477",
+            "designations": [
+                "NGC 4477",
+                "UGC 7638",
+                "PGC 41260"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.5006111,
+            "decDegrees": 13.6366111,
+            "type": "galaxy",
+            "subType": "Lenticular Galaxy",
+            "sizeArcmin": {
+                "major": 3.7,
+                "minor": 3.22
             }
         },
         {
@@ -4657,6 +4896,45 @@
             "subType": "Open Cluster",
             "sizeArcmin": {
                 "major": 5.4
+            }
+        },
+        {
+            "id": "ngc4631",
+            "name": "Whale Galaxy",
+            "designations": [
+                "C 32",
+                "NGC 4631",
+                "UGC 7865",
+                "PGC 42637"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "featured": true,
+            "raHours": 12.702225,
+            "decDegrees": 32.5415,
+            "type": "galaxy",
+            "subType": "Barred Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 14.45,
+                "minor": 2.2
+            }
+        },
+        {
+            "id": "ngc4656",
+            "name": "Hockey Stick Galaxy",
+            "designations": [
+                "NGC 4656",
+                "UGC 7907"
+            ],
+            "catalogs": [],
+            "featured": true,
+            "raHours": 12.7327028,
+            "decDegrees": 32.1681389,
+            "type": "galaxy",
+            "subType": "Interacting Galaxies",
+            "sizeArcmin": {
+                "major": 8.0
             }
         },
         {
@@ -6085,17 +6363,6 @@
             }
         },
         {
-            "id": "rhoophiuchi",
-            "name": "Rho Ophiuchi Complex",
-            "designations": [],
-            "catalogs": [],
-            "featured": true,
-            "raHours": 16.4264,
-            "decDegrees": -23.45,
-            "type": "nebula",
-            "subType": "Emission Nebula"
-        },
-        {
             "id": "sh2-101",
             "name": "Tulip Nebula",
             "designations": [
@@ -6686,7 +6953,13 @@
             "id": "vdb106",
             "name": "VDB 106",
             "designations": [
-                "vdB 106"
+                "IC 4604",
+                "vdB 106",
+                "LBN 1111"
+            ],
+            "aliases": [
+                "rho Oph Nebula",
+                "Rho Ophiuchi Nebula"
             ],
             "catalogs": [
                 "vdb"
@@ -6801,29 +7074,6 @@
             "sizeArcmin": {
                 "major": 9.0
             }
-        },
-        {
-            "id": "whalehockey",
-            "name": "Whale (NGC 4631) & Hockey Stick (NGC 4656)",
-            "designations": [
-                "C 32",
-                "NGC 4631",
-                "NGC 4656",
-                "UGC 7865",
-                "UGC 7907",
-                "PGC 42637"
-            ],
-            "aliases": [
-                "Whale Galaxy"
-            ],
-            "catalogs": [
-                "caldwell"
-            ],
-            "featured": true,
-            "raHours": 12.715,
-            "decDegrees": 32.349,
-            "type": "galaxy",
-            "subType": "Galaxy Group"
         },
         {
             "id": "wr134",

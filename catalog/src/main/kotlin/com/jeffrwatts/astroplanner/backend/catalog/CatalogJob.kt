@@ -68,7 +68,7 @@ fun main(args: Array<String>) {
 /** The catalog and its report, from the committed inputs and caches only. */
 fun buildCatalog(): Pair<CatalogFile, String> {
     val builder = CatalogBuilder(OpenNgcData.bundled(), VizierTables(CatalogPaths.vizier))
-    builder.addPicks(Inputs.picks(CatalogPaths.picks))
+    builder.addPicks(Inputs.picks(CatalogPaths.picks), Inputs.splits(File(CatalogPaths.data, "picks-split.csv")))
     builder.addList(Inputs.numbered(File(CatalogPaths.data, "messier.csv"), "messier", "M"))
     builder.addList(Inputs.numbered(File(CatalogPaths.data, "caldwell.csv"), "caldwell", "C"))
     builder.addList(Inputs.selections(File(CatalogPaths.data, "selections.csv")))

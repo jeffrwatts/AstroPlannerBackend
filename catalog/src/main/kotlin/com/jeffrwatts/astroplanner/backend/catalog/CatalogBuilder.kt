@@ -29,7 +29,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         val designations: LinkedHashSet<String>,
         val aliases: LinkedHashSet<String>,
         val catalogs: MutableSet<String>,
-        val featured: Boolean,
+        var featured: Boolean,
         val raDegrees: Double,
         val decDegrees: Double,
         val type: ObjectType,
@@ -55,8 +55,19 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
     private val unresolved = mutableListOf<String>()
     private val conflicts = mutableListOf<String>()
 
-    fun addPicks(picks: List<Pick>) {
-        for (pick in picks) {
+    /** Pick ids replaced by their member objects ([addPicks]), for the report and checks. */
+    val splitPicks = mutableListOf<String>()
+
+    /**
+     * Adds the Picks. A Pick in [splits] frames several objects; the catalog holds objects only,
+     * so its members are added instead, each one a Pick.
+     */
+    fun addPicks(picks: List<Pick>, splits: Map<String, List<ListEntry>> = emptyMap()) {
+        val unknown = splits.keys - picks.map { it.objectId }.toSet()
+        unknown.forEach { unresolved += "picks-split.csv: no Pick with id $it" }
+        // Single-object Picks first, so a member that is also a Pick of its own (NGC 3628) keeps that Pick's id and name.
+        val (framing, oneObject) = picks.partition { it.objectId in splits }
+        for (pick in oneObject) {
             val own = (Designations.inId(pick.objectId) + Designations.inText(pick.displayName)).distinctBy(Designations::key)
             val members = own.mapNotNull(::resolve)
             // One object under several names (`Cave Nebula (Caldwell9)` is Sh2-155 and C 9) still has a size.
@@ -79,9 +90,15 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             drafts += draft
             attach(draft, own + members.flatMap { it.designations }, if (single) members.flatMap { it.aliases } else emptyList(), catalog = null)
         }
+        for (pick in framing) {
+            splitPicks += pick.objectId
+            addEntries(splits.getValue(pick.objectId), featured = true)
+        }
     }
 
-    fun addList(entries: List<ListEntry>) {
+    fun addList(entries: List<ListEntry>) = addEntries(entries, featured = false)
+
+    private fun addEntries(entries: List<ListEntry>, featured: Boolean) {
         for (entry in entries) {
             val found = entry.designations.firstNotNullOfOrNull(::resolve)
             if (found == null) {
@@ -94,6 +111,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                 conflicts += "${entry.designations.first()} matches ${existing.joinToString(" and ") { it.id }}; added to ${existing.first().id}"
             }
             val target = existing.firstOrNull() ?: newDraft(entry, found, designations).also { drafts += it }
+            if (featured) target.featured = true
             if (!target.nameChosen && entry.name != null) {
                 target.name = entry.name
                 target.nameChosen = true
@@ -136,7 +154,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             draft.designations += d
             CatalogCode.of(key)?.let { draft.catalogs += it }
         }
-        if (catalog != null && catalog != "other") draft.catalogs += catalog
+        if (catalog != null && catalog != "other" && catalog != "picks") draft.catalogs += catalog
         aliases.filter { it != draft.name }.forEach { draft.aliases += it }
     }
 
@@ -214,7 +232,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         appendLine("## Counts")
         appendLine()
         appendLine("- Objects: ${objects.size}")
-        appendLine("- AstroPlanner Picks: ${objects.count { it.featured }}")
+        appendLine("- AstroPlanner Picks: ${objects.count { it.featured }} (${splitPicks.size} Picks framing several objects are listed as their members: ${splitPicks.joinToString(", ")})")
         for ((code, label) in CATALOG_LABELS) appendLine("- $label: ${objects.count { code in it.catalogs }}")
         appendLine("- With a size: ${objects.count { it.sizeArcmin != null }}")
         appendLine()
