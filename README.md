@@ -15,8 +15,9 @@ bucket instead of rendered on request for every phone.
 
 ## Name resolution
 
-`:resolver` turns a typed name into an object: our catalog first, then CDS Sesame (with its
-mirror), then NED, with timeouts and a circuit breaker per source
+`:resolver` turns a typed name into an object: our catalog first, then OpenNGC (bundled), then
+SIMBAD (on whichever of its three mirrors answers), then NED, with timeouts and a circuit breaker
+per source
 ([ADR 0003](docs/adr/0003-name-resolution-chain.md)). Try it against the real services:
 
 ```
@@ -52,3 +53,10 @@ gcloud run services update lookup --region us-west1 --update-env-vars OUTSIDE_LO
 
 Sky images are from the Digitized Sky Survey (CC BY-NC-SA 4.0), made with CDS hips2fits and NASA
 SkyView. Full text: [`ATTRIBUTION` in SurveySources.kt](sky-images/src/main/kotlin/com/jeffrwatts/astroplanner/backend/skyimages/SurveySources.kt).
+
+## Third-party data
+
+- [OpenNGC](https://github.com/mattiaverga/OpenNGC) by Mattia Verga, CC BY-SA 4.0, bundled in
+  `resolver/src/main/resources/openngc/` (version and update steps in its README).
+- Lookups query [SIMBAD](https://simbad.cds.unistra.fr) (CDS, Strasbourg, and its mirrors) and the
+  [NASA/IPAC Extragalactic Database](https://ned.ipac.caltech.edu).

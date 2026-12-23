@@ -28,7 +28,7 @@ class LookupApiTest {
         perAddress: Int = 100,
     ) = application {
         lookupApi(
-            service = ResolveService({ CATALOG }, ResolverChain(listOf(source)), InMemoryResolvedNameStore(), true, RateLimiter(100, 1.minutes, clock), clock),
+            service = ResolveService({ CATALOG }, ScriptedSource(ResolveOutcome.NotFound), ResolverChain(listOf(source)), InMemoryResolvedNameStore(), true, RateLimiter(100, 1.minutes, clock), clock),
             appCheck = verifier,
             appCheckMode = mode,
             installLimiter = RateLimiter(perInstall, 1.hours, clock),

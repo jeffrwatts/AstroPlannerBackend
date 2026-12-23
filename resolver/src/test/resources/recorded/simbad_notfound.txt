@@ -1,0 +1,7 @@
+::error:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+[3] 'Notareal Object' this identifier has an incorrect format for catalogs:
+	N (NOVA): catalogue NOVA
+	N (NGC): catalogue NGC
+
+

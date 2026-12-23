@@ -16,7 +16,7 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * NED's object lookup (NASA/IPAC Extragalactic Database, Caltech). Independent of CDS, so it
  * still answers when CDS is down, and the strongest source for galaxies. It has no aliases or
- * Galactic nebula detail, so it comes after Sesame.
+ * Galactic nebula detail, so it comes after SIMBAD.
  */
 class NedResolver(
     private val client: HttpClient,

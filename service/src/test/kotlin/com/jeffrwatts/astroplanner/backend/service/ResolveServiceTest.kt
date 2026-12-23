@@ -1,6 +1,8 @@
 package com.jeffrwatts.astroplanner.backend.service
 
+import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
 import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
+import com.jeffrwatts.astroplanner.backend.resolver.ResolvedObject
 import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -13,6 +15,7 @@ import kotlin.time.Duration.Companion.minutes
 class ResolveServiceTest {
     private val clock = TestClock()
     private val source = ScriptedSource()
+    private val reference = ScriptedSource(ResolveOutcome.NotFound)
     private val store = InMemoryResolvedNameStore()
 
     private fun service(
@@ -21,6 +24,7 @@ class ResolveServiceTest {
         store: ResolvedNameStore = this.store,
     ) = ResolveService(
         catalog = { CATALOG },
+        reference = reference,
         outside = ResolverChain(listOf(source)),
         store = store,
         outsideLookups = outsideLookups,
@@ -35,6 +39,19 @@ class ResolveServiceTest {
         assertEquals("ngc7380", response.obj?.catalogId)
         assertEquals(true, response.cached)
         assertEquals(0, source.calls)
+    }
+
+    @Test
+    fun referenceDataAnswersBeforeTheStoreAndOutsideWithoutCountingOrStoring() = runTest {
+        val m42 = ResolvedObject("NGC 1976", listOf("Orion Nebula", "M 42"), 83.82, -5.39, ObjectType.NEBULA, "Emission Nebula", "Cl+N", "openngc")
+        reference.answer = ResolveOutcome.Found(m42)
+        val response = service(outsidePerMinute = 0).resolve(objectName("M42"))
+        assertEquals("NGC 1976", response.obj?.mainId)
+        assertEquals("openngc", response.obj?.source)
+        assertEquals(true, response.cached)
+        assertNull(response.obj?.catalogId)
+        assertEquals(0, source.calls)
+        assertNull(store.get(objectName("M42").key))
     }
 
     @Test

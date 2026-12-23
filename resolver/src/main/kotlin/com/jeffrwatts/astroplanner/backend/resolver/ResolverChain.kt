@@ -9,7 +9,7 @@ import kotlin.time.TimeSource
 /**
  * Asks each resolver in order and returns the first object found.
  *
- * - "Not found" from one source moves on to the next: NED knows galaxies Sesame may not.
+ * - "Not found" from one source moves on to the next: NED knows galaxies SIMBAD may not.
  * - A source that fails or takes longer than [timeout] also moves on, and counts toward its
  *   [CircuitBreaker]: after [failuresToOpen] failures in a row it is skipped for [openFor], so a
  *   service that is down costs one timeout, not one per lookup.

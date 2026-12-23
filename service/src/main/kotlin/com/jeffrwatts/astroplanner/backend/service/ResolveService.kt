@@ -1,6 +1,7 @@
 package com.jeffrwatts.astroplanner.backend.service
 
 import com.jeffrwatts.astroplanner.backend.resolver.CatalogResolver
+import com.jeffrwatts.astroplanner.backend.resolver.NameResolver
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
 import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
 import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
@@ -11,14 +12,17 @@ import kotlin.time.Clock
 /**
  * Answers a lookup from the cheapest place that can:
  * 1. our catalog, in memory;
- * 2. the store of earlier answers;
- * 3. the outside sources, unless the kill switch is off or the global outside limit is reached.
+ * 2. reference data bundled with the service (OpenNGC), also in memory;
+ * 3. the store of earlier answers;
+ * 4. the outside sources, unless the kill switch is off or the global outside limit is reached.
  *
+ * Steps 1 and 2 cost nothing, so they are neither stored nor counted against the outside limit.
  * Answers from outside are stored for everyone. A failing store never fails a lookup: it is
  * logged, and the lookup goes on as if nothing were stored.
  */
 class ResolveService(
     private val catalog: () -> CatalogResolver,
+    private val reference: NameResolver,
     private val outside: ResolverChain,
     private val store: ResolvedNameStore,
     private val outsideLookups: Boolean,
@@ -30,6 +34,10 @@ class ResolveService(
     suspend fun resolve(name: ObjectName): ResolveResponse {
         (catalog().resolve(name) as? ResolveOutcome.Found)?.let {
             return ResolveResponse(ResolveResponse.Status.found, it.obj.toDto(catalogId = it.obj.mainId), cached = true)
+        }
+
+        (reference.resolve(name) as? ResolveOutcome.Found)?.let {
+            return ResolveResponse(ResolveResponse.Status.found, it.obj.toDto(), cached = true)
         }
 
         when (val stored = safely("read") { store.get(name.key) }) {
