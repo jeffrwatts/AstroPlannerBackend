@@ -49,141 +49,132 @@
     ],
     "objects": [
         {
-            "id": "m31",
-            "name": "Andromeda Galaxy",
+            "id": "m33",
+            "name": "Triangulum Galaxy",
             "designations": [
-                "M 31",
-                "NGC 224",
-                "UGC 454",
-                "PGC 2557"
-            ],
-            "catalogs": [
-                "messier"
-            ],
-            "raHours": 0.7123194,
-            "decDegrees": 41.2690556,
-            "type": "galaxy",
-            "subType": "Spiral Galaxy",
-            "sizeArcmin": {
-                "major": 177.83,
-                "minor": 69.66
-            },
-            "frameArcmin": 229
-        },
-        {
-            "id": "m42",
-            "name": "Orion Nebula",
-            "designations": [
-                "M 42",
-                "NGC 1976",
-                "Sh2-281",
-                "LBN 974"
+                "M 33",
+                "NGC 598",
+                "UGC 1117",
+                "PGC 5818"
             ],
             "aliases": [
-                "Great Orion Nebula"
-            ],
-            "catalogs": [
-                "messier",
-                "sharpless"
-            ],
-            "raHours": 5.5879111,
-            "decDegrees": -5.3896667,
-            "type": "cluster",
-            "subType": "Open Cluster",
-            "sizeArcmin": {
-                "major": 90.0,
-                "minor": 60.0
-            },
-            "frameArcmin": 123
-        },
-        {
-            "id": "m45",
-            "name": "Pleiades",
-            "designations": [
-                "M 45",
-                "Mel 22"
+                "Triangulum Pinwheel"
             ],
             "catalogs": [
                 "messier"
             ],
-            "raHours": 3.7912778,
-            "decDegrees": 24.1052778,
-            "type": "cluster",
-            "subType": "Open Cluster",
-            "sizeArcmin": {
-                "major": 150.0,
-                "minor": 150.0
-            },
-            "frameArcmin": 195
-        },
-        {
-            "id": "m51",
-            "name": "Whirlpool Galaxy",
-            "designations": [
-                "M 51",
-                "NGC 5194",
-                "Arp 85",
-                "UGC 8493",
-                "PGC 47404"
-            ],
-            "catalogs": [
-                "arp",
-                "messier"
-            ],
-            "raHours": 13.497975,
-            "decDegrees": 47.1951667,
+            "raHours": 1.5641361,
+            "decDegrees": 30.6602222,
             "type": "galaxy",
             "subType": "Spiral Galaxy",
             "sizeArcmin": {
-                "major": 13.71,
-                "minor": 11.67
+                "major": 62.09,
+                "minor": 36.73
             },
-            "frameArcmin": 24
+            "frameArcmin": 90
         },
         {
-            "id": "ngc7000",
-            "name": "North America Nebula",
+            "id": "ic405",
+            "name": "Flaming Star Nebula",
             "designations": [
-                "C 20",
-                "NGC 7000",
-                "LBN 373"
-            ],
-            "catalogs": [
-                "caldwell"
-            ],
-            "raHours": 20.9880944,
-            "decDegrees": 44.5287778,
-            "type": "nebula",
-            "subType": "Emission Nebula",
-            "sizeArcmin": {
-                "major": 120.0,
-                "minor": 30.0
-            },
-            "frameArcmin": 159
-        },
-        {
-            "id": "ngc2237",
-            "name": "Rosette Nebula",
-            "designations": [
-                "C 49",
-                "NGC 2237",
-                "NGC 2238",
-                "Sh2-275",
-                "LBN 948"
+                "C 31",
+                "IC 405",
+                "Sh2-229",
+                "LBN 795"
             ],
             "catalogs": [
                 "caldwell",
                 "sharpless"
             ],
-            "raHours": 6.5112139,
-            "decDegrees": 5.0130556,
+            "raHours": 5.2748556,
+            "decDegrees": 34.3561667,
+            "type": "nebula",
+            "subType": "Nebula",
+            "sizeArcmin": {
+                "major": 50.0,
+                "minor": 30.0
+            },
+            "frameArcmin": 75
+        },
+        {
+            "id": "m44",
+            "name": "Beehive",
+            "designations": [
+                "M 44",
+                "NGC 2632"
+            ],
+            "aliases": [
+                "Praesepe Cluster"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "raHours": 8.6728333,
+            "decDegrees": 19.6720556,
+            "type": "cluster",
+            "subType": "Open Cluster",
+            "sizeArcmin": {
+                "major": 108.6
+            },
+            "frameArcmin": 146
+        },
+        {
+            "id": "m63",
+            "name": "Sunflower Galaxy",
+            "designations": [
+                "M 63",
+                "NGC 5055",
+                "UGC 8334",
+                "PGC 46153"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "raHours": 13.2637028,
+            "decDegrees": 42.0292778,
+            "type": "galaxy",
+            "subType": "Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 11.83,
+                "minor": 7.16
+            },
+            "frameArcmin": 21
+        },
+        {
+            "id": "sh2-129",
+            "name": "Flying Bat Nebula",
+            "designations": [
+                "Sh2-129"
+            ],
+            "catalogs": [
+                "sharpless"
+            ],
+            "raHours": 21.1958259,
+            "decDegrees": 59.961211,
             "type": "nebula",
             "subType": "Emission Nebula",
             "sizeArcmin": {
-                "major": 80.0,
-                "minor": 60.0
+                "major": 140.0
             },
-            "frameArcmin": 111
+            "frameArcmin": 183
+        },
+        {
+            "id": "sh2-101",
+            "name": "Tulip Nebula",
+            "designations": [
+                "Sh2-101"
+            ],
+            "catalogs": [
+                "sharpless"
+            ],
+            "raHours": 19.9993218,
+            "decDegrees": 35.290976,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "sizeArcmin": {
+                "major": 20.0
+            },
+            "frameArcmin": 35
         },
         {
             "id": "sh2-155",
@@ -246,24 +237,23 @@
             "frameArcmin": 9
         },
         {
-            "id": "ic434",
-            "name": "Horsehead Nebula",
+            "id": "m78",
+            "name": "M 78",
             "designations": [
-                "IC 434",
-                "B 33"
+                "M 78",
+                "NGC 2068"
             ],
             "catalogs": [
-                "barnard"
+                "messier"
             ],
-            "raHours": 5.6830556,
-            "decDegrees": -2.4583333,
+            "raHours": 5.7793944,
+            "decDegrees": 0.0793056,
             "type": "nebula",
-            "subType": "Dark Nebula",
+            "subType": "Reflection Nebula",
             "sizeArcmin": {
-                "major": 6.0,
-                "minor": 4.0
+                "major": 4.5
             },
-            "frameArcmin": 11
+            "frameArcmin": 8
         },
         {
             "id": "b72",
@@ -521,23 +511,26 @@
             "frameArcmin": 300
         },
         {
-            "id": "ngc3628",
-            "name": "Hamburger Galaxy",
+            "id": "m66",
+            "name": "M 66",
             "designations": [
-                "NGC 3628",
-                "UGC 6350",
-                "PGC 34697"
+                "M 66",
+                "NGC 3627",
+                "UGC 6346",
+                "PGC 34695"
             ],
-            "catalogs": [],
-            "raHours": 11.3380472,
-            "decDegrees": 13.5896944,
+            "catalogs": [
+                "messier"
+            ],
+            "raHours": 11.3374889,
+            "decDegrees": 12.9915278,
             "type": "galaxy",
-            "subType": "Barred Spiral Galaxy",
+            "subType": "Spiral Galaxy",
             "sizeArcmin": {
-                "major": 11.04,
-                "minor": 3.44
+                "major": 10.28,
+                "minor": 4.61
             },
-            "frameArcmin": 20
+            "frameArcmin": 18
         },
         {
             "id": "ic1613",
