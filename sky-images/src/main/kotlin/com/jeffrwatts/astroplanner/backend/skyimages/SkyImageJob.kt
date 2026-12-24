@@ -125,35 +125,49 @@ fun progressLine(index: Int, total: Int, r: ObjectResult): String {
     return "[$index/$total] ${r.obj.name}: ${details.joinToString(", ")}"
 }
 
+/** What each `images` choice makes, in order. `all` makes the heroes first, the quickest. */
+internal val IMAGE_KINDS = mapOf(
+    "all" to listOf("heroes", "fields", "wide-fields"),
+    "heroes" to listOf("heroes"),
+    "fields" to listOf("fields"),
+    "wide-fields" to listOf("wide-fields"),
+)
+
 /**
- * Usage: `sky-images <fields|wide-fields|heroes> <catalog.json> <out dir> <public base URL>`. `fields`
- * makes the 5° field images, `wide-fields` the 10° ones; `heroes` the framed hero images and thumbnails. Exits with 1 if any image could
- * not be made, after writing the others, so the workflow still uploads what succeeded.
+ * Usage: `sky-images <all|heroes|fields|wide-fields> <catalog.json> <out dir> <public base URL>`.
+ * `heroes` makes the framed hero images and thumbnails, `fields` the 5° field images, `wide-fields`
+ * the 10° ones, and `all` each in turn. Images already published are skipped. Exits with 1 if any
+ * image could not be made, after writing the others, so the workflow still uploads what succeeded.
  */
 fun main(args: Array<String>) {
-    require(args.size == 4 && args[0] in setOf("fields", "wide-fields", "heroes")) {
-        "Usage: sky-images <fields|wide-fields|heroes> <catalog.json> <out dir> <public base URL>"
+    val kinds = IMAGE_KINDS[args.firstOrNull()]
+    require(args.size == 4 && kinds != null) {
+        "Usage: sky-images <all|heroes|fields|wide-fields> <catalog.json> <out dir> <public base URL>"
     }
-    val (kind, catalogFile, outDir, baseUrl) = args
+    val (_, catalogFile, outDir, baseUrl) = args
     val catalog = catalogJson.decodeFromString<SkyImageCatalog>(File(catalogFile).readText())
     val client = HttpClient(CIO) {
         // hips2fits renders a 3000-pixel cut-out in about 25 s; SkyView is slower still.
         install(HttpTimeout) { requestTimeoutMillis = 180_000 }
         defaultRequest { headers.append(HttpHeaders.UserAgent, USER_AGENT) }
     }
-    val progress = { index: Int, total: Int, r: ObjectResult -> println(progressLine(index, total, r)); System.out.flush() }
     val base = baseUrl.trimEnd('/')
-    val results = runBlocking {
-        client.use {
-            when (kind) {
-                "fields" -> SkyImageJob(it, base, File(outDir), onResult = progress).run(catalog)
-                "wide-fields" -> SkyImageJob(it, base, File(outDir), SkyImageSpec.DSS2_COLOR_WIDE, onResult = progress).run(catalog)
-                else -> HeroImageJob(it, base, File(outDir), onResult = progress).run(catalog)
+    var failed = false
+    client.use { http ->
+        for (kind in kinds) {
+            val progress = { index: Int, total: Int, r: ObjectResult -> println("$kind ${progressLine(index, total, r)}"); System.out.flush() }
+            val results = runBlocking {
+                when (kind) {
+                    "heroes" -> HeroImageJob(http, base, File(outDir), onResult = progress).run(catalog)
+                    "fields" -> SkyImageJob(http, base, File(outDir), onResult = progress).run(catalog)
+                    else -> SkyImageJob(http, base, File(outDir), SkyImageSpec.DSS2_COLOR_WIDE, onResult = progress).run(catalog)
+                }
             }
+            val text = report(results)
+            println(text)
+            System.getenv("GITHUB_STEP_SUMMARY")?.let { File(it).appendText("## Sky images ($kind)\n\n$text\n") }
+            failed = failed || results.any { it.outcome == Outcome.FAILED }
         }
     }
-    val text = report(results)
-    println(text)
-    System.getenv("GITHUB_STEP_SUMMARY")?.let { File(it).appendText("## Sky images ($kind)\n\n$text\n") }
-    if (results.any { it.outcome == Outcome.FAILED }) exitProcess(1)
+    if (failed) exitProcess(1)
 }
