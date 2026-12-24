@@ -48,7 +48,14 @@ The app and the image job must produce identical paths, so both follow this rule
 
 ## The image
 
-- JPEG, 3000 × 3000 pixels, 5° square: about 6″ per pixel, 1–2.5 MB.
+- JPEG, 3000 × 3000 pixels, in two field sizes:
+  - `5deg`, 5° square, about 6″ per pixel, 1–2.5 MB: for long focal lengths (a C8's 1° frame).
+  - `10deg`, 10° square, about 12″ per pixel, 0.4–3 MB: for short focal lengths, whose frame's
+    diagonal does not fit 5° (a RedCat 61 with an APS-C camera, 4.5° × 3.0°, 5.4° across the
+    corners), so it can turn freely with room to move. Example: `dss2color/10deg/202.4696_47.1952.jpg`.
+    The workflow makes them with `images: wide-fields`.
+
+  The app picks the size from the setup's frame and opens zoomed to the frame either way.
 - Gnomonic (TAN) projection, north up and east left, centred exactly on the position in its path.
 - Made with CDS hips2fits. `dss2color` uses the survey's own colour balance, unstretched: an asinh
   stretch brightens the joins between plates into visible rectangles. There is no fallback, since

@@ -21,8 +21,15 @@ data class SkyImageSpec(
     val skyViewFallback: Boolean = false,
 ) {
     companion object {
-        /** DSS2 colour, the images the app shows. */
+        /** DSS2 colour, the images the app shows: 5° fields, for long focal lengths. */
         val DSS2_COLOR = SkyImageSpec(surveyPath = "dss2color", hipsId = "CDS/P/DSS2/color")
+
+        /**
+         * DSS2 colour 10° fields, for short focal lengths: a frame whose diagonal does not fit 5°
+         * still turns freely, with room to move it. The same 3000 pixels, 12″ each, still finer than
+         * a phone shows such a frame.
+         */
+        val DSS2_COLOR_WIDE = DSS2_COLOR.copy(fieldDegrees = 10)
 
         /** DSS2 red plates (greyscale), the first images made; still in the bucket. */
         val DSS2_RED = SkyImageSpec(surveyPath = "dss2red", hipsId = "CDS/P/DSS2/red", stretch = true, skyViewFallback = true)
