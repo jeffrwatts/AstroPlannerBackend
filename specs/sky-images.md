@@ -66,13 +66,13 @@ Each catalog object also has a hero image, for the details screen, and a thumbna
 framed to the object rather than at a fixed 5°:
 
 ```
-<survey>/hero16x9/<frame>arcmin/<ra>_<dec>.jpg   16:9, up to 1200 × 675 pixels
+<survey>/hero/<frame>arcmin/<ra>_<dec>.jpg   16:9, up to 1200 × 675 pixels
 <survey>/thumb/<frame>arcmin/<ra>_<dec>.jpg      square, up to 400 × 400 pixels
 ```
 
 - `<frame>` is the object's `frameArcmin` from the catalog (`specs/catalog-v2.md`), in whole
   arcminutes, 3 to 300. `<ra>` and `<dec>` are written as above.
-- Example, M 51 (frame 24′): `dss2color/hero16x9/24arcmin/202.4696_47.1952.jpg`.
+- Example, M 51 (frame 24′): `dss2color/hero/24arcmin/202.4696_47.1952.jpg`.
 - The hero is `<frame>` tall and 16/9 of that wide, so the object fits whatever its angle and the
   details screen's 16:9 picture is filled. One hips2fits cut-out, unstretched like the field images
   (hips2fits takes `fov` along the longer side: `<frame>` × 16/9).
@@ -86,8 +86,6 @@ framed to the object rather than at a fixed 5°:
   plates measured 16 %.
 - The app shows the owner's own photo where there is one, and these otherwise.
 - The **Sky images** workflow makes them with `images: heroes`.
-- `<survey>/hero/` holds square heroes from the first sample run, before heroes became 16:9. Nothing
-  reads them.
 
 ## Responses
 
