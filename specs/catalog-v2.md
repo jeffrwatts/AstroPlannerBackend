@@ -35,7 +35,7 @@ apps ignore.
 | `type` | string | `galaxy`, `nebula`, `cluster`, `star` or `other`. |
 | `subType` | string | Finer classification for display, e.g. `Emission Nebula`, `Barred Spiral Galaxy`. |
 | `sizeArcmin` | object | `{ "major": 50.0, "minor": 30.0 }`; `minor` is absent for round objects. Optional: absent where no source gives a size. |
-| `frameArcmin` | integer | The square field, in whole arcminutes, of the object's thumbnail and hero image (`specs/sky-images.md`): 1.2 × the major axis plus a margin of 0.55 × the axis (at most 15′), rounded up, kept within 3–300; without a size, 60 for dark nebulae and clusters of galaxies, 15 for stars and asterisms, 30 otherwise. Added within v2, so older readers ignore it. |
+| `frameArcmin` | integer | The square field, in whole arcminutes, of the object's thumbnail and hero image (`specs/sky-images.md`): 1.2 × the major axis plus a margin of 0.55 × the axis (at most 15′), rounded up, kept within 3–300; without a size, 60 for dark nebulae and clusters of galaxies, 15 for stars and asterisms, 30 otherwise. A row in `catalog/data/frames.csv` sets it instead, where the interesting field is much larger than the object (NGC 5367 and its globule CG 12). Added within v2, so older readers ignore it. |
 
 There is no constellation field: the app computes it from the position.
 

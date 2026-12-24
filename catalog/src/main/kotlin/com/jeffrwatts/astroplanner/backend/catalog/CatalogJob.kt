@@ -84,6 +84,7 @@ fun buildCatalog(): Pair<CatalogFile, String> {
     builder.addList(Inputs.selections(File(CatalogPaths.data, "selections.csv")))
     builder.applyNames(Inputs.names(File(CatalogPaths.data, "names.csv")))
     builder.applySizes(Inputs.sizes(File(CatalogPaths.data, "sizes.csv")))
+    builder.applyFrames(Inputs.frames(File(CatalogPaths.data, "frames.csv")))
     return builder.build(CREDITS)
 }
 

@@ -112,4 +112,22 @@ class CatalogBuildTest {
         assertTrue("- Sized by sizes.csv: 1" in report)
         assertTrue("B 99999" in report, "a row matching nothing is reported")
     }
+
+    @Test
+    fun framesCsvSetsTheFrameAndKeepsTheSize() {
+        val builder = CatalogBuilder(OpenNgcData.bundled(), VizierTables(CatalogPaths.vizier))
+        builder.addList(listOf(ListEntry("other", listOf("NGC 5367"))))
+        builder.applyFrames(listOf(FrameOverride("IC 4347", 60), FrameOverride("NGC 99999", 30)))
+        val (file, report) = builder.build(emptyList())
+        val ngc5367 = file.objects.single()
+        assertEquals(60, ngc5367.frameArcmin)
+        assertEquals(Size(2.0, 2.0), ngc5367.sizeArcmin, "the size stays as the source gives it")
+        assertTrue("- Framed by frames.csv: 1" in report)
+        assertTrue("NGC 99999" in report, "a row matching nothing is reported")
+    }
+
+    @Test
+    fun theCommittedNgc5367FramesItsGlobule() {
+        assertEquals(60, byDesignation("NGC 5367").frameArcmin)
+    }
 }

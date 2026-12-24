@@ -1,0 +1,7 @@
+# Thumbnail and hero frames where the interesting field is much larger than the object's own
+# size, so the frame worked out from the size would show only a small core. The size stays as
+# the sources give it. The build report lists every row. Columns, separated by ';':
+#   any one designation of the object ; frame in whole arcminutes (3–300)
+# NGC 5367 is a 2′ reflection nebula at the head of cometary globule CG 12, whose tail runs
+# about 1° to the south-east.
+NGC 5367;60
