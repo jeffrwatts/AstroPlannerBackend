@@ -40,26 +40,36 @@ fun skyImagePath(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = Sky
     "${spec.surveyPath}/${spec.fieldDegrees}deg/${formatRa(raDegrees)}_${formatDec(decDegrees)}.jpg"
 
 /**
- * The two framed images made for each object: the details screen's hero and the list's thumbnail,
- * each at most [pixels] square.
+ * The two framed images made for each object: the details screen's hero, 16:9 at most
+ * [width] × [height], and the list's square thumbnail, at most [width] square.
  */
-enum class FramedImage(val folder: String, val pixels: Int) {
-    HERO("hero", 1200),
-    THUMB("thumb", 400),
+enum class FramedImage(val folder: String, val width: Int, val height: Int) {
+    HERO("hero16x9", 1200, 675),
+    THUMB("thumb", 400, 400),
 }
 
 /**
  * The finest scale a hero is made at, in arcseconds per pixel. DSS holds no more detail than this, and
  * finer cut-outs are so smooth that their sky reads as flat (missing plates) to [flatShare]: a 3′ frame
- * at 1200 pixels (0.15″) did, at 0.4″ it did not. So frames under 8′ get fewer pixels.
+ * at 1200 pixels (0.15″) did, at 0.4″ it did not. So small frames get fewer pixels.
  */
 const val FINEST_ARCSEC_PER_PIXEL = 0.4
 
-/** The hero's side in pixels for [frameArcmin]: [FramedImage.HERO]'s size, or fewer for small frames. */
-fun heroPixels(frameArcmin: Int): Int = minOf(FramedImage.HERO.pixels, (frameArcmin * 60 / FINEST_ARCSEC_PER_PIXEL).toInt())
+/**
+ * The hero's size in pixels for [frameArcmin]. The frame is its height, so the object fits whatever
+ * its angle, and the width is 16/9 of it; [FramedImage.HERO]'s size, or proportionally fewer pixels
+ * for frames under about 5′.
+ */
+fun heroSize(frameArcmin: Int): Pair<Int, Int> {
+    val height = minOf(FramedImage.HERO.height, (frameArcmin * 60 / FINEST_ARCSEC_PER_PIXEL).toInt())
+    return (height * 16 + 8) / 9 to height
+}
+
+/** The hero's field across its width, in degrees: 16/9 of the frame. */
+fun heroWidthDegrees(frameArcmin: Int): Double = frameArcmin * 16.0 / 9.0 / 60.0
 
 /**
- * A framed image's path, such as `dss2color/hero/24arcmin/202.4696_47.1952.jpg`: the survey, the
+ * A framed image's path, such as `dss2color/hero16x9/24arcmin/202.4696_47.1952.jpg`: the survey, the
  * kind, the catalog's `frameArcmin`, then the position written as for [skyImagePath]. The frame is
  * part of the path, so a corrected size gives a new image rather than replacing one phones cached.
  */

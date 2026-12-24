@@ -10,13 +10,14 @@ import javax.imageio.ImageWriteParam
 import kotlin.math.max
 
 /**
- * [jpeg] shrunk to [pixels] on its longer side, as a JPEG at [quality]. Halved in steps before the
- * last resize, so stars stay round and sharp rather than aliasing as one big bilinear step would.
- * Returns null if [jpeg] is not an image.
+ * [jpeg]'s centre square, shrunk to at most [pixels] a side, as a JPEG at [quality]: a wide hero's
+ * centre is the object framed square. Halved in steps before the last resize, so stars stay round
+ * and sharp rather than aliasing as one big bilinear step would. Returns null if [jpeg] is not an image.
  */
-fun shrinkJpeg(jpeg: ByteArray, pixels: Int, quality: Float = 0.88f): ByteArray? {
-    var image = ImageIO.read(ByteArrayInputStream(jpeg)) ?: return null
-    image = toRgb(image)
+fun squareThumbnail(jpeg: ByteArray, pixels: Int, quality: Float = 0.88f): ByteArray? {
+    val read = ImageIO.read(ByteArrayInputStream(jpeg)) ?: return null
+    val side = minOf(read.width, read.height)
+    var image = toRgb(read.getSubimage((read.width - side) / 2, (read.height - side) / 2, side, side))
     while (max(image.width, image.height) / 2 >= pixels) image = resize(image, image.width / 2, image.height / 2)
     val scale = pixels.toDouble() / max(image.width, image.height)
     if (scale < 1.0) image = resize(image, (image.width * scale).toInt().coerceAtLeast(1), (image.height * scale).toInt().coerceAtLeast(1))

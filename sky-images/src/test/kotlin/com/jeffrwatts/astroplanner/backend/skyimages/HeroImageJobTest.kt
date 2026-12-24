@@ -24,9 +24,9 @@ import kotlin.time.Duration
 
 class HeroImageJobTest {
     private val m51 = CatalogObject("m51", "Whirlpool Galaxy", 13.497975, 47.1951667, frameArcmin = 24)
-    private val heroPath = "dss2color/hero/24arcmin/202.4696_47.1952.jpg"
+    private val heroPath = "dss2color/hero16x9/24arcmin/202.4696_47.1952.jpg"
     private val thumbPath = "dss2color/thumb/24arcmin/202.4696_47.1952.jpg"
-    private val jpeg = skyJpeg()
+    private val jpeg = skyJpeg(side = 1200, height = 675)
     private val out: File = createTempDirectory().toFile()
 
     private fun job(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
@@ -58,7 +58,7 @@ class HeroImageJobTest {
         }.run(SkyImageCatalog(listOf(m51))).single()
 
         assertEquals(Outcome.FROM_HIPS2FITS, result.outcome)
-        assertEquals(listOf("0.4"), asked, "one request, framed at 24′")
+        assertEquals(listOf("0.711111"), asked, "one request, 24′ tall and 16/9 of that wide")
         assertContentEquals(jpeg, File(out, heroPath).readBytes())
         assertEquals(400, ImageIO.read(ByteArrayInputStream(File(out, thumbPath).readBytes())).width)
         assertTrue(File(out, "dss2color/ATTRIBUTION.txt").exists())
@@ -68,7 +68,7 @@ class HeroImageJobTest {
     fun aMissingThumbnailIsMadeFromThePublishedHero() = runTest {
         val result = job {
             when {
-                it.method == HttpMethod.Head && it.url.encodedPath.contains("/hero/") -> status(HttpStatusCode.OK)
+                it.method == HttpMethod.Head && it.url.encodedPath.contains("/hero16x9/") -> status(HttpStatusCode.OK)
                 it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
                 it.url.host == "images.example" -> image()
                 else -> error("hips2fits should not be asked")
@@ -78,6 +78,22 @@ class HeroImageJobTest {
         assertEquals(Outcome.ALREADY_PRESENT, result.outcome)
         assertFalse(File(out, heroPath).exists(), "the published hero is not replaced")
         assertTrue(File(out, thumbPath).exists())
+    }
+
+    @Test
+    fun aPublishedThumbnailIsNeverReplaced() = runTest {
+        val result = job {
+            when {
+                it.method == HttpMethod.Head && it.url.encodedPath.contains("/thumb/") -> status(HttpStatusCode.OK)
+                it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
+                it.url.host == "alasky.cds.unistra.fr" -> image()
+                else -> error("unexpected request")
+            }
+        }.run(SkyImageCatalog(listOf(m51))).single()
+
+        assertEquals(Outcome.FROM_HIPS2FITS, result.outcome)
+        assertTrue(File(out, heroPath).exists())
+        assertFalse(File(out, thumbPath).exists(), "the existing thumbnail stays as published")
     }
 
     @Test

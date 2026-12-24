@@ -9,9 +9,9 @@ import kotlin.test.assertTrue
 
 class ThumbnailTest {
     @Test
-    fun shrinksAHeroToThumbnailSize() {
-        val hero = skyJpeg(side = 1200)
-        val thumb = shrinkJpeg(hero, 400)!!
+    fun takesTheCentreSquareOfAWideHero() {
+        val hero = skyJpeg(side = 1200, height = 675)
+        val thumb = squareThumbnail(hero, 400)!!
         val image = ImageIO.read(ByteArrayInputStream(thumb))
         assertEquals(400, image.width)
         assertEquals(400, image.height)
@@ -20,12 +20,12 @@ class ThumbnailTest {
 
     @Test
     fun neverEnlarges() {
-        val image = ImageIO.read(ByteArrayInputStream(shrinkJpeg(skyJpeg(side = 300), 400)!!))
+        val image = ImageIO.read(ByteArrayInputStream(squareThumbnail(skyJpeg(side = 300), 400)!!))
         assertEquals(300, image.width)
     }
 
     @Test
     fun refusesWhatIsNotAnImage() {
-        assertNull(shrinkJpeg(ByteArray(100), 400))
+        assertNull(squareThumbnail(ByteArray(100), 400))
     }
 }
