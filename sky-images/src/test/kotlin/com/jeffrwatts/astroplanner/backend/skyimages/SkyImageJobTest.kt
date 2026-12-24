@@ -122,6 +122,31 @@ class SkyImageJobTest {
     }
 
     @Test
+    fun aFieldNoSourceCoversIsAGapNotAFailure() = runTest {
+        val result = job(SkyImageSpec.DSS2_RED) {
+            when (it.method) {
+                HttpMethod.Head -> status(HttpStatusCode.NotFound)
+                else -> image(skyJpeg(blankShare = 0.2))
+            }
+        }.run(SkyImageCatalog(listOf(m51))).single()
+
+        assertEquals(Outcome.SURVEY_GAP, result.outcome)
+    }
+
+    @Test
+    fun aGapThenAServerErrorIsStillAFailure() = runTest {
+        val result = job(SkyImageSpec.DSS2_RED) {
+            when {
+                it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
+                it.url.host == "alasky.cds.unistra.fr" -> image(skyJpeg(blankShare = 0.2))
+                else -> status(HttpStatusCode.ServiceUnavailable)
+            }
+        }.run(SkyImageCatalog(listOf(m51))).single()
+
+        assertEquals(Outcome.FAILED, result.outcome, "a rerun may get SkyView's image")
+    }
+
+    @Test
     fun reportListsEveryObject() {
         val text = report(listOf(ObjectResult(m51, path, Outcome.FROM_HIPS2FITS, bytes = 2_048_000, seconds = 25.4)))
         assertTrue("| Whirlpool Galaxy | `$path` | from hips2fits | 2000 KB | 25.4 s |" in text, text)

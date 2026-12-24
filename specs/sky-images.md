@@ -91,6 +91,10 @@ framed to the object rather than at a fixed 5°:
 - A hero is rejected if it is under 8 KB or more than 10 % flat. The limit is looser than the field
   images' 2 % because a 5° frame of dark sky shrunk to 1200 pixels measured 4 %; a gap in the
   plates measured 16 %.
+- When the survey does not cover a field (every source returned a flat image), the result is
+  `survey gap`: listed on the run's Summary page and as a warning, but it does not fail the run,
+  since a rerun cannot change it. The app shows the drawn picture for that object. Any other
+  problem (a timeout, a server error, an unreadable image) is `failed` and fails the run.
 - The app shows the owner's own photo where there is one, and these otherwise.
 - The **Sky images** workflow makes them with `images: heroes`, or with everything else under `images: all`.
 
