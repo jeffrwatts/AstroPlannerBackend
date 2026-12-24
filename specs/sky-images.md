@@ -53,7 +53,7 @@ The app and the image job must produce identical paths, so both follow this rule
   - `10deg`, 10° square, about 12″ per pixel, 0.4–3 MB: for short focal lengths, whose frame's
     diagonal does not fit 5° (a RedCat 61 with an APS-C camera, 4.5° × 3.0°, 5.4° across the
     corners), so it can turn freely with room to move. Example: `dss2color/10deg/202.4696_47.1952.jpg`.
-    The workflow makes them with `images: wide-fields`.
+    The workflow makes them with `images: wide-fields`, or with everything else under `images: all`.
 
   The app picks the size from the setup's frame and opens zoomed to the frame either way.
 - Gnomonic (TAN) projection, north up and east left, centred exactly on the position in its path.
@@ -92,7 +92,7 @@ framed to the object rather than at a fixed 5°:
   images' 2 % because a 5° frame of dark sky shrunk to 1200 pixels measured 4 %; a gap in the
   plates measured 16 %.
 - The app shows the owner's own photo where there is one, and these otherwise.
-- The **Sky images** workflow makes them with `images: heroes`.
+- The **Sky images** workflow makes them with `images: heroes`, or with everything else under `images: all`.
 
 ## Responses
 

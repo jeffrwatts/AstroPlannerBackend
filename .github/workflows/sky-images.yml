@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       images:
-        description: "fields: 5° field images for the field-of-view screen (long focal lengths). wide-fields: 10° ones (short focal lengths). heroes: framed hero images and thumbnails."
+        description: "all: every kind below, in turn. heroes: framed hero images and thumbnails. fields: 5° field images for the field-of-view screen (long focal lengths). wide-fields: 10° ones (short focal lengths). Images already in the bucket are skipped."
         type: choice
-        options: [fields, wide-fields, heroes]
-        default: fields
+        options: [all, heroes, fields, wide-fields]
+        default: all
       catalog:
         description: Catalog file of objects to cover. The default is a 26-object sample; catalog/out/catalog.json covers everything.
         required: true
@@ -52,7 +52,7 @@ jobs:
         id: make
         run: |
           [[ "$CATALOG" =~ ^catalog/([A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/"; exit 1; }
-          [[ "$IMAGES" == fields || "$IMAGES" == wide-fields || "$IMAGES" == heroes ]] || { echo "::error::Images must be fields, wide-fields or heroes"; exit 1; }
+          [[ "$IMAGES" =~ ^(all|heroes|fields|wide-fields)$ ]] || { echo "::error::Images must be all, heroes, fields or wide-fields"; exit 1; }
           # The job exits 1 if any image failed; the images that worked are still uploaded below.
           set +e
           ./gradlew --no-configuration-cache :sky-images:run \
