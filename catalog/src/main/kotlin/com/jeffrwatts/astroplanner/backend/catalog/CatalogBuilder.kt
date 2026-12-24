@@ -36,6 +36,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         /** The name from `names.csv`, if any. */
         var nameOverride: String? = null,
         var sizedByFile: Boolean = false,
+        /** The frame from `frames.csv`, if any, in place of the one worked out from the size. */
+        var frameOverride: Int? = null,
     )
 
     /** What a source says about one designation. */
@@ -56,6 +58,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
     private val unusedNames = mutableListOf<String>()
     private val unusedSizes = mutableListOf<String>()
     private val replacedSizes = mutableListOf<String>()
+    private val unusedFrames = mutableListOf<String>()
+    private val replacedFrames = mutableListOf<String>()
 
     fun addList(entries: List<ListEntry>) {
         for (entry in entries) {
@@ -103,6 +107,27 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             draft.size?.let { replacedSizes += "${draft.id}: ${it.major}′ from the source, ${row.size.major}′ from sizes.csv" }
             draft.size = row.size
             draft.sizedByFile = true
+        }
+    }
+
+    /**
+     * Frames from `frames.csv`, for objects whose interesting field is much larger than the object's
+     * own size, such as a small reflection nebula at the head of a large globule. The size stays as
+     * the sources give it; only the thumbnail and hero frame changes.
+     */
+    fun applyFrames(frames: List<FrameOverride>) {
+        for (row in frames) {
+            val draft = index[Designations.key(row.designation)]
+            if (draft == null) {
+                unusedFrames += row.designation
+                continue
+            }
+            if (draft.frameOverride != null) {
+                conflicts += "frames.csv frames ${draft.id} twice; kept ${draft.frameOverride}′"
+                continue
+            }
+            draft.frameOverride = row.frameArcmin
+            replacedFrames += "${draft.id}: ${Framing.frameArcmin(draft.size, draft.type, draft.subType)}′ from the size, ${row.frameArcmin}′ from frames.csv"
         }
     }
 
@@ -197,7 +222,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                 type = d.type,
                 subType = d.subType,
                 sizeArcmin = d.size,
-                frameArcmin = Framing.frameArcmin(d.size, d.type, d.subType),
+                frameArcmin = d.frameOverride ?: Framing.frameArcmin(d.size, d.type, d.subType),
             )
         }.sortedBy { it.id }
         return CatalogFile(credits = credits, objects = objects) to report(objects)
@@ -215,6 +240,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         appendLine("- With a size: ${objects.count { it.sizeArcmin != null }}")
         appendLine("- Named by names.csv: ${drafts.count { it.nameOverride != null }}")
         appendLine("- Sized by sizes.csv: ${drafts.count { it.sizedByFile }}")
+        appendLine("- Framed by frames.csv: ${drafts.count { it.frameOverride != null }}")
         appendLine()
         val messier = (1..110).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "m$n" } } }
         val caldwell = (1..109).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "c$n" } } }
@@ -228,6 +254,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         section("names.csv rows matching no object", unusedNames)
         section("sizes.csv rows matching no object", unusedSizes)
         section("sizes.csv replacing a source size", replacedSizes)
+        section("frames.csv rows matching no object", unusedFrames)
+        section("frames.csv replacing a frame worked out from the size", replacedFrames)
         section("Designation conflicts", conflicts)
         section("Objects closer than 3′ to another (possible duplicates)", closePairs(objects))
         section("Without a size", objects.filter { it.sizeArcmin == null }.map { "${it.id} (${it.name})" })
