@@ -126,13 +126,13 @@ fun progressLine(index: Int, total: Int, r: ObjectResult): String {
 }
 
 /**
- * Usage: `sky-images <fields|heroes> <catalog.json> <out dir> <public base URL>`. `fields` makes the
- * 5° field images; `heroes` the framed hero images and thumbnails. Exits with 1 if any image could
+ * Usage: `sky-images <fields|wide-fields|heroes> <catalog.json> <out dir> <public base URL>`. `fields`
+ * makes the 5° field images, `wide-fields` the 10° ones; `heroes` the framed hero images and thumbnails. Exits with 1 if any image could
  * not be made, after writing the others, so the workflow still uploads what succeeded.
  */
 fun main(args: Array<String>) {
-    require(args.size == 4 && args[0] in setOf("fields", "heroes")) {
-        "Usage: sky-images <fields|heroes> <catalog.json> <out dir> <public base URL>"
+    require(args.size == 4 && args[0] in setOf("fields", "wide-fields", "heroes")) {
+        "Usage: sky-images <fields|wide-fields|heroes> <catalog.json> <out dir> <public base URL>"
     }
     val (kind, catalogFile, outDir, baseUrl) = args
     val catalog = catalogJson.decodeFromString<SkyImageCatalog>(File(catalogFile).readText())
@@ -147,6 +147,7 @@ fun main(args: Array<String>) {
         client.use {
             when (kind) {
                 "fields" -> SkyImageJob(it, base, File(outDir), onResult = progress).run(catalog)
+                "wide-fields" -> SkyImageJob(it, base, File(outDir), SkyImageSpec.DSS2_COLOR_WIDE, onResult = progress).run(catalog)
                 else -> HeroImageJob(it, base, File(outDir), onResult = progress).run(catalog)
             }
         }

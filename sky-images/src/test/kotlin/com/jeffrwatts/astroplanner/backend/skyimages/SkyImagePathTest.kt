@@ -1,5 +1,6 @@
 package com.jeffrwatts.astroplanner.backend.skyimages
 
+import io.ktor.http.Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -44,6 +45,16 @@ class SkyImagePathTest {
             "dss2red/2deg/1.0000_2.0000.jpg",
             skyImagePath(1.0, 2.0, SkyImageSpec.DSS2_RED.copy(fieldDegrees = 2)),
         )
+    }
+
+    @Test
+    fun wideFieldsAreTenDegreesBesideTheFiveDegreeOnes() {
+        assertEquals("dss2color/10deg/202.4696_47.1952.jpg", skyImagePath(202.4696, 47.1952, SkyImageSpec.DSS2_COLOR_WIDE))
+        assertEquals("dss2color/5deg/202.4696_47.1952.jpg", skyImagePath(202.4696, 47.1952))
+        val p = Url(hips2fitsUrl(202.4696, 47.1952, SkyImageSpec.DSS2_COLOR_WIDE)).parameters
+        assertEquals("10", p["fov"])
+        assertEquals("3000", p["width"])
+        assertEquals(null, p["stretch"])
     }
 
     @Test

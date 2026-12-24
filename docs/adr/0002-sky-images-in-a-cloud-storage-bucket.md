@@ -36,6 +36,12 @@ catalog objects and, later, objects looked up by name share one store.
   the sky south of −30°; Legacy Surveys is blank over most fields; Mellinger is too soft below a
   few degrees. An asinh stretch brightens the plate joins into rectangles, so colour goes without.
   SkyView's DSS is greyscale, so colour has no fallback.
+- **Two field sizes, 5° and 10°**, both 3000 pixels. A short focal length's frame turned on the
+  5° image lost its corners (a RedCat 61 with an APS-C camera is 5.4° across the corners); 10°
+  lets it turn freely with room to move it, and 12″ per pixel is still finer than a phone shows
+  such a frame. A long focal length keeps 5°, where a C8's 1° frame stays sharp; one 10° image
+  sharp enough for both would be 6000 pixels, about four times the download. 8° was enough to
+  turn the RedCat's frame but not to fit a two-panel mosaic, and cost the same as 10°.
 - **Framed hero images and thumbnails** for the details screen and the list, where the owner has
   no photo of the object. One hips2fits cut-out per object, 16:9 to fill the details screen's
   picture: the catalog's `frameArcmin` (3′ to 5°) tall, up to 1200 × 675 pixels and never finer
