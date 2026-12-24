@@ -15,11 +15,18 @@ internal const val SKYVIEW_URL = "https://skyview.gsfc.nasa.gov/current/cgi/runq
  * M51 against hips2fits' linear default and log stretch).
  */
 fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
+    hips2fitsUrl(raDegrees, decDegrees, spec, spec.fieldDegrees.toString(), spec.pixels)
+
+/** The hero image: [frameArcmin] square at [heroPixels], from [spec]'s survey. */
+fun heroUrl(raDegrees: Double, decDegrees: Double, frameArcmin: Int, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
+    hips2fitsUrl(raDegrees, decDegrees, spec, (frameArcmin / 60.0).toString(), heroPixels(frameArcmin))
+
+private fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec, fovDegrees: String, pixels: Int): String =
     URLBuilder(HIPS2FITS_URL).apply {
         parameters.append("hips", spec.hipsId)
-        parameters.append("width", spec.pixels.toString())
-        parameters.append("height", spec.pixels.toString())
-        parameters.append("fov", spec.fieldDegrees.toString())
+        parameters.append("width", pixels.toString())
+        parameters.append("height", pixels.toString())
+        parameters.append("fov", fovDegrees)
         parameters.append("projection", "TAN")
         parameters.append("coordsys", "icrs")
         parameters.append("ra", formatRa(raDegrees))

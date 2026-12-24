@@ -36,6 +36,8 @@ data class CatalogObject(
     val subType: String,
     /** Angular size in arcminutes, where a reliable source gives one. */
     val sizeArcmin: Size? = null,
+    /** The square field, in whole arcminutes, of its thumbnail and hero image ([Framing]). */
+    val frameArcmin: Int,
 )
 
 /** Major axis, and minor axis when the source gives one (round objects have only a diameter). */

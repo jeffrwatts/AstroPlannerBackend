@@ -1,5 +1,5 @@
 # A sample of the catalog for trying the sky-image job before a full run: every source, the
-# largest and smallest frames, both poles, and objects with no size. The build writes the same
+# largest and smallest frames (fields and heroes), both poles, and objects with no size. The build writes the same
 # objects, positions and all, to out/sample.json. Columns, separated by ';':
 #   catalog id ; why it is in the sample
 m31;the largest galaxy frame (OpenNGC)
@@ -16,6 +16,8 @@ b72;dark nebula with no size (VizieR Barnard)
 ldn1235;dark nebula (VizieR Lynds)
 ic4604;reflection nebula, also vdB 106 (OpenNGC)
 abell39;small planetary nebula (VizieR Strasbourg-ESO)
+m57;tiny bright planetary nebula, framed at the 3′ minimum
+ngc7662;among the smallest objects (0.3′), framed at the 3′ minimum
 abell1656;galaxy cluster with no size (VizieR ACO)
 arp273;interacting galaxies (VizieR Arp)
 lbn420;bright nebula (VizieR Lynds bright nebulae)

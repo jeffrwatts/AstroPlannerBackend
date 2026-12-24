@@ -3,6 +3,7 @@ package com.jeffrwatts.astroplanner.backend.catalog
 import com.jeffrwatts.astroplanner.backend.resolver.CatalogResolver
 import com.jeffrwatts.astroplanner.backend.resolver.Designations
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
+import com.jeffrwatts.astroplanner.backend.resolver.OpenNgcData
 import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -99,5 +100,16 @@ class CatalogBuildTest {
         assertEquals(Size(50.0, 30.0), byDesignation("C 9").sizeArcmin)
         assertNotNull(byDesignation("M 106").sizeArcmin)
         assertEquals(null, byDesignation("M 40").sizeArcmin, "no source gives M 40 a size")
+    }
+
+    @Test
+    fun sizesCsvSetsSizes() {
+        val builder = CatalogBuilder(OpenNgcData.bundled(), VizierTables(CatalogPaths.vizier))
+        builder.addList(listOf(ListEntry("barnard", listOf("B 72"))))
+        builder.applySizes(listOf(SizeOverride("Barnard 72", Size(30.0)), SizeOverride("B 99999", Size(1.0))))
+        val (file, report) = builder.build(emptyList())
+        assertEquals(Size(30.0), file.objects.single().sizeArcmin)
+        assertTrue("- Sized by sizes.csv: 1" in report)
+        assertTrue("B 99999" in report, "a row matching nothing is reported")
     }
 }

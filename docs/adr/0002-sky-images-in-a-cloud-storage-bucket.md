@@ -36,6 +36,11 @@ catalog objects and, later, objects looked up by name share one store.
   the sky south of −30°; Legacy Surveys is blank over most fields; Mellinger is too soft below a
   few degrees. An asinh stretch brightens the plate joins into rectangles, so colour goes without.
   SkyView's DSS is greyscale, so colour has no fallback.
+- **Framed hero images and thumbnails** for the details screen and the list, where the owner has
+  no photo of the object. One hips2fits cut-out per object, up to 1200 pixels and never finer than
+  0.4″ per pixel, framed at the catalog's `frameArcmin` (3′ to 5°); the 400-pixel thumbnail is shrunk from it on the runner, so it costs
+  no request. Cropping the 5° image instead would leave small objects a few dozen pixels across.
+  Tried on 18 objects from 0.2′ to 329′ before building.
 - **DSS2 red with an asinh stretch** (`dss2red`), the first images, kept in the bucket. Compared on
   M51: hips2fits' default linear stretch burns out the core; asinh between the 0.5 % and 99.99 %
   levels keeps the spiral and gives a dark sky.

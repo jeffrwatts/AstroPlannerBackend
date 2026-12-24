@@ -67,7 +67,8 @@
             "sizeArcmin": {
                 "major": 177.83,
                 "minor": 69.66
-            }
+            },
+            "frameArcmin": 229
         },
         {
             "id": "m42",
@@ -92,7 +93,8 @@
             "sizeArcmin": {
                 "major": 90.0,
                 "minor": 60.0
-            }
+            },
+            "frameArcmin": 123
         },
         {
             "id": "m45",
@@ -111,7 +113,8 @@
             "sizeArcmin": {
                 "major": 150.0,
                 "minor": 150.0
-            }
+            },
+            "frameArcmin": 195
         },
         {
             "id": "m51",
@@ -134,7 +137,8 @@
             "sizeArcmin": {
                 "major": 13.71,
                 "minor": 11.67
-            }
+            },
+            "frameArcmin": 24
         },
         {
             "id": "ngc7000",
@@ -154,7 +158,8 @@
             "sizeArcmin": {
                 "major": 120.0,
                 "minor": 30.0
-            }
+            },
+            "frameArcmin": 159
         },
         {
             "id": "ngc2237",
@@ -177,7 +182,8 @@
             "sizeArcmin": {
                 "major": 80.0,
                 "minor": 60.0
-            }
+            },
+            "frameArcmin": 111
         },
         {
             "id": "sh2-155",
@@ -198,7 +204,8 @@
             "sizeArcmin": {
                 "major": 50.0,
                 "minor": 30.0
-            }
+            },
+            "frameArcmin": 75
         },
         {
             "id": "sh2-240",
@@ -215,7 +222,8 @@
             "subType": "Emission Nebula",
             "sizeArcmin": {
                 "major": 180.0
-            }
+            },
+            "frameArcmin": 231
         },
         {
             "id": "sh2-136",
@@ -234,7 +242,8 @@
             "subType": "Emission Nebula",
             "sizeArcmin": {
                 "major": 5.0
-            }
+            },
+            "frameArcmin": 9
         },
         {
             "id": "ic434",
@@ -253,7 +262,8 @@
             "sizeArcmin": {
                 "major": 6.0,
                 "minor": 4.0
-            }
+            },
+            "frameArcmin": 11
         },
         {
             "id": "b72",
@@ -267,7 +277,8 @@
             "raHours": 17.39332,
             "decDegrees": -23.6215,
             "type": "nebula",
-            "subType": "Dark Nebula"
+            "subType": "Dark Nebula",
+            "frameArcmin": 60
         },
         {
             "id": "ldn1235",
@@ -284,7 +295,8 @@
             "subType": "Dark Nebula",
             "sizeArcmin": {
                 "major": 13.0
-            }
+            },
+            "frameArcmin": 23
         },
         {
             "id": "ic4604",
@@ -307,7 +319,8 @@
             "sizeArcmin": {
                 "major": 60.0,
                 "minor": 25.0
-            }
+            },
+            "frameArcmin": 87
         },
         {
             "id": "abell39",
@@ -324,7 +337,49 @@
             "subType": "Planetary Nebula",
             "sizeArcmin": {
                 "major": 2.9
-            }
+            },
+            "frameArcmin": 6
+        },
+        {
+            "id": "m57",
+            "name": "Ring Nebula",
+            "designations": [
+                "M 57",
+                "NGC 6720"
+            ],
+            "catalogs": [
+                "messier"
+            ],
+            "raHours": 18.8930583,
+            "decDegrees": 33.0285833,
+            "type": "nebula",
+            "subType": "Planetary Nebula",
+            "sizeArcmin": {
+                "major": 1.27
+            },
+            "frameArcmin": 3
+        },
+        {
+            "id": "ngc7662",
+            "name": "Blue Snowball Nebula",
+            "designations": [
+                "C 22",
+                "NGC 7662"
+            ],
+            "aliases": [
+                "Copeland's Blue Snowball"
+            ],
+            "catalogs": [
+                "caldwell"
+            ],
+            "raHours": 23.4316389,
+            "decDegrees": 42.5349444,
+            "type": "nebula",
+            "subType": "Planetary Nebula",
+            "sizeArcmin": {
+                "major": 0.28
+            },
+            "frameArcmin": 3
         },
         {
             "id": "abell1656",
@@ -339,7 +394,8 @@
             "raHours": 12.9968733,
             "decDegrees": 27.9808,
             "type": "galaxy",
-            "subType": "Cluster of Galaxies"
+            "subType": "Cluster of Galaxies",
+            "frameArcmin": 60
         },
         {
             "id": "arp273",
@@ -356,7 +412,8 @@
             "subType": "Interacting Galaxies",
             "sizeArcmin": {
                 "major": 3.5
-            }
+            },
+            "frameArcmin": 7
         },
         {
             "id": "lbn420",
@@ -372,7 +429,8 @@
             "sizeArcmin": {
                 "major": 190.0,
                 "minor": 90.0
-            }
+            },
+            "frameArcmin": 243
         },
         {
             "id": "wr134",
@@ -384,7 +442,8 @@
             "raHours": 20.1706111,
             "decDegrees": 36.1764167,
             "type": "star",
-            "subType": "Wolf-Rayet Star"
+            "subType": "Wolf-Rayet Star",
+            "frameArcmin": 15
         },
         {
             "id": "c99",
@@ -398,7 +457,8 @@
             "raHours": 12.5219444,
             "decDegrees": -63.7433333,
             "type": "nebula",
-            "subType": "Dark Nebula"
+            "subType": "Dark Nebula",
+            "frameArcmin": 60
         },
         {
             "id": "ngc104",
@@ -419,7 +479,8 @@
             "subType": "Globular Cluster",
             "sizeArcmin": {
                 "major": 31.8
-            }
+            },
+            "frameArcmin": 54
         },
         {
             "id": "ngc188",
@@ -437,7 +498,8 @@
             "subType": "Open Cluster",
             "sizeArcmin": {
                 "major": 17.7
-            }
+            },
+            "frameArcmin": 31
         },
         {
             "id": "mel25",
@@ -455,7 +517,8 @@
             "subType": "Open Cluster",
             "sizeArcmin": {
                 "major": 329.0
-            }
+            },
+            "frameArcmin": 300
         },
         {
             "id": "ngc3628",
@@ -473,7 +536,8 @@
             "sizeArcmin": {
                 "major": 11.04,
                 "minor": 3.44
-            }
+            },
+            "frameArcmin": 20
         },
         {
             "id": "ic1613",
@@ -494,7 +558,8 @@
             "sizeArcmin": {
                 "major": 18.32,
                 "minor": 17.14
-            }
+            },
+            "frameArcmin": 33
         }
     ]
 }

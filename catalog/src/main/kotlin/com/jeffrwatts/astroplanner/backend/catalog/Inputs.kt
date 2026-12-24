@@ -13,6 +13,9 @@ data class ListEntry(
 /** One row of `names.csv`: an object, by any of its designations, and the name to show for it. */
 data class NameOverride(val designation: String, val name: String)
 
+/** A size in arcminutes for an object, by any one of its designations. */
+data class SizeOverride(val designation: String, val size: Size)
+
 object Inputs {
     /** `messier.csv` and `caldwell.csv`: `number;designations`. The M or C number is added as the first designation. */
     fun numbered(file: File, catalog: String, prefix: String): List<ListEntry> = csvRows(file).map { row ->
@@ -28,6 +31,15 @@ object Inputs {
     fun names(file: File): List<NameOverride> = csvRows(file).map { row ->
         require(row.size == 2 && row.all { it.isNotEmpty() }) { "names.csv: expected `designation;name`, got ${row.joinToString(";")}" }
         NameOverride(row[0], row[1])
+    }
+
+    fun sizes(file: File): List<SizeOverride> = csvRows(file).map { row ->
+        val major = row.getOrNull(1)?.toDoubleOrNull()
+        val minor = row.getOrNull(2)?.takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+        require(row.size in 2..3 && row[0].isNotEmpty() && major != null && major > 0 && (row.size == 2 || row[2].isEmpty() || minor != null)) {
+            "sizes.csv: expected `designation;major[;minor]` in arcminutes, got ${row.joinToString(";")}"
+        }
+        SizeOverride(row[0], Size(major, minor))
     }
 
     private fun split(designations: String) = designations.split(',').map { it.trim() }.filter { it.isNotEmpty() }

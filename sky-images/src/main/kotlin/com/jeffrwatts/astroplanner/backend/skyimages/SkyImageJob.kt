@@ -4,14 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.request.get
-import io.ktor.client.request.head
-import io.ktor.client.statement.bodyAsBytes
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
-import io.ktor.http.isSuccess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -33,7 +26,14 @@ data class SkyImageCatalog(val objects: List<CatalogObject>)
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class CatalogObject(@JsonNames("id") val objectId: String, val name: String, val raHours: Double, val decDegrees: Double) {
+data class CatalogObject(
+    @JsonNames("id") val objectId: String,
+    val name: String,
+    val raHours: Double,
+    val decDegrees: Double,
+    /** The field of its thumbnail and hero, from the catalog; absent in files that predate it. */
+    val frameArcmin: Int? = null,
+) {
     val raDegrees: Double get() = raHours * 15.0
 }
 
@@ -59,12 +59,15 @@ class SkyImageJob(
     private val outDir: File,
     private val spec: SkyImageSpec = SkyImageSpec.DEFAULT,
     private val pause: Duration = 2.seconds,
+    private val onResult: (index: Int, total: Int, result: ObjectResult) -> Unit = { _, _, _ -> },
 ) {
+    private val fetcher = ImageFetcher(client, MIN_IMAGE_BYTES, MAX_FLAT_SHARE)
+
     suspend fun run(catalog: SkyImageCatalog): List<ObjectResult> {
         val results = mutableListOf<ObjectResult>()
         for ((index, obj) in catalog.objects.withIndex()) {
             if (index > 0) delay(pause) // One request at a time, with a pause, to be gentle on the services.
-            results += makeImage(obj)
+            results += makeImage(obj).also { onResult(index + 1, catalog.objects.size, it) }
         }
         File(outDir, "${spec.surveyPath}/ATTRIBUTION.txt").apply { parentFile.mkdirs() }.writeText(ATTRIBUTION + "\n")
         return results
@@ -72,7 +75,7 @@ class SkyImageJob(
 
     private suspend fun makeImage(obj: CatalogObject): ObjectResult {
         val path = skyImagePath(obj.raDegrees, obj.decDegrees, spec)
-        if (client.head("$publicBaseUrl/$path").status == HttpStatusCode.OK) {
+        if (fetcher.exists("$publicBaseUrl/$path")) {
             return ObjectResult(obj, path, Outcome.ALREADY_PRESENT)
         }
         val sources = buildList {
@@ -82,36 +85,12 @@ class SkyImageJob(
         val problems = mutableListOf<String>()
         for ((outcome, url) in sources) {
             val started = TimeSource.Monotonic.markNow()
-            val image = fetchJpeg(url) { problems += "${outcome.name}: $it" } ?: continue
+            val image = fetcher.fetch(url) { problems += "${outcome.name}: $it" } ?: continue
             File(outDir, path).apply { parentFile.mkdirs() }.writeBytes(image)
             val seconds = started.elapsedNow().inWholeMilliseconds / 1000.0
             return ObjectResult(obj, path, outcome, image.size, seconds, problems.joinToString("; "))
         }
         return ObjectResult(obj, path, Outcome.FAILED, note = problems.joinToString("; "))
-    }
-
-    /** The image's bytes, or null with the reason passed to [onProblem]. */
-    private suspend fun fetchJpeg(url: String, onProblem: (String) -> Unit): ByteArray? = try {
-        val response = client.get(url)
-        val body = response.bodyAsBytes()
-        when {
-            !response.status.isSuccess() -> null.also { onProblem("HTTP ${response.status.value}") }
-            response.contentType()?.match(ContentType.Image.JPEG) != true ->
-                null.also { onProblem("not a JPEG (${response.contentType()})") }
-            // A real 5° cut-out is hundreds of kilobytes; a few kilobytes means an error page or a blank field.
-            body.size < MIN_IMAGE_BYTES -> null.also { onProblem("only ${body.size} bytes") }
-            else -> {
-                // A field the survey's plates do not cover comes back partly flat black or white.
-                val flat = flatShare(body)
-                when {
-                    flat == null -> null.also { onProblem("not a readable image") }
-                    flat > MAX_FLAT_SHARE -> null.also { onProblem("survey data missing in ${(flat * 100).toInt()}% of the field") }
-                    else -> body
-                }
-            }
-        }
-    } catch (e: Exception) {
-        null.also { onProblem(e.message ?: e::class.simpleName.orEmpty()) }
     }
 
     companion object {
@@ -133,22 +112,47 @@ fun report(results: List<ObjectResult>): String = buildString {
     }
 }
 
+private val catalogJson = Json { ignoreUnknownKeys = true }
+
+/** One line per object as the run goes, so the workflow's live log shows how far it has got. */
+fun progressLine(index: Int, total: Int, r: ObjectResult): String {
+    val details = listOfNotNull(
+        r.outcome.name.lowercase().replace('_', ' '),
+        if (r.bytes > 0) "${r.bytes / 1024} KB" else null,
+        if (r.seconds > 0) "${"%.1f".format(r.seconds)} s" else null,
+        r.note.ifBlank { null },
+    )
+    return "[$index/$total] ${r.obj.name}: ${details.joinToString(", ")}"
+}
+
 /**
- * Usage: `sky-images <catalog.json> <out dir> <public base URL>`. Exits with 1 if any image could not
- * be made, after writing the others, so the workflow still uploads what succeeded.
+ * Usage: `sky-images <fields|heroes> <catalog.json> <out dir> <public base URL>`. `fields` makes the
+ * 5° field images; `heroes` the framed hero images and thumbnails. Exits with 1 if any image could
+ * not be made, after writing the others, so the workflow still uploads what succeeded.
  */
 fun main(args: Array<String>) {
-    require(args.size == 3) { "Usage: sky-images <catalog.json> <out dir> <public base URL>" }
-    val (catalogFile, outDir, baseUrl) = args
-    val catalog = Json { ignoreUnknownKeys = true }.decodeFromString<SkyImageCatalog>(File(catalogFile).readText())
+    require(args.size == 4 && args[0] in setOf("fields", "heroes")) {
+        "Usage: sky-images <fields|heroes> <catalog.json> <out dir> <public base URL>"
+    }
+    val (kind, catalogFile, outDir, baseUrl) = args
+    val catalog = catalogJson.decodeFromString<SkyImageCatalog>(File(catalogFile).readText())
     val client = HttpClient(CIO) {
         // hips2fits renders a 3000-pixel cut-out in about 25 s; SkyView is slower still.
         install(HttpTimeout) { requestTimeoutMillis = 180_000 }
         defaultRequest { headers.append(HttpHeaders.UserAgent, USER_AGENT) }
     }
-    val results = runBlocking { client.use { SkyImageJob(it, baseUrl.trimEnd('/'), File(outDir)).run(catalog) } }
+    val progress = { index: Int, total: Int, r: ObjectResult -> println(progressLine(index, total, r)); System.out.flush() }
+    val base = baseUrl.trimEnd('/')
+    val results = runBlocking {
+        client.use {
+            when (kind) {
+                "fields" -> SkyImageJob(it, base, File(outDir), onResult = progress).run(catalog)
+                else -> HeroImageJob(it, base, File(outDir), onResult = progress).run(catalog)
+            }
+        }
+    }
     val text = report(results)
     println(text)
-    System.getenv("GITHUB_STEP_SUMMARY")?.let { File(it).appendText("## Sky images\n\n$text\n") }
+    System.getenv("GITHUB_STEP_SUMMARY")?.let { File(it).appendText("## Sky images ($kind)\n\n$text\n") }
     if (results.any { it.outcome == Outcome.FAILED }) exitProcess(1)
 }
