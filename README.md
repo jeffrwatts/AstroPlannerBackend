@@ -9,6 +9,9 @@ bucket instead of rendered on request for every phone.
 
 - Format and paths: [`specs/sky-images.md`](specs/sky-images.md)
 - Decision: [ADR 0002](docs/adr/0002-sky-images-in-a-cloud-storage-bucket.md)
+- Images for looked-up objects (planned): a Pub/Sub queue and an image worker,
+  [ADR 0006](docs/adr/0006-image-requests-through-a-queue.md) and
+  [`specs/image-requests.md`](specs/image-requests.md)
 - The job: `./gradlew :sky-images:run --args="<catalog.json> <out dir> <public base URL>"` makes the
   images the bucket does not have yet, under `<out dir>`. The **Sky images** workflow runs it on
   `main` and uploads the result.
