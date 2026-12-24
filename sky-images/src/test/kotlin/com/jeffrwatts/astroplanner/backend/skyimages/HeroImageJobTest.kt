@@ -32,7 +32,7 @@ class HeroImageJobTest {
     private fun job(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         HeroImageJob(HttpClient(MockEngine(handler)), "https://images.example", out, pause = Duration.ZERO)
 
-    private fun MockRequestHandleScope.image() = respond(jpeg, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "image/jpeg"))
+    private fun MockRequestHandleScope.image(bytes: ByteArray = jpeg) = respond(bytes, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "image/jpeg"))
 
     private fun MockRequestHandleScope.status(code: HttpStatusCode) = respond("", code)
 
@@ -109,6 +109,20 @@ class HeroImageJobTest {
         assertEquals(Outcome.FAILED, result.outcome)
         assertTrue("HTTP 503" in result.note)
         assertFalse(File(out, thumbPath).exists())
+    }
+
+    @Test
+    fun aFieldTheSurveyDoesNotCoverIsAGapNotAFailure() = runTest {
+        val result = job {
+            when (it.method) {
+                HttpMethod.Head -> status(HttpStatusCode.NotFound)
+                else -> image(skyJpeg(side = 1200, blankShare = 0.3, height = 675))
+            }
+        }.run(SkyImageCatalog(listOf(m51))).single()
+
+        assertEquals(Outcome.SURVEY_GAP, result.outcome)
+        assertTrue("survey data missing" in result.note, result.note)
+        assertFalse(File(out, heroPath).exists())
     }
 
     @Test

@@ -44,13 +44,17 @@ class HeroImageJob(
         if (heroPresent && thumbPresent) return ObjectResult(obj, heroPath, Outcome.ALREADY_PRESENT)
 
         val problems = mutableListOf<String>()
+        var surveyGap = false
         val started = TimeSource.Monotonic.markNow()
         // A hero already published is shrunk as it is, so its thumbnail matches it.
         val hero = if (heroPresent) {
             fetcher.fetch("$publicBaseUrl/$heroPath") { problems += "bucket: $it" }
         } else {
-            fetcher.fetch(heroUrl(obj.raDegrees, obj.decDegrees, frame, spec)) { problems += "FROM_HIPS2FITS: $it" }
-        } ?: return ObjectResult(obj, heroPath, Outcome.FAILED, note = problems.joinToString("; "))
+            fetcher.fetch(heroUrl(obj.raDegrees, obj.decDegrees, frame, spec)) {
+                problems += "FROM_HIPS2FITS: $it"
+                surveyGap = it.surveyGap
+            }
+        } ?: return ObjectResult(obj, heroPath, if (surveyGap) Outcome.SURVEY_GAP else Outcome.FAILED, note = problems.joinToString("; "))
 
         val thumb = if (thumbPresent) {
             null // a published thumbnail is never replaced

@@ -37,7 +37,12 @@ data class CatalogObject(
     val raDegrees: Double get() = raHours * 15.0
 }
 
-enum class Outcome { ALREADY_PRESENT, FROM_HIPS2FITS, FROM_SKYVIEW, FAILED }
+/**
+ * What happened to one image. [SURVEY_GAP]: every source answered, but the survey does not cover
+ * the field; the app shows its drawn picture there, and a rerun will not change it, so it is a
+ * warning, not a failure. [FAILED]: anything else, which a rerun may fix.
+ */
+enum class Outcome { ALREADY_PRESENT, FROM_HIPS2FITS, FROM_SKYVIEW, SURVEY_GAP, FAILED }
 
 data class ObjectResult(
     val obj: CatalogObject,
@@ -83,14 +88,19 @@ class SkyImageJob(
             if (spec.skyViewFallback) add(Outcome.FROM_SKYVIEW to skyViewUrl(obj.raDegrees, obj.decDegrees, spec))
         }
         val problems = mutableListOf<String>()
+        var allSurveyGaps = true
         for ((outcome, url) in sources) {
             val started = TimeSource.Monotonic.markNow()
-            val image = fetcher.fetch(url) { problems += "${outcome.name}: $it" } ?: continue
+            val image = fetcher.fetch(url) {
+                problems += "${outcome.name}: $it"
+                allSurveyGaps = allSurveyGaps && it.surveyGap
+            } ?: continue
             File(outDir, path).apply { parentFile.mkdirs() }.writeBytes(image)
             val seconds = started.elapsedNow().inWholeMilliseconds / 1000.0
             return ObjectResult(obj, path, outcome, image.size, seconds, problems.joinToString("; "))
         }
-        return ObjectResult(obj, path, Outcome.FAILED, note = problems.joinToString("; "))
+        val outcome = if (allSurveyGaps && problems.isNotEmpty()) Outcome.SURVEY_GAP else Outcome.FAILED
+        return ObjectResult(obj, path, outcome, note = problems.joinToString("; "))
     }
 
     companion object {
@@ -137,7 +147,8 @@ internal val IMAGE_KINDS = mapOf(
  * Usage: `sky-images <all|heroes|fields|wide-fields> <catalog.json> <out dir> <public base URL>`.
  * `heroes` makes the framed hero images and thumbnails, `fields` the 5° field images, `wide-fields`
  * the 10° ones, and `all` each in turn. Images already published are skipped. Exits with 1 if any
- * image could not be made, after writing the others, so the workflow still uploads what succeeded.
+ * image failed, after writing the others, so the workflow still uploads what succeeded; a field
+ * the survey does not cover ([Outcome.SURVEY_GAP]) is reported as a warning and does not fail it.
  */
 fun main(args: Array<String>) {
     val kinds = IMAGE_KINDS[args.firstOrNull()]
@@ -166,6 +177,8 @@ fun main(args: Array<String>) {
             val text = report(results)
             println(text)
             System.getenv("GITHUB_STEP_SUMMARY")?.let { File(it).appendText("## Sky images ($kind)\n\n$text\n") }
+            // A survey gap is a warning: it is listed, but only a real failure fails the run.
+            results.filter { it.outcome == Outcome.SURVEY_GAP }.forEach { println("::warning::$kind: ${it.obj.name}: ${it.note}") }
             failed = failed || results.any { it.outcome == Outcome.FAILED }
         }
     }
