@@ -17,15 +17,20 @@ internal const val SKYVIEW_URL = "https://skyview.gsfc.nasa.gov/current/cgi/runq
 fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
     hips2fitsUrl(raDegrees, decDegrees, spec, spec.fieldDegrees.toString(), spec.pixels)
 
-/** The hero image: [frameArcmin] square at [heroPixels], from [spec]'s survey. */
-fun heroUrl(raDegrees: Double, decDegrees: Double, frameArcmin: Int, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
-    hips2fitsUrl(raDegrees, decDegrees, spec, (frameArcmin / 60.0).toString(), heroPixels(frameArcmin))
+/**
+ * The hero image: [frameArcmin] tall and 16/9 of that wide, at [heroSize], from [spec]'s survey.
+ * hips2fits takes `fov` along the longer side, here the width.
+ */
+fun heroUrl(raDegrees: Double, decDegrees: Double, frameArcmin: Int, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String {
+    val (width, height) = heroSize(frameArcmin)
+    return hips2fitsUrl(raDegrees, decDegrees, spec, "%.6f".format(java.util.Locale.ROOT, heroWidthDegrees(frameArcmin)), width, height)
+}
 
-private fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec, fovDegrees: String, pixels: Int): String =
+private fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec, fovDegrees: String, width: Int, height: Int = width): String =
     URLBuilder(HIPS2FITS_URL).apply {
         parameters.append("hips", spec.hipsId)
-        parameters.append("width", pixels.toString())
-        parameters.append("height", pixels.toString())
+        parameters.append("width", width.toString())
+        parameters.append("height", height.toString())
         parameters.append("fov", fovDegrees)
         parameters.append("projection", "TAN")
         parameters.append("coordsys", "icrs")

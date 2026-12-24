@@ -31,22 +31,25 @@ class SurveySourcesTest {
     }
 
     @Test
-    fun heroRequestsItsFrameAtHeroSize() {
+    fun heroIsItsFrameTallAndSixteenNinthsWide() {
         val p = Url(heroUrl(202.4696, 47.1952, 24)).parameters
         assertEquals("CDS/P/DSS2/color", p["hips"])
-        assertEquals("0.4", p["fov"])
+        assertEquals("0.711111", p["fov"], "hips2fits takes the fov along the width: 24′ × 16/9")
         assertEquals("1200", p["width"])
-        assertEquals("1200", p["height"])
+        assertEquals("675", p["height"])
         assertEquals("202.4696", p["ra"])
         assertEquals(null, p["stretch"])
     }
 
     @Test
     fun smallFramesAreNotMadeFinerThanTheSurvey() {
-        assertEquals(450, heroPixels(3), "0.4″ per pixel")
-        assertEquals(1200, heroPixels(8))
-        assertEquals(1200, heroPixels(300))
-        assertEquals("450", Url(heroUrl(283.3959, 33.0286, 3)).parameters["width"])
+        assertEquals(800 to 450, heroSize(3), "0.4″ per pixel")
+        assertEquals(1067 to 600, heroSize(4))
+        assertEquals(1200 to 675, heroSize(5))
+        assertEquals(1200 to 675, heroSize(300))
+        val p = Url(heroUrl(283.3959, 33.0286, 3)).parameters
+        assertEquals("800", p["width"])
+        assertEquals("450", p["height"])
     }
 
     @Test

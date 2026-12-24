@@ -10,7 +10,8 @@ import kotlin.time.TimeSource
 /**
  * Makes each object's hero image and thumbnail that the bucket does not have yet, writing them under
  * [outDir] at their bucket paths (`specs/sky-images.md`). One hips2fits request per object, framed at
- * the catalog's `frameArcmin`; the thumbnail is the hero shrunk, so it costs no request. Like the
+ * the catalog's `frameArcmin` (its height; 16:9); the thumbnail is the hero's centre square shrunk,
+ * so it costs no request. Like the
  * field images, images already in the bucket are left alone, and DSS2 colour has no fallback.
  */
 class HeroImageJob(
@@ -51,18 +52,22 @@ class HeroImageJob(
             fetcher.fetch(heroUrl(obj.raDegrees, obj.decDegrees, frame, spec)) { problems += "FROM_HIPS2FITS: $it" }
         } ?: return ObjectResult(obj, heroPath, Outcome.FAILED, note = problems.joinToString("; "))
 
-        val thumb = shrinkJpeg(hero, FramedImage.THUMB.pixels)
-            ?: return ObjectResult(obj, heroPath, Outcome.FAILED, note = "could not shrink the hero")
+        val thumb = if (thumbPresent) {
+            null // a published thumbnail is never replaced
+        } else {
+            squareThumbnail(hero, FramedImage.THUMB.width)
+                ?: return ObjectResult(obj, heroPath, Outcome.FAILED, note = "could not make the thumbnail")
+        }
         if (!heroPresent) File(outDir, heroPath).apply { parentFile.mkdirs() }.writeBytes(hero)
-        File(outDir, thumbPath).apply { parentFile.mkdirs() }.writeBytes(thumb)
+        thumb?.let { File(outDir, thumbPath).apply { parentFile.mkdirs() }.writeBytes(it) }
         val seconds = started.elapsedNow().inWholeMilliseconds / 1000.0
         val outcome = if (heroPresent) Outcome.ALREADY_PRESENT else Outcome.FROM_HIPS2FITS
         val note = (problems + listOfNotNull(if (heroPresent) "thumbnail made from the published hero" else null)).joinToString("; ")
-        return ObjectResult(obj, heroPath, outcome, hero.size + thumb.size, seconds, note)
+        return ObjectResult(obj, heroPath, outcome, hero.size + (thumb?.size ?: 0), seconds, note)
     }
 
     companion object {
-        /** A 3′ hero (450 pixels) is 15–25 KB; a non-JPEG error page is caught before this. */
+        /** A 3′ hero (800 × 450 pixels) is 20–35 KB; a non-JPEG error page is caught before this. */
         const val MIN_HERO_BYTES = 8_000
 
         /**
