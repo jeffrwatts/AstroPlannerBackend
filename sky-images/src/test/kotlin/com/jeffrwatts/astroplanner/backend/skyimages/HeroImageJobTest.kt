@@ -24,7 +24,7 @@ import kotlin.time.Duration
 
 class HeroImageJobTest {
     private val m51 = CatalogObject("m51", "Whirlpool Galaxy", 13.497975, 47.1951667, frameArcmin = 24)
-    private val heroPath = "dss2color/hero16x9/24arcmin/202.4696_47.1952.jpg"
+    private val heroPath = "dss2color/hero/24arcmin/202.4696_47.1952.jpg"
     private val thumbPath = "dss2color/thumb/24arcmin/202.4696_47.1952.jpg"
     private val jpeg = skyJpeg(side = 1200, height = 675)
     private val out: File = createTempDirectory().toFile()
@@ -68,7 +68,7 @@ class HeroImageJobTest {
     fun aMissingThumbnailIsMadeFromThePublishedHero() = runTest {
         val result = job {
             when {
-                it.method == HttpMethod.Head && it.url.encodedPath.contains("/hero16x9/") -> status(HttpStatusCode.OK)
+                it.method == HttpMethod.Head && it.url.encodedPath.contains("/hero/") -> status(HttpStatusCode.OK)
                 it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
                 it.url.host == "images.example" -> image()
                 else -> error("hips2fits should not be asked")
