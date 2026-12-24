@@ -47,6 +47,11 @@ What the build had to do:
     designations. The generated name stays findable as an alias.
   - It was seeded from the curated list's names and the proposals' names.
   - The report lists objects still named only by a designation.
+- **Sizes come from the sources, with overrides.** `sizes.csv` gives a size where no source has
+  one (B 72, the Coalsack, clusters of galaxies) or a source is wrong; the report lists any row
+  that replaces a source's size.
+- **Each object has a frame.** `frameArcmin` is the square field of its thumbnail and hero image,
+  worked out from the size (`Framing`), so the image job and the app share one number.
 - **Caches are committed.** `fetch` downloads the VizieR tables (CfA mirror first) into
   `catalog/cache/`. `build` reads only committed files, so it is reproducible and runs offline.
 - **The output is committed and checked.**
@@ -57,7 +62,7 @@ What the build had to do:
     - Messier and Caldwell completeness;
     - Caldwell numbers that disagree with OpenNGC's own (105 of the 109 are cross-checked);
     - anything unresolved;
-    - `names.csv` rows that match no object;
+    - `names.csv` and `sizes.csv` rows that match no object;
     - designation conflicts;
     - objects under 3′ apart;
     - objects without a size.

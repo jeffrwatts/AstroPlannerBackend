@@ -1,4 +1,5 @@
 name: Sky images
+run-name: Sky images · ${{ inputs.images }} · ${{ inputs.catalog }}
 
 # Makes the survey images the bucket does not have yet and uploads them (specs/sky-images.md,
 # ADR 0002). Started by hand; images already in the bucket are never replaced.
@@ -6,10 +7,15 @@ name: Sky images
 on:
   workflow_dispatch:
     inputs:
+      images:
+        description: "fields: 5° field images for the field-of-view screen. heroes: framed hero images and thumbnails."
+        type: choice
+        options: [fields, heroes]
+        default: fields
       catalog:
-        description: Catalog file of objects to cover (catalog/out/sample.json to try a sample first)
+        description: Catalog file of objects to cover. The default is a 26-object sample; catalog/out/catalog.json covers everything.
         required: true
-        default: catalog/out/catalog.json
+        default: catalog/out/sample.json
 
 concurrency:
   group: sky-images
@@ -23,7 +29,7 @@ jobs:
     # Only main's copy of this workflow may act as the image job's Google Cloud identity.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # About 30 s an image: the full catalog's first run takes a few hours; later runs only add new objects.
+    # About 10 s an image: the full catalog's first run takes one to two hours; later runs only add new objects.
     timeout-minutes: 330
     permissions:
       contents: read
@@ -31,6 +37,7 @@ jobs:
     env:
       BUCKET: ${{ vars.SKY_IMAGE_BUCKET }}
       CATALOG: ${{ inputs.catalog }}
+      IMAGES: ${{ inputs.images }}
     steps:
       - uses: actions/checkout@v7
 
@@ -45,10 +52,11 @@ jobs:
         id: make
         run: |
           [[ "$CATALOG" =~ ^catalog/([A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/"; exit 1; }
+          [[ "$IMAGES" == fields || "$IMAGES" == heroes ]] || { echo "::error::Images must be fields or heroes"; exit 1; }
           # The job exits 1 if any image failed; the images that worked are still uploaded below.
           set +e
           ./gradlew --no-configuration-cache :sky-images:run \
-            --args="$GITHUB_WORKSPACE/$CATALOG $GITHUB_WORKSPACE/out https://storage.googleapis.com/$BUCKET"
+            --args="$IMAGES $GITHUB_WORKSPACE/$CATALOG $GITHUB_WORKSPACE/out https://storage.googleapis.com/$BUCKET"
           echo "status=$?" >> "$GITHUB_OUTPUT"
 
       - uses: google-github-actions/auth@v3

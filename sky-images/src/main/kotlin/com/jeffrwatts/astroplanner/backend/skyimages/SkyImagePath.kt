@@ -39,6 +39,41 @@ data class SkyImageSpec(
 fun skyImagePath(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
     "${spec.surveyPath}/${spec.fieldDegrees}deg/${formatRa(raDegrees)}_${formatDec(decDegrees)}.jpg"
 
+/**
+ * The two framed images made for each object: the details screen's hero and the list's thumbnail,
+ * each at most [pixels] square.
+ */
+enum class FramedImage(val folder: String, val pixels: Int) {
+    HERO("hero", 1200),
+    THUMB("thumb", 400),
+}
+
+/**
+ * The finest scale a hero is made at, in arcseconds per pixel. DSS holds no more detail than this, and
+ * finer cut-outs are so smooth that their sky reads as flat (missing plates) to [flatShare]: a 3′ frame
+ * at 1200 pixels (0.15″) did, at 0.4″ it did not. So frames under 8′ get fewer pixels.
+ */
+const val FINEST_ARCSEC_PER_PIXEL = 0.4
+
+/** The hero's side in pixels for [frameArcmin]: [FramedImage.HERO]'s size, or fewer for small frames. */
+fun heroPixels(frameArcmin: Int): Int = minOf(FramedImage.HERO.pixels, (frameArcmin * 60 / FINEST_ARCSEC_PER_PIXEL).toInt())
+
+/**
+ * A framed image's path, such as `dss2color/hero/24arcmin/202.4696_47.1952.jpg`: the survey, the
+ * kind, the catalog's `frameArcmin`, then the position written as for [skyImagePath]. The frame is
+ * part of the path, so a corrected size gives a new image rather than replacing one phones cached.
+ */
+fun framedImagePath(
+    raDegrees: Double,
+    decDegrees: Double,
+    frameArcmin: Int,
+    image: FramedImage,
+    spec: SkyImageSpec = SkyImageSpec.DEFAULT,
+): String {
+    require(frameArcmin > 0) { "Frame must be positive" }
+    return "${spec.surveyPath}/${image.folder}/${frameArcmin}arcmin/${formatRa(raDegrees)}_${formatDec(decDegrees)}.jpg"
+}
+
 /** Right ascension in [0, 360), four decimals; a value that rounds to 360 is written as 0. */
 fun formatRa(raDegrees: Double): String {
     require(raDegrees.isFinite()) { "Right ascension must be finite" }

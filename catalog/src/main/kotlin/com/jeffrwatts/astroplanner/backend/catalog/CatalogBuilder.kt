@@ -35,6 +35,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         var size: Size?,
         /** The name from `names.csv`, if any. */
         var nameOverride: String? = null,
+        var sizedByFile: Boolean = false,
     )
 
     /** What a source says about one designation. */
@@ -53,6 +54,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
     private val unresolved = mutableListOf<String>()
     private val conflicts = mutableListOf<String>()
     private val unusedNames = mutableListOf<String>()
+    private val unusedSizes = mutableListOf<String>()
+    private val replacedSizes = mutableListOf<String>()
 
     fun addList(entries: List<ListEntry>) {
         for (entry in entries) {
@@ -86,6 +89,20 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             }
             if (draft.nameOverride != null) conflicts += "names.csv names ${draft.id} twice; kept \"${draft.nameOverride}\""
             else draft.nameOverride = row.name
+        }
+    }
+
+    /** Sizes from `sizes.csv`, for objects no source sizes (or sizes wrongly); a row wins over the source. */
+    fun applySizes(sizes: List<SizeOverride>) {
+        for (row in sizes) {
+            val draft = index[Designations.key(row.designation)]
+            if (draft == null) {
+                unusedSizes += row.designation
+                continue
+            }
+            draft.size?.let { replacedSizes += "${draft.id}: ${it.major}′ from the source, ${row.size.major}′ from sizes.csv" }
+            draft.size = row.size
+            draft.sizedByFile = true
         }
     }
 
@@ -180,6 +197,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                 type = d.type,
                 subType = d.subType,
                 sizeArcmin = d.size,
+                frameArcmin = Framing.frameArcmin(d.size, d.type, d.subType),
             )
         }.sortedBy { it.id }
         return CatalogFile(credits = credits, objects = objects) to report(objects)
@@ -196,6 +214,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         for ((code, label) in CATALOG_LABELS) appendLine("- $label: ${objects.count { code in it.catalogs }}")
         appendLine("- With a size: ${objects.count { it.sizeArcmin != null }}")
         appendLine("- Named by names.csv: ${drafts.count { it.nameOverride != null }}")
+        appendLine("- Sized by sizes.csv: ${drafts.count { it.sizedByFile }}")
         appendLine()
         val messier = (1..110).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "m$n" } } }
         val caldwell = (1..109).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "c$n" } } }
@@ -207,6 +226,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         section("Caldwell numbers that differ from OpenNGC's", caldwellMismatches(objects))
         section("Not resolved (left out)", unresolved)
         section("names.csv rows matching no object", unusedNames)
+        section("sizes.csv rows matching no object", unusedSizes)
+        section("sizes.csv replacing a source size", replacedSizes)
         section("Designation conflicts", conflicts)
         section("Objects closer than 3′ to another (possible duplicates)", closePairs(objects))
         section("Without a size", objects.filter { it.sizeArcmin == null }.map { "${it.id} (${it.name})" })

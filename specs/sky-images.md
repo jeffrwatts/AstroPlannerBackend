@@ -60,6 +60,30 @@ The app and the image job must produce identical paths, so both follow this rule
   is a field the survey's plates do not cover, filled with one grey level. If no source gives a
   complete image, there is no file at that path and the app keeps using SkyView for it.
 
+## Hero images and thumbnails
+
+Each catalog object also has a hero image, for the details screen, and a thumbnail, for the list,
+framed to the object rather than at a fixed 5°:
+
+```
+<survey>/hero/<frame>arcmin/<ra>_<dec>.jpg     up to 1200 × 1200 pixels
+<survey>/thumb/<frame>arcmin/<ra>_<dec>.jpg     up to 400 × 400 pixels
+```
+
+- `<frame>` is the object's `frameArcmin` from the catalog (`specs/catalog-v2.md`): the square
+  field in whole arcminutes, 3 to 300. `<ra>` and `<dec>` are written as above.
+- Example, M 51 (frame 24′): `dss2color/hero/24arcmin/202.4696_47.1952.jpg`.
+- The hero is one hips2fits cut-out at that field, unstretched like the field images. The
+  thumbnail is the hero shrunk on the runner, so the two always match.
+- A hero is never finer than 0.4″ per pixel, about the most detail DSS holds: frames under 8′ get
+  fewer pixels (a 3′ frame is 450). Finer cut-outs are enlarged so smoothly that their sky reads as
+  missing plates. The app scales them up; the smallest objects look soft but recognisable.
+- A hero is rejected if it is under 8 KB or more than 10 % flat. The limit is looser than the field
+  images' 2 % because a 5° frame of dark sky shrunk to 1200 pixels measured 4 %; a gap in the
+  plates measured 16 %.
+- The app shows the owner's own photo where there is one, and these otherwise.
+- The **Sky images** workflow makes them with `images: heroes`.
+
 ## Responses
 
 | Status | Meaning |

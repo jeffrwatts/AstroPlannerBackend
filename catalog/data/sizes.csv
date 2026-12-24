@@ -1,0 +1,4 @@
+# Sizes where no source gives one, or a source is wrong. A row sets the object's size; the build
+# report lists any row that replaces a source's size. The size frames the object's thumbnail and
+# hero image (frameArcmin). Columns, separated by ';', sizes in arcminutes:
+#   any one designation of the object ; major axis ; minor axis (optional)

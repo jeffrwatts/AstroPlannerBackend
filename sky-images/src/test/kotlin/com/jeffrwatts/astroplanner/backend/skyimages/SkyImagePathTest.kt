@@ -45,4 +45,11 @@ class SkyImagePathTest {
             skyImagePath(1.0, 2.0, SkyImageSpec.DSS2_RED.copy(fieldDegrees = 2)),
         )
     }
+
+    @Test
+    fun framedImagesAreFiledBySurveyKindAndFrame() {
+        assertEquals("dss2color/hero/24arcmin/202.4696_47.1952.jpg", framedImagePath(202.4696, 47.1952, 24, FramedImage.HERO))
+        assertEquals("dss2color/thumb/3arcmin/283.3963_33.0292.jpg", framedImagePath(283.39625, 33.02917, 3, FramedImage.THUMB))
+        assertFailsWith<IllegalArgumentException> { framedImagePath(1.0, 2.0, 0, FramedImage.HERO) }
+    }
 }

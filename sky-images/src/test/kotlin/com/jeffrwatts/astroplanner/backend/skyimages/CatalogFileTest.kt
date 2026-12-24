@@ -16,6 +16,15 @@ class CatalogFileTest {
         assertTrue(catalog.objects.size > 300)
         val m42 = catalog.objects.single { it.objectId == "m42" }
         assertEquals("Orion Nebula", m42.name)
+        assertEquals(123, m42.frameArcmin)
+        assertTrue(catalog.objects.all { it.frameArcmin != null })
+    }
+
+    @Test
+    fun theSampleHasFramesToo() {
+        val file = File(System.getProperty("user.dir")).resolve("../catalog/out/sample.json")
+        val sample = json.decodeFromString<SkyImageCatalog>(file.readText())
+        assertTrue(sample.objects.isNotEmpty() && sample.objects.all { it.frameArcmin != null })
     }
 
     @Test

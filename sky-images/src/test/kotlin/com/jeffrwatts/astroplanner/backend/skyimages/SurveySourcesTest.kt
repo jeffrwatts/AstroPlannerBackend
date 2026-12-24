@@ -31,6 +31,25 @@ class SurveySourcesTest {
     }
 
     @Test
+    fun heroRequestsItsFrameAtHeroSize() {
+        val p = Url(heroUrl(202.4696, 47.1952, 24)).parameters
+        assertEquals("CDS/P/DSS2/color", p["hips"])
+        assertEquals("0.4", p["fov"])
+        assertEquals("1200", p["width"])
+        assertEquals("1200", p["height"])
+        assertEquals("202.4696", p["ra"])
+        assertEquals(null, p["stretch"])
+    }
+
+    @Test
+    fun smallFramesAreNotMadeFinerThanTheSurvey() {
+        assertEquals(450, heroPixels(3), "0.4″ per pixel")
+        assertEquals(1200, heroPixels(8))
+        assertEquals(1200, heroPixels(300))
+        assertEquals("450", Url(heroUrl(283.3959, 33.0286, 3)).parameters["width"])
+    }
+
+    @Test
     fun skyViewMatchesTheAppsRequest() {
         assertEquals(
             "https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl?Survey=DSS&Position=83.8187,-5.3897" +
