@@ -30,8 +30,15 @@ catalog objects and, later, objects looked up by name share one store.
 - **No keys.** The workflow signs in with Workload Identity Federation: GitHub's OIDC token is
   exchanged for the `sky-image-job` service account, which may manage objects in this bucket only,
   and only workflows in this repository may use it. The workflow runs only from `main`.
-- **DSS2 red with an asinh stretch.** Compared on M51: hips2fits' default linear stretch burns out
-  the core; asinh between the 0.5 % and 99.99 % levels keeps the spiral and gives a dark sky.
+- **DSS2 colour, unstretched** (`dss2color`). Compared on seven objects against DSS2 red, Pan-STARRS
+  colour, DESI Legacy Surveys colour and Mellinger colour: DSS2 colour keeps whole-sky coverage and
+  full nebula structure and tells nebulae from galaxies. Pan-STARRS loses extended nebulosity and
+  the sky south of −30°; Legacy Surveys is blank over most fields; Mellinger is too soft below a
+  few degrees. An asinh stretch brightens the plate joins into rectangles, so colour goes without.
+  SkyView's DSS is greyscale, so colour has no fallback.
+- **DSS2 red with an asinh stretch** (`dss2red`), the first images, kept in the bucket. Compared on
+  M51: hips2fits' default linear stretch burns out the core; asinh between the 0.5 % and 99.99 %
+  levels keeps the spiral and gives a dark sky.
 - **Licensing.** DSS data and derived products are CC BY-NC-SA 4.0. AstroPlanner is free with no
   ads or purchases, so this fits; the images carry the DSS acknowledgment and plate copyrights,
   are offered under the same licence, and the app shows the credits. hips2fits and SkyView are

@@ -57,7 +57,7 @@ class SkyImageJob(
     private val client: HttpClient,
     private val publicBaseUrl: String,
     private val outDir: File,
-    private val spec: SkyImageSpec = SkyImageSpec(),
+    private val spec: SkyImageSpec = SkyImageSpec.DEFAULT,
     private val pause: Duration = 2.seconds,
 ) {
     suspend fun run(catalog: SkyImageCatalog): List<ObjectResult> {
@@ -75,10 +75,10 @@ class SkyImageJob(
         if (client.head("$publicBaseUrl/$path").status == HttpStatusCode.OK) {
             return ObjectResult(obj, path, Outcome.ALREADY_PRESENT)
         }
-        val sources = listOf(
-            Outcome.FROM_HIPS2FITS to hips2fitsUrl(obj.raDegrees, obj.decDegrees, spec),
-            Outcome.FROM_SKYVIEW to skyViewUrl(obj.raDegrees, obj.decDegrees, spec),
-        )
+        val sources = buildList {
+            add(Outcome.FROM_HIPS2FITS to hips2fitsUrl(obj.raDegrees, obj.decDegrees, spec))
+            if (spec.skyViewFallback) add(Outcome.FROM_SKYVIEW to skyViewUrl(obj.raDegrees, obj.decDegrees, spec))
+        }
         val problems = mutableListOf<String>()
         for ((outcome, url) in sources) {
             val started = TimeSource.Monotonic.markNow()

@@ -10,11 +10,11 @@ internal const val SKYVIEW_URL = "https://skyview.gsfc.nasa.gov/current/cgi/runq
 
 /**
  * CDS hips2fits: a gnomonic (TAN) cut-out, north up and east left, centred exactly on the position
- * written in the image's path. An asinh stretch between the 0.5 % and 99.99 % levels gives a dark
- * sky and keeps bright cores such as M51's from burning out (compared on M51 against hips2fits'
- * linear default and log stretch).
+ * written in the image's path. With [SkyImageSpec.stretch], an asinh stretch between the 0.5 % and
+ * 99.99 % levels gives a dark sky and keeps bright cores such as M51's from burning out (compared on
+ * M51 against hips2fits' linear default and log stretch).
  */
-fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec()): String =
+fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
     URLBuilder(HIPS2FITS_URL).apply {
         parameters.append("hips", spec.hipsId)
         parameters.append("width", spec.pixels.toString())
@@ -25,16 +25,19 @@ fun hips2fitsUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = Sky
         parameters.append("ra", formatRa(raDegrees))
         parameters.append("dec", formatDec(decDegrees))
         parameters.append("format", "jpg")
-        parameters.append("stretch", "asinh")
-        parameters.append("min_cut", "0.5%")
-        parameters.append("max_cut", "99.99%")
+        if (spec.stretch) {
+            parameters.append("stretch", "asinh")
+            parameters.append("min_cut", "0.5%")
+            parameters.append("max_cut", "99.99%")
+        }
     }.buildString()
 
 /**
- * NASA SkyView's DSS cut-out, the fallback when hips2fits fails: the request the app makes today
+ * NASA SkyView's DSS cut-out (greyscale), the fallback when hips2fits fails for a spec with
+ * [SkyImageSpec.skyViewFallback]: the request the app makes today
  * (log scaling, so a lighter sky than hips2fits' images).
  */
-fun skyViewUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec()): String =
+fun skyViewUrl(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
     "$SKYVIEW_URL?Survey=DSS&Position=${formatRa(raDegrees)},${formatDec(decDegrees)}" +
         "&coordinates=J2000&Projection=Tan&Size=${spec.fieldDegrees}.0&Pixels=${spec.pixels}" +
         "&Scaling=Log&Return=JPEG"
