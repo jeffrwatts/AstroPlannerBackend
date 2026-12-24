@@ -10,7 +10,7 @@ class SurveySourcesTest {
     fun hips2fitsRequestsTheImageCentredOnThePath() {
         val url = Url(hips2fitsUrl(202.4696, 47.1952))
         val p = url.parameters
-        assertEquals("CDS/P/DSS2/red", p["hips"])
+        assertEquals("CDS/P/DSS2/color", p["hips"])
         assertEquals("3000", p["width"])
         assertEquals("3000", p["height"])
         assertEquals("5", p["fov"])
@@ -18,6 +18,13 @@ class SurveySourcesTest {
         assertEquals("202.4696", p["ra"])
         assertEquals("47.1952", p["dec"])
         assertEquals("jpg", p["format"])
+        assertEquals(null, p["stretch"], "colour is not stretched: it would show the plate joins")
+    }
+
+    @Test
+    fun greyscaleIsStretched() {
+        val p = Url(hips2fitsUrl(202.4696, 47.1952, SkyImageSpec.DSS2_RED)).parameters
+        assertEquals("CDS/P/DSS2/red", p["hips"])
         assertEquals("asinh", p["stretch"])
         assertEquals("0.5%", p["min_cut"])
         assertEquals("99.99%", p["max_cut"])
@@ -28,7 +35,7 @@ class SurveySourcesTest {
         assertEquals(
             "https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl?Survey=DSS&Position=83.8187,-5.3897" +
                 "&coordinates=J2000&Projection=Tan&Size=5.0&Pixels=3000&Scaling=Log&Return=JPEG",
-            skyViewUrl(83.8187, -5.3897),
+            skyViewUrl(83.8187, -5.3897, SkyImageSpec.DSS2_RED),
         )
     }
 

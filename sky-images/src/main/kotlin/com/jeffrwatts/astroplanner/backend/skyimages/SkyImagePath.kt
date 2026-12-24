@@ -6,20 +6,37 @@ import kotlin.math.roundToLong
 /**
  * How an image is made. The survey and field size are part of every image's path, so changing
  * either gives new URLs rather than overwriting images that phones have already cached.
+ *
+ * [stretch] asks hips2fits for an asinh stretch: it darkens the sky of a greyscale survey, but on a
+ * colour survey it brightens the joins between plates into visible rectangles, so colour goes
+ * without. [skyViewFallback] retries at NASA SkyView, whose DSS is greyscale, so only a greyscale
+ * spec may use it.
  */
 data class SkyImageSpec(
-    val surveyPath: String = "dss2red",
-    val hipsId: String = "CDS/P/DSS2/red",
+    val surveyPath: String,
+    val hipsId: String,
     val fieldDegrees: Int = 5,
     val pixels: Int = 3000,
-)
+    val stretch: Boolean = false,
+    val skyViewFallback: Boolean = false,
+) {
+    companion object {
+        /** DSS2 colour, the images the app shows. */
+        val DSS2_COLOR = SkyImageSpec(surveyPath = "dss2color", hipsId = "CDS/P/DSS2/color")
+
+        /** DSS2 red plates (greyscale), the first images made; still in the bucket. */
+        val DSS2_RED = SkyImageSpec(surveyPath = "dss2red", hipsId = "CDS/P/DSS2/red", stretch = true, skyViewFallback = true)
+
+        val DEFAULT = DSS2_COLOR
+    }
+}
 
 /**
- * An image's path in the bucket, such as `dss2red/5deg/202.4696_47.1952.jpg`: J2000 right
+ * An image's path in the bucket, such as `dss2color/5deg/202.4696_47.1952.jpg`: J2000 right
  * ascension and declination in degrees, written as `specs/sky-images.md` defines. The app builds
  * the same path, so the two must follow that rule exactly.
  */
-fun skyImagePath(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec()): String =
+fun skyImagePath(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = SkyImageSpec.DEFAULT): String =
     "${spec.surveyPath}/${spec.fieldDegrees}deg/${formatRa(raDegrees)}_${formatDec(decDegrees)}.jpg"
 
 /** Right ascension in [0, 360), four decimals; a value that rounds to 360 is written as 0. */

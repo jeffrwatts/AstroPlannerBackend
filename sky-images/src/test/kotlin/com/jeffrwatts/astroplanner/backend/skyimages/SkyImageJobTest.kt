@@ -21,12 +21,15 @@ import kotlin.time.Duration
 
 class SkyImageJobTest {
     private val m51 = CatalogObject("m51", "Whirlpool Galaxy", 13.497975, 47.1951667)
-    private val path = "dss2red/5deg/202.4696_47.1952.jpg"
+    private val path = "dss2color/5deg/202.4696_47.1952.jpg"
+    private val redPath = "dss2red/5deg/202.4696_47.1952.jpg"
     private val jpeg = skyJpeg()
     private val out: File = createTempDirectory().toFile()
 
-    private fun job(handler: suspend MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData) =
-        SkyImageJob(HttpClient(MockEngine(handler)), "https://images.example", out, pause = Duration.ZERO)
+    private fun job(
+        spec: SkyImageSpec = SkyImageSpec.DEFAULT,
+        handler: suspend MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData,
+    ) = SkyImageJob(HttpClient(MockEngine(handler)), "https://images.example", out, spec = spec, pause = Duration.ZERO)
 
     private fun MockRequestHandleScope.image(bytes: ByteArray = jpeg) =
         respond(bytes, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "image/jpeg"))
@@ -55,12 +58,27 @@ class SkyImageJobTest {
 
         assertEquals(Outcome.FROM_HIPS2FITS, result.outcome)
         assertContentEquals(jpeg, File(out, path).readBytes())
-        assertTrue(File(out, "dss2red/ATTRIBUTION.txt").readText().contains("CC BY-NC-SA 4.0"))
+        assertTrue(File(out, "dss2color/ATTRIBUTION.txt").readText().contains("CC BY-NC-SA 4.0"))
     }
 
     @Test
-    fun fallsBackToSkyViewWhenHips2fitsFails() = runTest {
+    fun colourDoesNotFallBackToGreyscale() = runTest {
         val result = job {
+            when {
+                it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
+                it.url.host == "alasky.cds.unistra.fr" -> status(HttpStatusCode.ServiceUnavailable)
+                else -> error("SkyView's greyscale DSS must not fill the colour folder")
+            }
+        }.run(SkyImageCatalog(listOf(m51))).single()
+
+        assertEquals(Outcome.FAILED, result.outcome)
+        assertTrue("HTTP 503" in result.note)
+        assertFalse(File(out, path).exists())
+    }
+
+    @Test
+    fun greyscaleFallsBackToSkyViewWhenHips2fitsFails() = runTest {
+        val result = job(SkyImageSpec.DSS2_RED) {
             when {
                 it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
                 it.url.host == "alasky.cds.unistra.fr" -> status(HttpStatusCode.ServiceUnavailable)
@@ -70,12 +88,12 @@ class SkyImageJobTest {
 
         assertEquals(Outcome.FROM_SKYVIEW, result.outcome)
         assertTrue("HTTP 503" in result.note)
-        assertTrue(File(out, path).exists())
+        assertTrue(File(out, redPath).exists())
     }
 
     @Test
     fun rejectsErrorPagesAndTinyImages() = runTest {
-        val result = job {
+        val result = job(SkyImageSpec.DSS2_RED) {
             when {
                 it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
                 it.url.host == "alasky.cds.unistra.fr" ->
@@ -86,12 +104,12 @@ class SkyImageJobTest {
 
         assertEquals(Outcome.FAILED, result.outcome)
         assertTrue("not a JPEG" in result.note && "only 100 bytes" in result.note, result.note)
-        assertFalse(File(out, path).exists())
+        assertFalse(File(out, redPath).exists())
     }
 
     @Test
     fun rejectsAFieldWithMissingSurveyData() = runTest {
-        val result = job {
+        val result = job(SkyImageSpec.DSS2_RED) {
             when {
                 it.method == HttpMethod.Head -> status(HttpStatusCode.NotFound)
                 it.url.host == "alasky.cds.unistra.fr" -> image(skyJpeg(blankShare = 0.2))
