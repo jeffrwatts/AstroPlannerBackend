@@ -44,7 +44,7 @@ fun skyImagePath(raDegrees: Double, decDegrees: Double, spec: SkyImageSpec = Sky
  * [width] × [height], and the list's square thumbnail, at most [width] square.
  */
 enum class FramedImage(val folder: String, val width: Int, val height: Int) {
-    HERO("hero16x9", 1200, 675),
+    HERO("hero", 1200, 675),
     THUMB("thumb", 400, 400),
 }
 
@@ -69,7 +69,7 @@ fun heroSize(frameArcmin: Int): Pair<Int, Int> {
 fun heroWidthDegrees(frameArcmin: Int): Double = frameArcmin * 16.0 / 9.0 / 60.0
 
 /**
- * A framed image's path, such as `dss2color/hero16x9/24arcmin/202.4696_47.1952.jpg`: the survey, the
+ * A framed image's path, such as `dss2color/hero/24arcmin/202.4696_47.1952.jpg`: the survey, the
  * kind, the catalog's `frameArcmin`, then the position written as for [skyImagePath]. The frame is
  * part of the path, so a corrected size gives a new image rather than replacing one phones cached.
  */
