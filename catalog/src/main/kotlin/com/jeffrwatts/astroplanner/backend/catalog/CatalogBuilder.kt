@@ -30,9 +30,13 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         val catalogs: MutableSet<String>,
         val raDegrees: Double,
         val decDegrees: Double,
-        val type: ObjectType,
-        val subType: String,
+        var type: ObjectType,
+        var subType: String,
+        /** OpenNGC's own type code when OpenNGC is the source (`Cl+N`), for the report. */
+        val openNgcType: String?,
         var size: Size?,
+        /** The sub-type from `types.csv`, if any, in place of the source's. */
+        var typedByFile: Boolean = false,
         /** The name from `names.csv`, if any. */
         var nameOverride: String? = null,
         var sizedByFile: Boolean = false,
@@ -49,6 +53,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         val type: ObjectType,
         val subType: String,
         val size: Size?,
+        val openNgcType: String? = null,
     )
 
     private val drafts = mutableListOf<Draft>()
@@ -60,6 +65,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
     private val replacedSizes = mutableListOf<String>()
     private val unusedFrames = mutableListOf<String>()
     private val replacedFrames = mutableListOf<String>()
+    private val unusedTypes = mutableListOf<String>()
+    private val replacedTypes = mutableListOf<String>()
 
     fun addList(entries: List<ListEntry>) {
         for (entry in entries) {
@@ -131,6 +138,29 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         }
     }
 
+    /**
+     * Sub-types from `types.csv`, where a source types an object by what is least interesting to
+     * photograph: OpenNGC calls the Orion Nebula an open cluster (`Cl+N`, a cluster with nebula),
+     * as the catalog notebook in AstroPlannerData also corrected. The type follows the sub-type.
+     */
+    fun applyTypes(types: List<TypeOverride>) {
+        for (row in types) {
+            val draft = index[Designations.key(row.designation)]
+            if (draft == null) {
+                unusedTypes += row.designation
+                continue
+            }
+            if (draft.typedByFile) {
+                conflicts += "types.csv types ${draft.id} twice; kept ${draft.subType}"
+                continue
+            }
+            replacedTypes += "${draft.id}: ${draft.subType} from the source, ${row.subType} from types.csv"
+            draft.subType = row.subType
+            draft.type = TypeOverrides.SUB_TYPES.getValue(row.subType)
+            draft.typedByFile = true
+        }
+    }
+
     private fun newDraft(found: Found, designations: List<String>) = Draft(
         id = idFor(designations),
         designations = linkedSetOf(),
@@ -140,6 +170,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         decDegrees = found.decDegrees,
         type = found.type,
         subType = found.subType,
+        openNgcType = found.openNgcType,
         size = found.size,
     )
 
@@ -194,6 +225,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             type = type,
             subType = subType,
             size = o.majorAxisArcmin?.let { Size(it, o.minorAxisArcmin) },
+            openNgcType = o.type,
         )
     }
 
@@ -241,6 +273,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         appendLine("- Named by names.csv: ${drafts.count { it.nameOverride != null }}")
         appendLine("- Sized by sizes.csv: ${drafts.count { it.sizedByFile }}")
         appendLine("- Framed by frames.csv: ${drafts.count { it.frameOverride != null }}")
+        appendLine("- Typed by types.csv: ${drafts.count { it.typedByFile }}")
         appendLine()
         val messier = (1..110).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "m$n" } } }
         val caldwell = (1..109).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "c$n" } } }
@@ -256,6 +289,10 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         section("sizes.csv replacing a source size", replacedSizes)
         section("frames.csv rows matching no object", unusedFrames)
         section("frames.csv replacing a frame worked out from the size", replacedFrames)
+        section("types.csv rows matching no object", unusedTypes)
+        section("types.csv replacing a source type", replacedTypes)
+        section("OpenNGC clusters with nebula (`Cl+N`) kept as Open Cluster (add to types.csv if the nebula is the target)",
+            drafts.filter { it.openNgcType == "Cl+N" && !it.typedByFile }.map { "${it.id} (${it.nameOverride ?: it.commonNames.firstOrNull() ?: it.id})" })
         section("Designation conflicts", conflicts)
         section("Objects closer than 3′ to another (possible duplicates)", closePairs(objects))
         section("Without a size", objects.filter { it.sizeArcmin == null }.map { "${it.id} (${it.name})" })

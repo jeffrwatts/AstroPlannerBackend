@@ -804,8 +804,8 @@
             ],
             "raHours": 11.5963694,
             "decDegrees": -63.0198333,
-            "type": "cluster",
-            "subType": "Open Cluster",
+            "type": "nebula",
+            "subType": "Emission Nebula",
             "sizeArcmin": {
                 "major": 7.2
             },
@@ -1014,7 +1014,7 @@
             "raHours": 16.425325,
             "decDegrees": -23.4365833,
             "type": "nebula",
-            "subType": "Nebula",
+            "subType": "Reflection Nebula",
             "sizeArcmin": {
                 "major": 60.0,
                 "minor": 25.0
@@ -1054,8 +1054,8 @@
             ],
             "raHours": 21.8913222,
             "decDegrees": 47.2669167,
-            "type": "cluster",
-            "subType": "Open Cluster",
+            "type": "nebula",
+            "subType": "Emission Nebula",
             "sizeArcmin": {
                 "major": 10.0,
                 "minor": 10.0
@@ -2190,8 +2190,8 @@
             ],
             "raHours": 5.5879111,
             "decDegrees": -5.3896667,
-            "type": "cluster",
-            "subType": "Open Cluster",
+            "type": "nebula",
+            "subType": "Emission Nebula",
             "sizeArcmin": {
                 "major": 90.0,
                 "minor": 60.0
@@ -2252,8 +2252,8 @@
             ],
             "raHours": 3.7912778,
             "decDegrees": 24.1052778,
-            "type": "cluster",
-            "subType": "Open Cluster",
+            "type": "nebula",
+            "subType": "Reflection Nebula",
             "sizeArcmin": {
                 "major": 150.0,
                 "minor": 150.0
@@ -3601,8 +3601,8 @@
             "catalogs": [],
             "raHours": 3.482,
             "decDegrees": 31.37,
-            "type": "cluster",
-            "subType": "Open Cluster",
+            "type": "nebula",
+            "subType": "Reflection Nebula",
             "sizeArcmin": {
                 "major": 19.5
             },
@@ -3780,7 +3780,7 @@
             "raHours": 5.5889364,
             "decDegrees": -4.800897,
             "type": "nebula",
-            "subType": "Emission Nebula",
+            "subType": "Reflection Nebula",
             "sizeArcmin": {
                 "major": 20.0
             },
