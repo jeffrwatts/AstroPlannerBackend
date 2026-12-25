@@ -13,9 +13,10 @@ on:
         options: [all, heroes, fields, wide-fields]
         default: all
       catalog:
-        description: Catalog file of objects to cover. The default is a 26-object sample; catalog/out/catalog.json covers everything.
-        required: true
-        default: catalog/out/sample.json
+        description: "Objects to cover. photometry/out/targets.json: the photometry targets (specs/photometry-v1.md). catalog/out/catalog.json: the whole catalog. catalog/out/sample.json: a 26-object sample."
+        type: choice
+        options: [photometry/out/targets.json, catalog/out/catalog.json, catalog/out/sample.json]
+        default: photometry/out/targets.json
 
 concurrency:
   group: sky-images
