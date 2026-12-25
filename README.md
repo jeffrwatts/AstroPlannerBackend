@@ -33,7 +33,7 @@ source caches, with display names curated in `catalog/data/names.csv` and missin
 Landolt standard fields, each with its AAVSO comparison stars ([ADR 0007](docs/adr/0007-photometry-targets-from-a-committed-aavso-cache.md),
 [`specs/photometry-v1.md`](specs/photometry-v1.md)). AAVSO's answers are committed in
 `photometry/cache/`, so it is asked once per target. The **Publish photometry** workflow uploads the
-file on merges to `main`; a **Sky images** run with `catalog: photometry/out/targets.json` makes the
+file on merges to `main`; a **Sky images** run (its default file) makes the
 targets' images.
 
 ```
