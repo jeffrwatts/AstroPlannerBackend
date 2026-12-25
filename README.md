@@ -29,6 +29,19 @@ source caches, with display names curated in `catalog/data/names.csv` and missin
 ./gradlew :catalog:run --args=build   # rebuild catalog/out/catalog.json and report.md, offline
 ```
 
+`:photometry` builds the Photometry tab's targets: variable stars with their VSX ephemerides and
+Landolt standard fields, each with its AAVSO comparison stars ([ADR 0007](docs/adr/0007-photometry-targets-from-a-committed-aavso-cache.md),
+[`specs/photometry-v1.md`](specs/photometry-v1.md)). AAVSO's answers are committed in
+`photometry/cache/`, so it is asked once per target. The **Publish photometry** workflow uploads the
+file on merges to `main`; a **Sky images** run with `catalog: photometry/out/targets.json` makes the
+targets' images.
+
+```
+./gradlew :photometry:run --args=fetch          # fetch what photometry/cache lacks (VizieR VSX, AAVSO VSP)
+./gradlew :photometry:run --args="refresh sa98" # fetch one target again
+./gradlew :photometry:run --args=build          # rebuild photometry/out/targets.json and report.md, offline
+```
+
 ## Name resolution
 
 `:resolver` turns a typed name into an object: our catalog first, then OpenNGC (bundled), then
