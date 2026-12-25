@@ -6,6 +6,7 @@ import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
 import com.jeffrwatts.astroplanner.backend.resolver.OpenNgcData
 import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
 import kotlinx.serialization.json.Json
+import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -129,5 +130,25 @@ class CatalogBuildTest {
     @Test
     fun theCommittedNgc5367FramesItsGlobule() {
         assertEquals(60, byDesignation("NGC 5367").frameArcmin)
+    }
+
+    @Test
+    fun typesCsvSetsTheSubTypeAndTheTypeFollows() {
+        val builder = CatalogBuilder(OpenNgcData.bundled(), VizierTables(CatalogPaths.vizier))
+        builder.addList(listOf(ListEntry("messier", listOf("M 42")), ListEntry("other", listOf("IC 2944"))))
+        builder.applyTypes(listOf(TypeOverride("NGC 1976", "Emission Nebula"), TypeOverride("NGC 99999", "Emission Nebula")))
+        val (file, report) = builder.build(emptyList())
+        val orion = file.objects.single { it.id == "m42" }
+        assertEquals("Emission Nebula", orion.subType)
+        assertEquals(ObjectType.NEBULA, orion.type)
+        assertTrue("- Typed by types.csv: 1" in report)
+        assertTrue("NGC 99999" in report, "a row matching nothing is reported")
+        assertTrue("ic2944" in report.substringAfter("OpenNGC clusters with nebula"), "a Cl+N object left a cluster is listed for review")
+    }
+
+    @Test
+    fun theCommittedOrionNebulaIsANebula() {
+        assertEquals("Emission Nebula", byDesignation("M 42").subType)
+        assertEquals(ObjectType.NEBULA, byDesignation("M 42").type)
     }
 }

@@ -19,6 +19,9 @@ data class SizeOverride(val designation: String, val size: Size)
 /** A thumbnail and hero frame in whole arcminutes for an object, by any one of its designations. */
 data class FrameOverride(val designation: String, val frameArcmin: Int)
 
+/** A corrected sub-type for an object, by any one of its designations; the type follows from it. */
+data class TypeOverride(val designation: String, val subType: String)
+
 object Inputs {
     /** `messier.csv` and `caldwell.csv`: `number;designations`. The M or C number is added as the first designation. */
     fun numbered(file: File, catalog: String, prefix: String): List<ListEntry> = csvRows(file).map { row ->
@@ -52,6 +55,14 @@ object Inputs {
             "frames.csv: expected `designation;frame` in whole arcminutes, ${Framing.MIN_ARCMIN}–${Framing.MAX_ARCMIN}, got ${row.joinToString(";")}"
         }
         FrameOverride(row[0], frame)
+    }
+
+    /** `types.csv`: `designation;subType`, the sub-type one of [TypeOverrides.SUB_TYPES]. */
+    fun types(file: File): List<TypeOverride> = csvRows(file).map { row ->
+        require(row.size == 2 && row[0].isNotEmpty() && row[1] in TypeOverrides.SUB_TYPES) {
+            "types.csv: expected `designation;subType` with a sub-type of ${TypeOverrides.SUB_TYPES.keys.joinToString()}, got ${row.joinToString(";")}"
+        }
+        TypeOverride(row[0], row[1])
     }
 
     private fun split(designations: String) = designations.split(',').map { it.trim() }.filter { it.isNotEmpty() }

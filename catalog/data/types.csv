@@ -1,0 +1,17 @@
+# Corrected sub-types, where a source types an object by what is least interesting to photograph.
+# OpenNGC types several famous nebulae by the cluster inside them (`Cl+N`, a cluster with
+# nebula), which shows "Open Cluster" for the Orion Nebula. The first rows are the corrections
+# the catalog notebook in AstroPlannerData made; the build report lists the `Cl+N` objects
+# still typed as clusters, to review. The type (nebula, cluster, galaxy) follows the sub-type.
+# Columns, separated by ';':
+#   any one designation of the object ; the sub-type (one of TypeOverrides.SUB_TYPES)
+M 42;Emission Nebula
+IC 5146;Emission Nebula
+NGC 1977;Reflection Nebula
+NGC 1333;Reflection Nebula
+# The Pleiades are a cluster, but photographed for their reflection nebula.
+M 45;Reflection Nebula
+# The notebook's VDB 106 row; in this catalog that designation is on the Rho Ophiuchi Nebula.
+IC 4604;Reflection Nebula
+# Not in the notebook: OpenNGC `Cl+N`, photographed for the nebula.
+IC 2944;Emission Nebula
