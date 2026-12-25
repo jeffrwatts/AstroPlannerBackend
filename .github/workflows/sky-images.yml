@@ -52,7 +52,7 @@ jobs:
       - name: Make missing images
         id: make
         run: |
-          [[ "$CATALOG" =~ ^catalog/([A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/"; exit 1; }
+          [[ "$CATALOG" =~ ^(catalog|photometry)/([A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.json$ ]] || { echo "::error::Catalog must be a file in catalog/ or photometry/"; exit 1; }
           [[ "$IMAGES" =~ ^(all|heroes|fields|wide-fields)$ ]] || { echo "::error::Images must be all, heroes, fields or wide-fields"; exit 1; }
           # The job exits 1 if any image failed; the images that worked are still uploaded below.
           set +e
