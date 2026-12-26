@@ -171,3 +171,13 @@ no ephemeris, it is added without predicted maxima, and the app says so.
   4. Exact-name lookup.
 
   Each step is useful on its own.
+
+## Amendment (2026-12-26): the app reads the bucket
+
+App ADR 0032 moves the app's read path to static files: the app searches the photometry index
+(`specs/photometry-index-v1.md`, the variable list plus the standard fields) and reads each target's
+own file from the bucket, with no lookup-service call. Preparation on request (this ADR's step 3)
+stays as it is and is redesigned with deep-sky lookups in that ADR's phase 2. Until then,
+`ops/seed-stars.sh` prepares a chosen list of stars ahead of time. `variables.json` and
+`targets.json` are still published for installed apps.
+

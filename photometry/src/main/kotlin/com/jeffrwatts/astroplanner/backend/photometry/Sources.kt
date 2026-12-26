@@ -111,6 +111,15 @@ class PhotometryCache(private val dir: File) {
     fun vsxFile(id: String) = File(File(dir, "vsx"), "$id.tsv")
     fun vspFile(id: String) = File(File(dir, "vsp"), "$id.json")
 
+    /** The day (UTC) the chart in [vspFile] came from VSP, which its JSON doesn't say. */
+    fun fetchedFile(id: String) = File(File(dir, "vsp"), "$id.fetched")
+
+    fun fetchedAt(id: String): String {
+        val file = fetchedFile(id)
+        require(file.exists()) { "Missing ${file.path}; run `refresh $id`." }
+        return file.readText().trim()
+    }
+
     fun vsx(id: String): VsxRow {
         val file = vsxFile(id)
         require(file.exists()) { "Missing ${file.path}; run the job with `fetch` first." }

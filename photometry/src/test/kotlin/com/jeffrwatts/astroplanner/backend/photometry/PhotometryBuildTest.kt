@@ -24,7 +24,7 @@ class PhotometryBuildTest {
 
     @Test
     fun aRerunAsksAavsoNothing() {
-        val planned = plannedFetches(TargetInput.read(PhotometryPaths.targets), PhotometryCache(PhotometryPaths.cache))
+        val planned = plannedFetches(allInputs(), PhotometryCache(PhotometryPaths.cache))
         assertEquals(emptyList(), planned, "every target's VSX row and VSP chart is committed in cache/")
     }
 

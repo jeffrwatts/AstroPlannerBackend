@@ -44,11 +44,16 @@ It also builds the variable list the app searches ([ADR 0008](docs/adr/0008-vari
 [`specs/variables-v1.md`](specs/variables-v1.md)) from one VizieR query of VSX, whose kept rows are
 committed in `photometry/cache/vsx-list/`: 15,811 stars in VSX 2026-10-18.
 
+From the list and `photometry/data/fields.csv` it builds the photometry index, everything the app
+can add, and one file per standard field ([`specs/photometry-index-v1.md`](specs/photometry-index-v1.md)).
+`ops/seed-stars.sh` queues the stars in `photometry/data/seed-stars.csv` for preparation, so their
+files exist ahead of time.
+
 ```
 ./gradlew :photometry:run --args=fetch          # fetch what photometry/cache lacks (VizieR VSX, AAVSO VSP)
 ./gradlew :photometry:run --args="refresh sa98" # fetch one target again
 ./gradlew :photometry:run --args=fetch-variables # query VizieR for VSX and keep the variable list's rows
-./gradlew :photometry:run --args=build          # rebuild photometry/out/ (targets, variable list, reports), offline
+./gradlew :photometry:run --args=build          # rebuild photometry/out/ (targets, variable list, index, fields, reports), offline
 ```
 
 ## Name resolution

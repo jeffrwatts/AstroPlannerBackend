@@ -1,23 +1,11 @@
 package com.jeffrwatts.astroplanner.backend.service
 
 import com.jeffrwatts.astroplanner.backend.photometry.ComparisonStar
-import com.jeffrwatts.astroplanner.backend.photometry.Credit
-import com.jeffrwatts.astroplanner.backend.photometry.PhotometryTarget
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
+import com.jeffrwatts.astroplanner.backend.photometry.TargetFile
 import kotlinx.serialization.Serializable
 
-/** A prepared star, format version 1 (specs/photometry-stars-v1.md). */
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
-data class StarFile(
-    @EncodeDefault val version: Int = 1,
-    /** The day its comparison stars last came from VSP (ISO date, UTC). */
-    val fetchedAt: String,
-    val credits: List<Credit>,
-    /** As a target in `photometry/v1/targets.json`, with the list's `vsx<oid>` id. */
-    val star: PhotometryTarget,
-)
+/** A prepared star, format version 1 (specs/photometry-stars-v1.md): the same file shape as a standard field's. */
+typealias StarFile = TargetFile
 
 /** The task's body: which star to prepare. */
 @Serializable
