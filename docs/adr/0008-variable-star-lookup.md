@@ -40,10 +40,12 @@ The most common types under 13 are slow or irregular: SR, MISC, M and ROT. They 
 or minimum to time, so they are left out.
 
 The rows also need an amplitude of at least 0.1 mag, enough to measure with a small telescope.
-- **Under 13 with the types above** (eclipsing including EC, ED and ESD), this gives
-  **25,637 stars**.
-- **Size:** 1.5 MB as compact JSON (name, type, maximum, period, epoch), about 0.5 MB gzipped. With
-  positions and minimum it is likely nearer 2.5 MB, or 0.8 MB gzipped.
+- **Under 13 with the types above:** a first, loose count gave 25,637. The build (PR #29) is
+  stricter. It leaves out uncertain types (`DSCT:`), combined types (`DSCT|GDOR`) and eclipsing
+  subtypes without a timed minimum (EC, ED, ESD), and it needs the range in one band. That leaves
+  **15,811 stars**: 590 δ Scuti, 1,475 RR Lyrae, 861 Cepheids and 12,885 eclipsing.
+- **Size:** about 490 bytes a star in the published format, so about 7.7 MB for all of them, or
+  roughly 1.5 MB gzipped. It starts as a 50-star proof of concept (24 KB).
 - **The phase-zero variables pass:** MP UMa (DSCT, 0.11 mag) and ATO J103.0204-08.2002 (DSCT,
   0.14 mag).
 
@@ -149,7 +151,7 @@ no ephemeris, it is added without predicted maxima, and the app says so.
 
 ## Consequences
 
-- **What the user gets:** type-ahead over about 25,000 timeable stars works at the telescope with no
+- **What the user gets:** type-ahead over about 16,000 timeable stars works at the telescope with no
   signal. Any other VSX star is still reachable by exact name.
 - **What AAVSO sees:** one VSP request for each star the first time anyone adds it, and at most one
   every 60 days afterwards while the star is in use, 20 seconds apart.
