@@ -33,7 +33,6 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.request.receiveText
-import io.ktor.http.ContentType
 import kotlin.coroutines.cancellation.CancellationException
 import io.ktor.server.routing.routing
 import org.slf4j.LoggerFactory
@@ -53,7 +52,6 @@ fun main() {
 private fun runLookup(config: Config) {
     val client = resolverHttpClient()
     val catalog = CatalogSource(client, config.catalogFeedUrl)
-    val variables = VariableListSource(client, config.variableListUrl)
     val store = config.firestoreProject
         ?.let { FirestoreResolvedNameStore(FirestoreOptions.newBuilder().setProjectId(it).build().service) }
         ?: InMemoryResolvedNameStore()
@@ -65,34 +63,26 @@ private fun runLookup(config: Config) {
         outsideLookups = config.outsideLookups,
         outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),
     )
-    val stars = StarRequests(
-        variables = { variables.ensureLoaded(); variables.current.keys },
-        store = GcsStarStore(client, config.bucket, tokens = null),
-        queue = config.photometryQueue
-            ?.let { CloudTasksQueue(client, MetadataAccessTokens(client), it.queue, it.workerUrl, it.invokerAccount) }
-            ?: InMemoryPrepareQueue(),
-        dailyLimiter = RateLimiter(config.limits.newStarsPerDay, StarRequests.DAY),
-        refreshAfterDays = config.starRefreshDays,
-    )
     val verifier = config.firebaseProjectNumber?.let { FirebaseAppCheckVerifier(it) } ?: AppCheckVerifier { AppCheckResult.Missing }
     embeddedServer(CIO, port = config.port) {
         catalog.start(this)
-        variables.start(this)
         lookupApi(
             service = service,
             appCheck = verifier,
             appCheckMode = config.appCheckMode,
             installLimiter = RateLimiter(config.limits.perInstallPerHour, 1.hours),
             addressLimiter = RateLimiter(config.limits.perAddressPerHour, 1.hours),
-            stars = stars,
         )
     }.start(wait = true)
 }
 
-/** The private worker Cloud Tasks calls (backend ADR 0008); Cloud Run lets only the tasks' account in. */
+/**
+ * The private worker Cloud Tasks calls (backend ADR 0008); Cloud Run lets only the tasks' account in.
+ * Tasks are queued by `ops/seed-stars.sh`; nothing in the app queues them.
+ */
 private fun runPhotometryWorker(config: Config) {
     val client = resolverHttpClient()
-    val variables = VariableListSource(client, config.variableListUrl)
+    val variables = PhotometryIndexSource(client, config.photometryIndexUrl)
     val preparer = StarPreparer(
         variables = { variables.current },
         vsp = HttpVspSource(client),
@@ -135,7 +125,6 @@ fun Application.lookupApi(
     appCheckMode: AppCheckMode,
     installLimiter: RateLimiter,
     addressLimiter: RateLimiter,
-    stars: StarRequests? = null,
 ) {
     install(ContentNegotiation) { json() }
     install(CallLogging)
@@ -162,32 +151,8 @@ fun Application.lookupApi(
             }
             call.respond(status, response)
         }
-
-        // Adding a variable star (specs/openapi.yaml, specs/photometry-stars-v1.md).
-        post("/v1/photometry/stars/{id}") {
-            val requests = stars ?: return@post call.respond(HttpStatusCode.NotFound, ErrorResponse("Not available."))
-            if (!call.admitted(appCheck, appCheckMode, installLimiter, addressLimiter)) return@post
-            val id = call.parameters["id"].orEmpty()
-            if (!StarPaths.isStarId(id)) return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("Expected a star id like vsx25269."))
-            when (val answer = requests.request(id)) {
-                is StarAnswer.Ready -> call.respondText(answer.text, ContentType.Application.Json)
-                StarAnswer.Preparing -> {
-                    call.response.header(HttpHeaders.RetryAfter, PREPARING_RETRY_SECONDS.toString())
-                    call.respond(HttpStatusCode.Accepted, PreparingResponse(retryAfterSeconds = PREPARING_RETRY_SECONDS))
-                }
-                StarAnswer.NotOnList -> call.respond(HttpStatusCode.NotFound, ErrorResponse("That star is not on the variable list."))
-                StarAnswer.DailyLimit -> {
-                    call.response.header(HttpHeaders.RetryAfter, (6 * 3600).toString())
-                    call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many new stars today; try again later."))
-                }
-                StarAnswer.Unavailable -> call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Try again later."))
-            }
-        }
     }
 }
-
-/** A queued star takes at least 20 seconds, longer when others are ahead of it. */
-const val PREPARING_RETRY_SECONDS = 60
 
 /**
  * App Check (per [mode]) and the per-install and per-address limits, in that order. Answers the
@@ -228,7 +193,7 @@ fun Application.workerApi(preparer: StarPreparer, ready: suspend () -> Boolean) 
     routing {
         get("/health") { call.respondText("ok") }
         post(WORKER_PATH) {
-            if (!ready()) return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("The variable list is not loaded yet."))
+            if (!ready()) return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("The photometry index is not loaded yet."))
             val request = runCatching { starJson.decodeFromString(PrepareRequest.serializer(), call.receiveText()) }.getOrNull()
                 ?: return@post call.respond(HttpStatusCode.OK, ErrorResponse("Not a prepare request; dropped."))
             val outcome = try {

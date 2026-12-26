@@ -1,19 +1,16 @@
 package com.jeffrwatts.astroplanner.backend.photometry
 
-import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Builds the variable list from the committed VizieR extract, offline, and checks the promises in `specs/variables-v1.md`. */
+/** Builds the variable list from the committed VizieR extract, offline, and checks its rules (ADR 0008). */
 class VariableListTest {
     private val built = buildVariables()
 
     @Test
-    fun committedOutputMatchesItsCache() {
-        val text = PhotometryPaths.variables.readText()
-        assertEquals(Json.decodeFromString(VariableFile.serializer(), text), built.first, "out/variables.json is stale: run ./gradlew :photometry:run --args=build and commit out/")
+    fun committedReportMatchesItsCache() {
         assertEquals(PhotometryPaths.variablesReport.readText(), built.second, "out/variables-report.md is stale: run the build and commit out/")
     }
 
@@ -29,16 +26,9 @@ class VariableListTest {
     }
 
     @Test
-    fun thePhaseZeroVariablesAreInTheList() {
+    fun theFirstTestStarsAreInTheList() {
         val names = built.first.variables.map { it.name }.toSet()
         assertTrue("MP UMa" in names && "ATO J103.0204-08.2002" in names)
-    }
-
-    @Test
-    fun thePublishedTextIsOneStarPerLine() {
-        val text = built.first.toText()
-        assertEquals(built.first, Json.decodeFromString(VariableFile.serializer(), text))
-        assertEquals(built.first.variables.size, text.lines().count { it.startsWith("    {\"id\":\"vsx") })
     }
 
     @Test
@@ -47,14 +37,8 @@ class VariableListTest {
             assertTrue(v.magnitudeBright < VariableList.BRIGHTER_THAN, v.name)
             assertTrue(v.periodDays > 0 && v.epochHjd > 2_400_000, v.name)
             assertTrue(v.id == "vsx${v.vsxOid}", v.name)
-            assertEquals(PhotometryBuilder.epochKindOf(v.variableType), v.epochKind, v.name)
+            assertEquals(VariableList.epochKindOf(v.variableType), v.epochKind, v.name)
         }
-    }
-
-    @Test
-    fun idsNeverRepeatThePhaseZeroTargets() {
-        val targets = TargetInput.read(PhotometryPaths.targets).map { it.id }.toSet()
-        assertTrue(built.first.variables.none { it.id in targets })
     }
 
     @Test
@@ -81,5 +65,15 @@ class VariableListTest {
         val rows = listOf(row(1, "0.1"), row(2, "0.123456789"), row(3, "0.1234"))
         assertEquals(listOf(2L), VariableList.select(rows, mapOf(VariableList.Group.DELTA_SCUTI to 1)).map { it.oid })
         assertEquals(listOf(1L, 2L, 3L), VariableList.select(rows, null).map { it.oid }, "no quotas keeps every passing star")
+    }
+
+    @Test
+    fun rulesForTypesAndPeriods() {
+        assertEquals(EpochKind.MAX, VariableList.epochKindOf("HADS"))
+        assertEquals(EpochKind.MIN, VariableList.epochKindOf("EW/KW"))
+        assertEquals(EpochKind.MIN, VariableList.epochKindOf("EA"))
+        assertNull(VariableList.epochKindOf("NL/VY"))
+        assertEquals(5e-8, VariableList.periodUncertaintyDays("     0.071280500000"))
+        assertEquals(0.5e-6, VariableList.periodUncertaintyDays("0.149082"))
     }
 }

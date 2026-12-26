@@ -33,27 +33,23 @@ source caches, with display names curated in `catalog/data/names.csv` and missin
 ./gradlew :catalog:run --args=build   # rebuild catalog/out/catalog.json and report.md, offline
 ```
 
-`:photometry` builds the Photometry tab's targets: variable stars with their VSX ephemerides and
-Landolt standard fields, each with its AAVSO comparison stars ([ADR 0007](docs/adr/0007-photometry-targets-from-a-committed-aavso-cache.md),
-[`specs/photometry-v1.md`](specs/photometry-v1.md)). AAVSO's answers are committed in
-`photometry/cache/`, so it is asked once per target. The **Publish photometry** workflow uploads the
-file on merges to `main`; a **Sky images** run (its default file) makes the
-targets' images.
+`:photometry` builds the photometry index, everything the app can add to its Photometry tab, and one
+file per standard field ([ADR 0008](docs/adr/0008-variable-star-lookup.md),
+[`specs/photometry-index-v1.md`](specs/photometry-index-v1.md), [`specs/photometry-stars-v1.md`](specs/photometry-stars-v1.md)):
 
-It also builds the variable list the app searches ([ADR 0008](docs/adr/0008-variable-star-lookup.md),
-[`specs/variables-v1.md`](specs/variables-v1.md)) from one VizieR query of VSX, whose kept rows are
-committed in `photometry/cache/vsx-list/`: 15,811 stars in VSX 2026-10-18.
+- **Variables:** one VizieR query of VSX, whose kept rows are committed in
+  `photometry/cache/vsx-list/`: 15,811 stars in VSX 2026-10-18.
+- **Standard fields:** `photometry/data/fields.csv` (SA 92–115), with each field's AAVSO VSP chart
+  committed in `photometry/cache/vsp/`, so AAVSO is asked once per field.
 
-From the list and `photometry/data/fields.csv` it builds the photometry index, everything the app
-can add, and one file per standard field ([`specs/photometry-index-v1.md`](specs/photometry-index-v1.md)).
-`ops/seed-stars.sh` queues the stars in `photometry/data/seed-stars.csv` for preparation, so their
-files exist ahead of time.
+The **Publish photometry** workflow uploads the index and field files on merges to `main`; a
+**Sky images** run on `photometry/out/fields.json` (its default) makes the fields' images.
 
 ```
-./gradlew :photometry:run --args=fetch          # fetch what photometry/cache lacks (VizieR VSX, AAVSO VSP)
-./gradlew :photometry:run --args="refresh sa98" # fetch one target again
+./gradlew :photometry:run --args=fetch           # fetch the VSP charts photometry/cache lacks
+./gradlew :photometry:run --args="refresh sa98"  # fetch one field's chart again
 ./gradlew :photometry:run --args=fetch-variables # query VizieR for VSX and keep the variable list's rows
-./gradlew :photometry:run --args=build          # rebuild photometry/out/ (targets, variable list, index, fields, reports), offline
+./gradlew :photometry:run --args=build           # rebuild photometry/out/ (index, fields, reports), offline
 ```
 
 ## Name resolution
@@ -88,17 +84,17 @@ gcloud run services update lookup --region us-west1 --update-env-vars OUTSIDE_LO
 
 ### Preparing variable stars
 
-`POST /v1/photometry/stars/{id}` adds a star from the variable list
+The same image runs as the private **photometry worker** (`ROLE=photometry-worker`): for each task in
+the Cloud Tasks queue `aavso-chart-requests` (one at a time, one every 20 seconds) it asks AAVSO VSP
+for one chart and writes `photometry/v1/stars/<id>.json`
 ([ADR 0008](docs/adr/0008-variable-star-lookup.md), [`specs/photometry-stars-v1.md`](specs/photometry-stars-v1.md)).
-A star prepared before comes straight from the bucket. Otherwise the service queues a task in the
-Cloud Tasks queue `aavso-chart-requests` (one at a time, one every 20 seconds) and answers 202. The
-same image runs as the private **photometry worker** (`ROLE=photometry-worker`): for each task it
-asks AAVSO VSP for one chart and writes `photometry/v1/stars/<id>.json`. The workflow deploys both.
+Only variables in the photometry index are prepared. `ops/seed-stars.sh`, run in Cloud Shell, queues
+the stars in `photometry/data/seed-stars.csv`. The workflow deploys the worker with the service.
 
 The queue, its service accounts and their grants are set up once with
 [`ops/setup-photometry-preparation.sh`](ops/setup-photometry-preparation.sh).
 
-Pause preparation (cached stars are still answered; new tasks wait in the queue):
+Pause preparation (queued tasks wait):
 
 ```
 gcloud tasks queues pause aavso-chart-requests --location us-west1

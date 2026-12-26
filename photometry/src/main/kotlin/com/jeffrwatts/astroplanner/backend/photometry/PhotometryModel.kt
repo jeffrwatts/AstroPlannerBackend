@@ -1,19 +1,7 @@
 package com.jeffrwatts.astroplanner.backend.photometry
 
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-
-/** The published photometry targets, format version 1 (`specs/photometry-v1.md`). */
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
-data class PhotometryFile(
-    @EncodeDefault val version: Int = 1,
-    val credits: List<Credit>,
-    /** Named `objects`, with `id`, `name`, `raHours`, `decDegrees` and `frameArcmin`, so the sky-image job reads it as it reads the catalog. */
-    val objects: List<PhotometryTarget>,
-)
 
 @Serializable
 data class Credit(val source: String, val url: String, val licence: String? = null)
@@ -30,6 +18,7 @@ enum class EpochKind {
     @SerialName("min") MIN,
 }
 
+/** A variable star or standard field with its chart and comparison stars: the `star` of a target file. */
 @Serializable
 data class PhotometryTarget(
     /** Stable lowercase id, distinct from every catalog id. */

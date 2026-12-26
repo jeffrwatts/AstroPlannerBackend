@@ -13,12 +13,14 @@ class PhotometryIndexTest {
     private val built = buildIndex(variables)
     private val index = built.first
     private val fieldFiles = built.second
+    private val fieldsReport = built.third
     private val stale = "run ./gradlew :photometry:run --args=build and commit out/"
 
     @Test
     fun committedOutputMatchesItsInputs() {
         assertEquals(index.toText(), PhotometryPaths.index.readText(), "out/index.json is stale: $stale")
         assertEquals(index.fieldList(), PhotometryPaths.fieldList.readText(), "out/fields.json is stale: $stale")
+        assertEquals(fieldsReport, PhotometryPaths.fieldsReport.readText(), "out/fields-report.md is stale: $stale")
         val committed = PhotometryPaths.fieldFiles.listFiles().orEmpty().map { it.name }.sorted()
         assertEquals(fieldFiles.map { "${it.star.id}.json" }.sorted(), committed, "out/fields/ is stale: $stale")
         val json = Json { ignoreUnknownKeys = false }
@@ -69,5 +71,12 @@ class PhotometryIndexTest {
     fun aRepeatedIdIsRefused() {
         val field = fieldFiles.first().star
         assertFailsWith<IllegalArgumentException> { PhotometryIndex.build(variables, listOf(field, field), INDEX_CREDITS) }
+    }
+
+    @Test
+    fun theWorkerReadsEachVariableBackAsItWasBuilt() {
+        val byId = variables.variables.associateBy { it.id }
+        index.targets.filter { it.kind == Kind.VARIABLE }.forEach { assertEquals(byId.getValue(it.id), it.toVariable()) }
+        assertFailsWith<IllegalArgumentException> { index.targets.first { it.kind == Kind.STANDARD_FIELD }.toVariable() }
     }
 }

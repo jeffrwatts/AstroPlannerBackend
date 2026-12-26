@@ -11,16 +11,8 @@ typealias StarFile = TargetFile
 @Serializable
 data class PrepareRequest(val id: String)
 
-/** What the lookup service answers while a star is being prepared. */
-@Serializable
-data class PreparingResponse(val status: String = "preparing", val retryAfterSeconds: Int)
-
 /** Where a star's files live in the bucket. */
 object StarPaths {
-    private val ID = Regex("^vsx[1-9][0-9]{0,9}$")
-
-    fun isStarId(id: String) = ID.matches(id)
-
     fun star(id: String) = "photometry/v1/stars/$id.json"
 
     /** Each raw VSP answer, kept under the day it came, so a rebuild or a change can be traced. */

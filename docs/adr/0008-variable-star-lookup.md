@@ -181,3 +181,15 @@ stays as it is and is redesigned with deep-sky lookups in that ADR's phase 2. Un
 `ops/seed-stars.sh` prepares a chosen list of stars ahead of time. `variables.json` and
 `targets.json` are still published for installed apps.
 
+## Amendment (2026-12-26): old files and the app's endpoint retired
+
+- `variables.json` and `targets.json` are no longer built or published, and `specs/variables-v1.md`
+  and `specs/photometry-v1.md` are removed. The variable list's rules and fields are in
+  `specs/photometry-index-v1.md`; the target and comparison-star fields are in
+  `specs/photometry-stars-v1.md`.
+- The photometry worker reads the stars it may prepare from the index's variables.
+- The lookup service's `POST /v1/photometry/stars/{id}`, its daily quota and its queue client are
+  removed: no app calls them. Tasks are queued only by `ops/seed-stars.sh` until phase 2 of app
+  ADR 0032 designs preparation on request; that design starts from this ADR's step 3 in the history.
+- A star file younger than 60 days is left as it is when queued again, so re-preparing one sooner
+  means deleting its file first.

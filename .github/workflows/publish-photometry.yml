@@ -1,14 +1,13 @@
 name: Publish photometry
 
 # Uploads the committed photometry files to the public bucket when a change to them reaches main:
-# the phase-zero targets (specs/photometry-v1.md, ADR 0007), the variable list (specs/variables-v1.md),
-# and the index with one file per standard field (specs/photometry-index-v1.md). The file is built and reviewed in the pull
-# request; this workflow builds nothing.
+# the index and one file per standard field (specs/photometry-index-v1.md, specs/photometry-stars-v1.md).
+# They are built and reviewed in the pull request; this workflow builds nothing.
 
 on:
   push:
     branches: [main]
-    paths: [photometry/out/targets.json, photometry/out/variables.json, photometry/out/index.json, photometry/out/fields/**]
+    paths: [photometry/out/index.json, photometry/out/fields/**]
   workflow_dispatch:
 
 concurrency:
@@ -34,8 +33,6 @@ jobs:
 
       - name: Check the files parse and hold entries
         run: |
-          jq -e '.version == 1 and (.objects | length) > 0' photometry/out/targets.json > /dev/null
-          jq -e '.version == 1 and (.variables | length) > 0' photometry/out/variables.json > /dev/null
           jq -e '.version == 1 and (.targets | length) > 0' photometry/out/index.json > /dev/null
           for f in photometry/out/fields/*.json; do jq -e '.version == 1 and .star.kind == "standard_field"' "$f" > /dev/null; done
 
@@ -48,15 +45,6 @@ jobs:
 
       - name: Upload
         run: |
-          # Phones re-read the targets at most hourly; the path stays the same for every v1 release.
-          gcloud storage cp photometry/out/targets.json "gs://$BUCKET/photometry/v1/targets.json" \
-            --content-type='application/json; charset=utf-8' --cache-control='public, max-age=3600'
-          echo "Published $(jq '.objects | length' photometry/out/targets.json) targets to https://storage.googleapis.com/$BUCKET/photometry/v1/targets.json" >> "$GITHUB_STEP_SUMMARY"
-          # The variable list changes only with a VSX release or a change to its rules (specs/variables-v1.md).
-          # Stored gzipped (about 0.8 MB rather than 4.6 MB); a client that doesn't accept gzip gets it decompressed.
-          gcloud storage cp photometry/out/variables.json "gs://$BUCKET/photometry/v1/variables.json" --gzip-local-all \
-            --content-type='application/json; charset=utf-8' --cache-control='public, max-age=86400'
-          echo "Published $(jq '.variables | length' photometry/out/variables.json) variables to https://storage.googleapis.com/$BUCKET/photometry/v1/variables.json" >> "$GITHUB_STEP_SUMMARY"
           # The index changes with the variable list or the fields; stored gzipped like it.
           gcloud storage cp photometry/out/index.json "gs://$BUCKET/photometry/v1/index.json" --gzip-local-all \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=86400'
