@@ -36,6 +36,8 @@ object PhotometryPaths {
     val index = File(out, "index.json")
     /** One file per standard field, published at `photometry/v1/fields/<id>.json`. */
     val fieldFiles = File(out, "fields")
+    /** The standard fields in the catalog's shape, for the Sky images workflow. */
+    val fieldList = File(out, "fields.json")
     /** The catalog's ids, which photometry ids must not repeat. */
     val catalog = File("../catalog/out/catalog.json")
 }
@@ -84,6 +86,7 @@ fun main(args: Array<String>) {
             PhotometryPaths.fieldFiles.deleteRecursively()
             PhotometryPaths.fieldFiles.mkdirs()
             fieldFiles.forEach { f -> File(PhotometryPaths.fieldFiles, "${f.star.id}.json").writeText(json.encodeToString(TargetFile.serializer(), f) + "\n") }
+            PhotometryPaths.fieldList.writeText(index.fieldList())
             println("Wrote ${index.targets.size} index entries to ${PhotometryPaths.index.path} and ${fieldFiles.size} field files to ${PhotometryPaths.fieldFiles.path}")
         }
         "fetch-variables" -> runBlocking { fetchVariables() }

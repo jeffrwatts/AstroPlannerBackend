@@ -1,0 +1,126 @@
+{
+    "version": 1,
+    "fetchedAt": "2026-12-26",
+    "credits": [
+        {
+            "source": "AAVSO Variable Star Plotter (VSP): comparison stars and chart ids",
+            "url": "https://apps.aavso.org/vsp/"
+        },
+        {
+            "source": "Landolt (1992, 2009), UBVRI photometric standard stars, as served by AAVSO VSP",
+            "url": "https://www.aavso.org/aavso-standard-fields"
+        }
+    ],
+    "star": {
+        "id": "sa103",
+        "name": "SA 103",
+        "kind": "standard_field",
+        "raHours": 11.9406667,
+        "decDegrees": -0.58,
+        "frameArcmin": 60,
+        "chartId": "X43505WPM",
+        "chartFovArcmin": 60,
+        "chartMagLimit": 16.0,
+        "comparisonStars": [
+            {
+                "auid": "000-BJZ-111",
+                "raHours": 11.9350056,
+                "decDegrees": -0.798444,
+                "label": "99",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 9.859,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 10.172,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "B",
+                        "mag": 10.229,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 9.629,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 9.393,
+                        "error": 0.001
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-113",
+                "raHours": 11.9483833,
+                "decDegrees": -0.50375,
+                "label": "109",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 10.89,
+                        "error": 0.0
+                    },
+                    {
+                        "band": "U",
+                        "mag": 12.916,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "B",
+                        "mag": 11.98,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 10.33,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 9.829,
+                        "error": 0.001
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-112",
+                "raHours": 11.9461556,
+                "decDegrees": -0.387417,
+                "label": "118",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.836,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 12.192,
+                        "error": 0.005
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.249,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.574,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.3,
+                        "error": 0.004
+                    }
+                ]
+            }
+        ]
+    }
+}

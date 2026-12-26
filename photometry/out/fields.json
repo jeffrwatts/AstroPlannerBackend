@@ -1,0 +1,28 @@
+{
+  "objects": [
+    {"id":"sa95","kind":"standard_field","name":"SA 95","raHours":3.9033333,"decDegrees":0.2,"frameArcmin":60},
+    {"id":"sa98","kind":"standard_field","name":"SA 98","raHours":6.8666667,"decDegrees":-0.33,"frameArcmin":30},
+    {"id":"sa92","kind":"standard_field","name":"SA 92","raHours":0.9253333,"decDegrees":0.83,"frameArcmin":90},
+    {"id":"sa93","kind":"standard_field","name":"SA 93","raHours":1.916,"decDegrees":0.83,"frameArcmin":30},
+    {"id":"sa94","kind":"standard_field","name":"SA 94","raHours":2.9406667,"decDegrees":0.54,"frameArcmin":120},
+    {"id":"sa96","kind":"standard_field","name":"SA 96","raHours":4.8746667,"decDegrees":-0.04,"frameArcmin":60},
+    {"id":"sa97","kind":"standard_field","name":"SA 97","raHours":5.9626667,"decDegrees":0.03,"frameArcmin":60},
+    {"id":"sa99","kind":"standard_field","name":"SA 99","raHours":7.9333333,"decDegrees":-0.31,"frameArcmin":30},
+    {"id":"sa100","kind":"standard_field","name":"SA 100","raHours":8.8886667,"decDegrees":-0.65,"frameArcmin":30},
+    {"id":"sa101","kind":"standard_field","name":"SA 101","raHours":9.9446667,"decDegrees":-0.39,"frameArcmin":90},
+    {"id":"sa102","kind":"standard_field","name":"SA 102","raHours":10.9346667,"decDegrees":-0.51,"frameArcmin":60},
+    {"id":"sa103","kind":"standard_field","name":"SA 103","raHours":11.9406667,"decDegrees":-0.58,"frameArcmin":60},
+    {"id":"sa104","kind":"standard_field","name":"SA 104","raHours":12.714,"decDegrees":-0.55,"frameArcmin":90},
+    {"id":"sa105","kind":"standard_field","name":"SA 105","raHours":13.6266667,"decDegrees":-0.35,"frameArcmin":120},
+    {"id":"sa106","kind":"standard_field","name":"SA 106","raHours":14.6746667,"decDegrees":-0.18,"frameArcmin":60},
+    {"id":"sa107","kind":"standard_field","name":"SA 107","raHours":15.654,"decDegrees":-0.32,"frameArcmin":120},
+    {"id":"sa108","kind":"standard_field","name":"SA 108","raHours":16.6246667,"decDegrees":-0.26,"frameArcmin":90},
+    {"id":"sa109","kind":"standard_field","name":"SA 109","raHours":17.744,"decDegrees":-0.27,"frameArcmin":60},
+    {"id":"sa110","kind":"standard_field","name":"SA 110","raHours":18.7113333,"decDegrees":0.18,"frameArcmin":90},
+    {"id":"sa111","kind":"standard_field","name":"SA 111","raHours":19.63,"decDegrees":0.41,"frameArcmin":60},
+    {"id":"sa112","kind":"standard_field","name":"SA 112","raHours":20.7053333,"decDegrees":0.22,"frameArcmin":60},
+    {"id":"sa113","kind":"standard_field","name":"SA 113","raHours":21.7006667,"decDegrees":0.39,"frameArcmin":90},
+    {"id":"sa114","kind":"standard_field","name":"SA 114","raHours":22.6926667,"decDegrees":0.97,"frameArcmin":120},
+    {"id":"sa115","kind":"standard_field","name":"SA 115","raHours":23.7073333,"decDegrees":1.12,"frameArcmin":90}
+  ]
+}

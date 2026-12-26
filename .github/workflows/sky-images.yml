@@ -13,7 +13,7 @@ on:
         options: [all, heroes, fields, wide-fields]
         default: all
       catalog:
-        description: "Objects to cover. photometry/out/targets.json: the photometry targets (specs/photometry-v1.md). catalog/out/catalog.json: the whole catalog. catalog/out/sample.json: a 26-object sample."
+        description: "Objects to cover. photometry/out/targets.json: the photometry targets (specs/photometry-v1.md). photometry/out/fields.json: the standard fields (specs/photometry-index-v1.md). catalog/out/catalog.json: the whole catalog. catalog/out/sample.json: a 26-object sample."
         type: choice
         options: [photometry/out/targets.json, catalog/out/catalog.json, catalog/out/sample.json]
         default: photometry/out/targets.json

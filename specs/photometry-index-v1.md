@@ -62,3 +62,9 @@ Listed in `photometry/data/fields.csv`, with their sizes from AAVSO's standard f
 (`https://apps.aavso.org/vsd/stdfields`). Each field's chart is one VSP request
 (`special=std_field`) at the field's own size, kept in `photometry/cache/vsp/` with the day it came
 (`<id>.fetched`).
+
+The equatorial Landolt fields SA 92–115 are listed. Each centre is the mean position of the field's
+standards in Landolt (1992, VizieR II/183A), and each chart covers them all: twice the farthest
+standard's distance from the centre, plus 10%, rounded up to 30′. The build also writes
+`photometry/out/fields.json`, the fields in the catalog's shape; a **Sky images** run on it makes
+their images.
