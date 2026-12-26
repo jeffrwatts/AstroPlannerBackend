@@ -29,7 +29,7 @@ sealed interface StarAnswer {
  * background, named by star and month so repeated requests make one refresh.
  */
 class StarRequests(
-    private val variables: () -> Set<String>,
+    private val variables: suspend () -> Set<String>,
     private val store: StarStore,
     private val queue: PrepareQueue,
     /** New preparations allowed a day (per instance), whatever the callers: bounds what reaches AAVSO. */
