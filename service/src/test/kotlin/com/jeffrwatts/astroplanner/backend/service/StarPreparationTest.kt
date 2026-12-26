@@ -149,4 +149,10 @@ class StarPreparationTest {
         assertEquals(PrepareOutcome.WRITTEN, failing.prepare(mpUma.id))
         assertNotNull(store.files[StarPaths.star(mpUma.id)])
     }
+
+    @Test
+    fun starIdsAreVsxIdsOnly() {
+        assertTrue(StarPaths.isStarId("vsx25269"))
+        listOf("vsx", "vsx0", "mpuma", "sa98", "vsx1/../x", "VSX12", "vsx12345678901").forEach { assertTrue(!StarPaths.isStarId(it), it) }
+    }
 }

@@ -52,6 +52,7 @@ fun main() {
 private fun runLookup(config: Config) {
     val client = resolverHttpClient()
     val catalog = CatalogSource(client, config.catalogFeedUrl)
+    val index = PhotometryIndexSource(client, config.photometryIndexUrl)
     val store = config.firestoreProject
         ?.let { FirestoreResolvedNameStore(FirestoreOptions.newBuilder().setProjectId(it).build().service) }
         ?: InMemoryResolvedNameStore()
@@ -63,22 +64,32 @@ private fun runLookup(config: Config) {
         outsideLookups = config.outsideLookups,
         outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),
     )
+    val prepare = PrepareRequests(
+        variables = { index.ensureLoaded(); index.current.keys },
+        store = GcsStarStore(client, config.bucket, tokens = null),
+        queue = config.photometryQueue
+            ?.let { CloudTasksQueue(client, MetadataAccessTokens(client), it.queue, it.workerUrl, it.invokerAccount) }
+            ?: InMemoryPrepareQueue(),
+        dailyLimiter = RateLimiter(config.limits.newStarsPerDay, PrepareRequests.DAY),
+    )
     val verifier = config.firebaseProjectNumber?.let { FirebaseAppCheckVerifier(it) } ?: AppCheckVerifier { AppCheckResult.Missing }
     embeddedServer(CIO, port = config.port) {
         catalog.start(this)
+        index.start(this)
         lookupApi(
             service = service,
             appCheck = verifier,
             appCheckMode = config.appCheckMode,
             installLimiter = RateLimiter(config.limits.perInstallPerHour, 1.hours),
             addressLimiter = RateLimiter(config.limits.perAddressPerHour, 1.hours),
+            prepare = prepare,
         )
     }.start(wait = true)
 }
 
 /**
  * The private worker Cloud Tasks calls (backend ADR 0008); Cloud Run lets only the tasks' account in.
- * Tasks are queued by `ops/seed-stars.sh`; nothing in the app queues them.
+ * Tasks are queued by the lookup service's prepare route (app ADR 0033) and by `ops/seed-stars.sh`.
  */
 private fun runPhotometryWorker(config: Config) {
     val client = resolverHttpClient()
@@ -125,6 +136,7 @@ fun Application.lookupApi(
     appCheckMode: AppCheckMode,
     installLimiter: RateLimiter,
     addressLimiter: RateLimiter,
+    prepare: PrepareRequests? = null,
 ) {
     install(ContentNegotiation) { json() }
     install(CallLogging)
@@ -150,6 +162,23 @@ fun Application.lookupApi(
                 ResolveResponse.Status.unavailable -> HttpStatusCode.ServiceUnavailable
             }
             call.respond(status, response)
+        }
+
+        // Asking for a star the bucket doesn't have yet (app ADR 0033). The answer never carries the star.
+        post("/v1/prepare/{id}") {
+            val requests = prepare ?: return@post call.respond(HttpStatusCode.NotFound, ErrorResponse("Not available."))
+            if (!call.admitted(appCheck, appCheckMode, installLimiter, addressLimiter)) return@post
+            val id = call.parameters["id"].orEmpty()
+            if (!StarPaths.isStarId(id)) return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("Expected a star id like vsx25269."))
+            when (requests.request(id)) {
+                PrepareAnswer.Accepted -> call.respond(HttpStatusCode.Accepted)
+                PrepareAnswer.NotInIndex -> call.respond(HttpStatusCode.NotFound, ErrorResponse("That star is not in the photometry index."))
+                PrepareAnswer.DailyLimit -> {
+                    call.response.header(HttpHeaders.RetryAfter, (6 * 3600).toString())
+                    call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many new stars today; try again tomorrow."))
+                }
+                PrepareAnswer.Unavailable -> call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Try again later."))
+            }
         }
     }
 }

@@ -13,6 +13,11 @@ data class PrepareRequest(val id: String)
 
 /** Where a star's files live in the bucket. */
 object StarPaths {
+    private val ID = Regex("^vsx[1-9][0-9]{0,9}$")
+
+    /** A variable's id in the index: `vsx` and its VSX OID. */
+    fun isStarId(id: String) = ID.matches(id)
+
     fun star(id: String) = "photometry/v1/stars/$id.json"
 
     /** Each raw VSP answer, kept under the day it came, so a rebuild or a change can be traced. */

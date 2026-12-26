@@ -88,13 +88,15 @@ The same image runs as the private **photometry worker** (`ROLE=photometry-worke
 the Cloud Tasks queue `aavso-chart-requests` (one at a time, one every 20 seconds) it asks AAVSO VSP
 for one chart and writes `photometry/v1/stars/<id>.json`
 ([ADR 0008](docs/adr/0008-variable-star-lookup.md), [`specs/photometry-stars-v1.md`](specs/photometry-stars-v1.md)).
-Only variables in the photometry index are prepared. `ops/seed-stars.sh`, run in Cloud Shell, queues
-the stars in `photometry/data/seed-stars.csv`. The workflow deploys the worker with the service.
+Only variables in the photometry index are prepared. Tasks come from the lookup service's
+`POST /v1/prepare/{id}`, which the app calls when it adds a star the bucket doesn't have (202, no body;
+100 new stars a day per instance), and from `ops/seed-stars.sh`, run in Cloud Shell, which queues the
+stars in `photometry/data/seed-stars.csv`. The workflow deploys the worker with the service.
 
 The queue, its service accounts and their grants are set up once with
 [`ops/setup-photometry-preparation.sh`](ops/setup-photometry-preparation.sh).
 
-Pause preparation (queued tasks wait):
+Pause preparation (requests are still accepted; queued tasks wait):
 
 ```
 gcloud tasks queues pause aavso-chart-requests --location us-west1
