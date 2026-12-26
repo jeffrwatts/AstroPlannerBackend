@@ -11,6 +11,7 @@ kotlin {
 dependencies {
     implementation(project(":resolver"))
     implementation(project(":photometry"))
+    implementation(project(":sky-images"))
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)
     implementation(libs.ktor.client.core)

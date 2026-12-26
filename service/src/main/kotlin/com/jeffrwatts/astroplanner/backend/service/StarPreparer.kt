@@ -17,6 +17,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import org.slf4j.LoggerFactory
 import java.net.URLEncoder
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -61,6 +62,8 @@ class StarPreparer(
     private val store: StarStore,
     private val clock: Clock = Clock.System,
     private val refreshAfterDays: Int = 60,
+    /** Asked for the survey images of each new or changed star (backend ADR 0006); none locally. */
+    private val images: ImageRequestPublisher? = null,
 ) {
     private val log = LoggerFactory.getLogger(StarPreparer::class.java)
 
@@ -87,9 +90,29 @@ class StarPreparer(
         return when (store.write(StarPaths.star(id), text, ifGeneration = existing?.generation ?: 0)) {
             WriteResult.WRITTEN -> {
                 log.info("{} ({}): {} comparison stars, chart {}{}", id, variable.name, stars.size, star.chartId, if (unchanged) ", unchanged" else "")
+                if (!unchanged) requestImages(star)
                 if (unchanged) PrepareOutcome.REFRESHED else PrepareOutcome.WRITTEN
             }
             WriteResult.CHANGED_MEANWHILE -> PrepareOutcome.NOTHING_TO_DO
+        }
+    }
+
+    /** A failed request is logged, never failed: the star file is what the app waits for, and the images are extra. */
+    private suspend fun requestImages(star: PhotometryTarget) {
+        val publisher = images ?: return
+        val request = ImageRequest(
+            raDegrees = star.raHours * 15.0,
+            decDegrees = star.decDegrees,
+            frameArcmin = star.frameArcmin,
+            name = star.name,
+            requestedBy = "photometry",
+        )
+        try {
+            publisher.publish(request)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.warn("{}: image request not sent: {}", star.id, e.message)
         }
     }
 

@@ -90,3 +90,21 @@ The owner's rule:
   failures need someone to read the dead letters.
 - A wrong position or frame from an outside source gives wrong images under that position. The
   frame is part of the path, so a later correction gives new images rather than replacing them.
+
+## Amendment, 2026-12-26: variable stars first
+
+The photometry worker (backend ADR 0008) is the first publisher. A star from the variable list has
+no images when a user adds it, so the app shows SkyView's greyscale field. After the worker writes
+a new star file, it publishes a request with the star's position and its 30′ frame
+(`requestedBy: photometry`). A failed publish is logged and does not fail the star.
+
+The worker is built as decided above, with two details settled while building it:
+- **The same image as the lookup service**, with `ROLE=sky-image-worker`, as the photometry worker
+  is: one build, one deploy workflow. The image code is `:sky-images`' (`ObjectImageMaker`).
+- **Concurrency 4, made one at a time inside.** With concurrency 1, Pub/Sub's pushes to a busy
+  worker would be refused and use up delivery attempts. Now they wait their turn, and CDS still
+  gets one request at a time.
+
+The lookup service's step (publishing for outside answers, with `frameArcmin` in its response)
+is unchanged and still to come.
+

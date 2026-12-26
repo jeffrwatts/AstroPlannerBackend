@@ -9,9 +9,13 @@ bucket instead of rendered on request for every phone.
 
 - Format and paths: [`specs/sky-images.md`](specs/sky-images.md)
 - Decision: [ADR 0002](docs/adr/0002-sky-images-in-a-cloud-storage-bucket.md)
-- Images for looked-up objects (planned): a Pub/Sub queue and an image worker,
-  [ADR 0006](docs/adr/0006-image-requests-through-a-queue.md) and
-  [`specs/image-requests.md`](specs/image-requests.md)
+- Images made on request: the private **sky-image worker** (`ROLE=sky-image-worker`, the lookup
+  service's image) takes requests from the Pub/Sub topic `sky-image-requests` and makes whichever
+  of an object's four images the bucket lacks. Today the photometry worker asks for each new
+  variable star; lookups will follow. [ADR 0006](docs/adr/0006-image-requests-through-a-queue.md),
+  [`specs/image-requests.md`](specs/image-requests.md); one-time setup:
+  [`ops/setup-sky-image-worker.sh`](ops/setup-sky-image-worker.sh). Failed requests wait 7 days in
+  `sky-image-requests-dead-pull`.
 - The job: `./gradlew :sky-images:run --args="<catalog.json> <out dir> <public base URL>"` makes the
   images the bucket does not have yet, under `<out dir>`. The **Sky images** workflow runs it on
   `main` and uploads the result.
