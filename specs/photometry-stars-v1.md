@@ -8,7 +8,9 @@ star:
 https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/stars/<id>.json
 ```
 
-`<id>` is the list's id, `vsx` and the VSX OID (`vsx25269`). The app gets the file from the lookup
+`<id>` is the list's id, `vsx` and the VSX OID (`vsx25269`). Standard fields have files of the same
+shape at `photometry/v1/fields/<id>.json`, with a `standard_field` target in `star`
+(`specs/photometry-index-v1.md`). The app gets the file from the lookup
 service (`POST /v1/photometry/stars/{id}`, `specs/openapi.yaml`), which answers 202 while the star
 is being prepared. The bucket copy is served with `Cache-Control: public, max-age=300`.
 

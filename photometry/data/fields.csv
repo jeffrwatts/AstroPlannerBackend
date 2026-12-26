@@ -1,0 +1,10 @@
+# Standard fields of the photometry index (specs/photometry-index-v1.md). Same columns as targets.csv:
+# id;name;kind;vsxName;raDeg;decDeg;chartFovArcmin;chartMagLimit;frameArcmin
+#   kind: always standard_field; vsxName empty.
+#   raDeg, decDeg: the field's centre, J2000.
+#   chartFovArcmin, chartMagLimit: the field's size from AAVSO's standard field list, and the faintest magnitude:
+#     AAVSO's own chart links use 14.5 for fields wider than 43′, otherwise 16. SA 95 keeps the 16 it was fetched with.
+#   frameArcmin: the field of the thumbnail and hero image.
+# A field also in targets.csv must have the same line there.
+sa95;SA 95;standard_field;;58.55;0.20;60;16;60
+sa98;SA 98;standard_field;;103.00;-0.33;30;16;30

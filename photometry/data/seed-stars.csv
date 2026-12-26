@@ -1,0 +1,30 @@
+# Variable stars prepared ahead of time (app ADR 0032, phase 1), so the app's read path can be tested
+# with files that already exist. One per line: id;name. ops/seed-stars.sh queues each through the
+# photometry worker, which skips a star whose file is still fresh.
+# Already prepared on 2026-12-26: kept here so the list says what phase 1 is tested with.
+vsx25269;DY Peg
+vsx970;CY Aqr
+vsx4356;YZ Boo
+vsx18050;RR Lyr
+vsx9080;RR Cet
+vsx1054;HH Aqr
+vsx4515;U Cae
+# delta Scuti, HADS and SX Phe: visible changes within an hour.
+vsx17922;SZ Lyn
+vsx941;BS Aqr
+vsx24225;V1162 Ori
+vsx18758;ZZ Mic
+vsx14958;DY Her
+vsx17979;BE Lyn
+vsx198;GP And
+vsx136545;MP UMa
+vsx3230545;ATO J103.0204-08.2002
+vsx87695;PP Cnc
+vsx5572;AD CMi
+# RR Lyrae.
+vsx37132;TU UMa
+vsx10971;XZ Cyg
+vsx53248;DY Phe
+# Eclipsing binary and Cepheid.
+vsx13702;TW Dra
+vsx9066;del Cep

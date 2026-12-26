@@ -23,6 +23,8 @@ import kotlin.time.Duration.Companion.seconds
 /** Paths, relative to the `photometry/` module. */
 object PhotometryPaths {
     val targets = File("data/targets.csv")
+    /** The standard fields of the index (specs/photometry-index-v1.md), apart from targets.csv so installed apps don't list them all. */
+    val fields = File("data/fields.csv")
     val cache = File("cache")
     val out = File("out")
     val file = File(out, "targets.json")
@@ -31,6 +33,9 @@ object PhotometryPaths {
     val variableCache = File("cache/vsx-list/variables.tsv")
     val variables = File(out, "variables.json")
     val variablesReport = File(out, "variables-report.md")
+    val index = File(out, "index.json")
+    /** One file per standard field, published at `photometry/v1/fields/<id>.json`. */
+    val fieldFiles = File(out, "fields")
     /** The catalog's ids, which photometry ids must not repeat. */
     val catalog = File("../catalog/out/catalog.json")
 }
@@ -45,6 +50,12 @@ val CREDITS = listOf(
 /** The variable list's sources: VSX through VizieR. */
 val VARIABLE_CREDITS = CREDITS.filter { "VSX" in it.source || "VizieR" in it.source }
 
+/** A standard field's sources: its chart and Landolt's standards. */
+val FIELD_CREDITS = CREDITS.filter { "VSP" in it.source || "Landolt" in it.source }
+
+/** The index's sources: the variable list's and the fields'. */
+val INDEX_CREDITS = CREDITS
+
 /** AAVSO rate-limits quick requests; the job waits this long between them. */
 val AAVSO_SPACING = 20.seconds
 
@@ -54,7 +65,7 @@ private val json = Json { prettyPrint = true; encodeDefaults = false; explicitNu
  * `fetch` fetches what `cache/` lacks: each variable's VSX row and each target's VSP chart.
  * `refresh <id>` drops one target's cached files and fetches them again.
  * `fetch-variables` asks VizieR for VSX once and keeps the variable list's rows in `cache/vsx-list/`.
- * `build` rebuilds `out/` (targets, the variable list and their reports) from `data/` and `cache/`, offline.
+ * `build` rebuilds `out/` (targets, the variable list, the index, field files and reports) from `data/` and `cache/`, offline.
  */
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
@@ -68,15 +79,22 @@ fun main(args: Array<String>) {
             PhotometryPaths.variables.writeText(variables.toText())
             PhotometryPaths.variablesReport.writeText(variablesReport)
             println("Wrote ${variables.variables.size} variables to ${PhotometryPaths.variables.path}; see ${PhotometryPaths.variablesReport.path}")
+            val (index, fieldFiles) = buildIndex(variables)
+            PhotometryPaths.index.writeText(index.toText())
+            PhotometryPaths.fieldFiles.deleteRecursively()
+            PhotometryPaths.fieldFiles.mkdirs()
+            fieldFiles.forEach { f -> File(PhotometryPaths.fieldFiles, "${f.star.id}.json").writeText(json.encodeToString(TargetFile.serializer(), f) + "\n") }
+            println("Wrote ${index.targets.size} index entries to ${PhotometryPaths.index.path} and ${fieldFiles.size} field files to ${PhotometryPaths.fieldFiles.path}")
         }
         "fetch-variables" -> runBlocking { fetchVariables() }
-        "fetch" -> runBlocking { fetch(TargetInput.read(PhotometryPaths.targets)) }
+        "fetch" -> runBlocking { fetch(allInputs()) }
         "refresh" -> {
             val id = args.getOrNull(1) ?: usage()
-            val target = TargetInput.read(PhotometryPaths.targets).singleOrNull { it.id == id } ?: error("No target '$id' in targets.csv")
+            val target = allInputs().firstOrNull { it.id == id } ?: error("No target '$id' in targets.csv or fields.csv")
             val cache = PhotometryCache(PhotometryPaths.cache)
             cache.vsxFile(id).delete()
             cache.vspFile(id).delete()
+            cache.fetchedFile(id).delete()
             runBlocking { fetch(listOf(target)) }
         }
         else -> usage()
@@ -92,6 +110,28 @@ fun buildPhotometry(): Pair<PhotometryFile, String> =
     PhotometryBuilder(PhotometryCache(PhotometryPaths.cache), catalogIds()).build(TargetInput.read(PhotometryPaths.targets), CREDITS)
 
 fun buildVariables(): Pair<VariableFile, String> = VariableList.build(PhotometryPaths.variableCache, VARIABLE_CREDITS)
+
+fun fieldInputs(): List<TargetInput> = TargetInput.read(PhotometryPaths.fields).onEach {
+    require(it.kind == TargetKind.STANDARD_FIELD) { "fields.csv: ${it.id} is not a standard field" }
+}
+
+/** Every target the cache holds charts for: the phase-zero targets and the index's fields. A field in both is fetched once. */
+fun allInputs(): List<TargetInput> {
+    val targets = TargetInput.read(PhotometryPaths.targets)
+    val fields = fieldInputs()
+    fields.forEach { f ->
+        targets.firstOrNull { it.id == f.id }?.let { t -> require(t == f) { "${f.id} differs between targets.csv and fields.csv" } }
+    }
+    return targets + fields.filter { f -> targets.none { it.id == f.id } }
+}
+
+/** The index and one file per standard field, from the variable list and the cached field charts. */
+fun buildIndex(variables: VariableFile): Pair<IndexFile, List<TargetFile>> {
+    val cache = PhotometryCache(PhotometryPaths.cache)
+    val fields = PhotometryBuilder(cache, catalogIds()).build(fieldInputs(), FIELD_CREDITS).first.objects
+    val files = fields.map { TargetFile(fetchedAt = cache.fetchedAt(it.id), credits = FIELD_CREDITS, star = it) }
+    return PhotometryIndex.build(variables, fields, INDEX_CREDITS) to files
+}
 
 private fun catalogIds(): Set<String> =
     Json.parseToJsonElement(PhotometryPaths.catalog.readText()).jsonObject.getValue("objects").jsonArray
@@ -154,6 +194,7 @@ private suspend fun fetch(targets: List<TargetInput>) {
                     failed = true
                 } else {
                     cache.vspFile(id).apply { parentFile.mkdirs() }.writeText(body)
+                    cache.fetchedFile(id).writeText(java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString() + "\n")
                     println("$id: VSP chart ${VspChart.parse(body).chartid} cached")
                 }
             }
