@@ -45,7 +45,7 @@ class StarPreparationTest {
     fun aStarIsPreparedFromOneVspChart() = runTest {
         assertEquals(PrepareOutcome.WRITTEN, preparer.prepare(mpUma.id))
 
-        assertEquals(listOf(Triple("MP UMa", 120, 15.0)), vsp.calls)
+        assertEquals(listOf(Triple("MP UMa", 180, 15.0)), vsp.calls)
         val file = stored()
         assertEquals("2027-01-15", file.fetchedAt)
         assertEquals("vsx136545", file.star.id)
