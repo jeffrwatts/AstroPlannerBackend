@@ -57,12 +57,13 @@ class GcsStarStore(private val client: HttpClient, private val bucket: String, p
         val boundary = "star-" + UUID.randomUUID()
         val metadata = buildJsonObject {
             put("name", path)
-            put("contentType", "application/json; charset=utf-8")
+            put("contentType", FILE_CONTENT_TYPE)
             // The app gets a star from the lookup service, never from the edge cache; short in case someone browses.
             put("cacheControl", "public, max-age=300")
         }
+        // GCS refuses an upload whose media part's type differs from the metadata's contentType, even in case alone.
         val body = "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$metadata\r\n" +
-            "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$text\r\n--$boundary--\r\n"
+            "--$boundary\r\nContent-Type: $FILE_CONTENT_TYPE\r\n\r\n$text\r\n--$boundary--\r\n"
         val response = client.post("$API/upload/storage/v1/b/$bucket/o?uploadType=multipart&ifGenerationMatch=$ifGeneration") {
             bearerAuth(token)
             setBody(io.ktor.http.content.TextContent(body, ContentType.parse("multipart/related; boundary=$boundary")))
@@ -74,8 +75,9 @@ class GcsStarStore(private val client: HttpClient, private val bucket: String, p
         }
     }
 
-    private companion object {
-        const val API = "https://storage.googleapis.com"
+    internal companion object {
+        private const val API = "https://storage.googleapis.com"
+        const val FILE_CONTENT_TYPE = "application/json; charset=utf-8"
     }
 }
 

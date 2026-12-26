@@ -134,4 +134,23 @@ class StarApiTest {
         assertEquals("GET https://storage.googleapis.com/storage/v1/b/bucket/o/photometry%2Fv1%2Fstars%2Fvsx1.json?alt=media", requests[0])
         assertTrue(requests[2].startsWith("POST https://storage.googleapis.com/upload/storage/v1/b/bucket/o?uploadType=multipart&ifGenerationMatch=42"))
     }
+
+    @Test
+    fun anUploadsMediaPartHasExactlyTheMetadatasContentType() = runTest {
+        var body = ""
+        val engine = MockEngine { request ->
+            body = String(request.body.toByteArray())
+            respond("{}", HttpStatusCode.OK)
+        }
+        val gcs = GcsStarStore(io.ktor.client.HttpClient(engine), "bucket", { "token" })
+
+        gcs.write("photometry/v1/stars/vsx1.json", """{"x":1}""", 0)
+
+        val parts = body.split(Regex("--star-[0-9a-f-]+(--)?\\r\\n?")).filter { it.isNotBlank() }
+        val metadata = parts[0].substringAfter("\r\n\r\n").trim()
+        val mediaType = parts[1].substringBefore("\r\n").removePrefix("Content-Type: ")
+        assertEquals(GcsStarStore.FILE_CONTENT_TYPE, mediaType)
+        assertTrue("\"contentType\":\"$mediaType\"" in metadata, metadata)
+        assertTrue(parts[1].contains("""{"x":1}"""))
+    }
 }
