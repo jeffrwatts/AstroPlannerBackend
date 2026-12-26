@@ -18,6 +18,7 @@ class PhotometryIndexTest {
     @Test
     fun committedOutputMatchesItsInputs() {
         assertEquals(index.toText(), PhotometryPaths.index.readText(), "out/index.json is stale: $stale")
+        assertEquals(index.fieldList(), PhotometryPaths.fieldList.readText(), "out/fields.json is stale: $stale")
         val committed = PhotometryPaths.fieldFiles.listFiles().orEmpty().map { it.name }.sorted()
         assertEquals(fieldFiles.map { "${it.star.id}.json" }.sorted(), committed, "out/fields/ is stale: $stale")
         val json = Json { ignoreUnknownKeys = false }

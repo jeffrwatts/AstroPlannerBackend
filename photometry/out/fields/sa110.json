@@ -1,0 +1,999 @@
+{
+    "version": 1,
+    "fetchedAt": "2026-12-26",
+    "credits": [
+        {
+            "source": "AAVSO Variable Star Plotter (VSP): comparison stars and chart ids",
+            "url": "https://apps.aavso.org/vsp/"
+        },
+        {
+            "source": "Landolt (1992, 2009), UBVRI photometric standard stars, as served by AAVSO VSP",
+            "url": "https://www.aavso.org/aavso-standard-fields"
+        }
+    ],
+    "star": {
+        "id": "sa110",
+        "name": "SA 110",
+        "kind": "standard_field",
+        "raHours": 18.7113333,
+        "decDegrees": 0.18,
+        "frameArcmin": 90,
+        "chartId": "X43505WPY",
+        "chartFovArcmin": 90,
+        "chartMagLimit": 16.0,
+        "comparisonStars": [
+            {
+                "auid": "000-BCC-981",
+                "raHours": 18.6912361,
+                "decDegrees": 0.256389,
+                "label": "100",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 10.025,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 10.457,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "B",
+                        "mag": 10.333,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 9.854,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 9.671,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "J",
+                        "mag": 9.393,
+                        "error": 0.017
+                    },
+                    {
+                        "band": "H",
+                        "mag": 9.301,
+                        "error": 0.021
+                    },
+                    {
+                        "band": "K",
+                        "mag": 9.233,
+                        "error": 0.018
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-312",
+                "raHours": 18.726,
+                "decDegrees": 0.327972,
+                "label": "111",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.122,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 11.786,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "B",
+                        "mag": 11.678,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 10.797,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.462,
+                        "error": 0.001
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-309",
+                "raHours": 18.721925,
+                "decDegrees": 0.507528,
+                "label": "113",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.312,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "U",
+                        "mag": 11.939,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "B",
+                        "mag": 11.88,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 10.977,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.665,
+                        "error": 0.005
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-314",
+                "raHours": 18.7309639,
+                "decDegrees": 0.382917,
+                "label": "116",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.583,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 13.212,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.529,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.034,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.408,
+                        "error": 0.001
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-305",
+                "raHours": 18.7187944,
+                "decDegrees": 0.467083,
+                "label": "117",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.737,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 13.363,
+                        "error": 0.008
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.724,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.137,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.463,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-307",
+                "raHours": 18.7199167,
+                "decDegrees": 0.495278,
+                "label": "118",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.773,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 12.95,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.444,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.4,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.964,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-316",
+                "raHours": 18.73205,
+                "decDegrees": 0.033417,
+                "label": "119",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.861,
+                        "error": 0.011
+                    },
+                    {
+                        "band": "U",
+                        "mag": 14.246,
+                        "error": 0.012
+                    },
+                    {
+                        "band": "B",
+                        "mag": 13.17,
+                        "error": 0.011
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.119,
+                        "error": 0.012
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.419,
+                        "error": 0.012
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-311",
+                "raHours": 18.7228139,
+                "decDegrees": -0.020944,
+                "label": "119",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.898,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 12.802,
+                        "error": 0.005
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.606,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.48,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.062,
+                        "error": 0.005
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-294",
+                "raHours": 18.7052583,
+                "decDegrees": 0.140056,
+                "label": "119",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 11.944,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 13.471,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.967,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.292,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.565,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-297",
+                "raHours": 18.7135556,
+                "decDegrees": 0.085111,
+                "label": "120",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.018,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 13.318,
+                        "error": 0.005
+                    },
+                    {
+                        "band": "B",
+                        "mag": 12.907,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.48,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.903,
+                        "error": 0.003
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-306",
+                "raHours": 18.719475,
+                "decDegrees": 0.461778,
+                "label": "123",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.33,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 16.982,
+                        "error": 0.023
+                    },
+                    {
+                        "band": "B",
+                        "mag": 14.656,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 10.957,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 9.707,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-296",
+                "raHours": 18.7125028,
+                "decDegrees": 0.134639,
+                "label": "124",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.425,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "U",
+                        "mag": 13.092,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "B",
+                        "mag": 13.057,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.064,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.716,
+                        "error": 0.003
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-310",
+                "raHours": 18.7219778,
+                "decDegrees": 0.490556,
+                "label": "124",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.44,
+                        "error": 0.005
+                    },
+                    {
+                        "band": "U",
+                        "mag": 14.411,
+                        "error": 0.009
+                    },
+                    {
+                        "band": "B",
+                        "mag": 13.581,
+                        "error": 0.008
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.807,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.228,
+                        "error": 0.006
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-291",
+                "raHours": 18.6812056,
+                "decDegrees": 0.031889,
+                "label": "125",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.516,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 13.392,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "B",
+                        "mag": 13.245,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.077,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.627,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-292",
+                "raHours": 18.6813083,
+                "decDegrees": 0.014139,
+                "label": "128",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.771,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 14.864,
+                        "error": 0.008
+                    },
+                    {
+                        "band": "B",
+                        "mag": 14.052,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.998,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.18,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-304",
+                "raHours": 18.7186,
+                "decDegrees": -0.061528,
+                "label": "130",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 12.996,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 17.28,
+                        "error": 0.092
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.147,
+                        "error": 0.015
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 11.761,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.613,
+                        "error": 0.005
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-301",
+                "raHours": 18.7164722,
+                "decDegrees": 0.519194,
+                "label": "130",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.004,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 14.781,
+                        "error": 0.024
+                    },
+                    {
+                        "band": "B",
+                        "mag": 14.044,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.397,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.716,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-300",
+                "raHours": 18.7159556,
+                "decDegrees": 0.123083,
+                "label": "135",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.47,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 17.626,
+                        "error": 0.033
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.731,
+                        "error": 0.009
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.11,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 10.84,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-299",
+                "raHours": 18.7156861,
+                "decDegrees": -0.149556,
+                "label": "135",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.491,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "U",
+                        "mag": 17.293,
+                        "error": 0.177
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.614,
+                        "error": 0.026
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.234,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.095,
+                        "error": 0.008
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-298",
+                "raHours": 18.7146639,
+                "decDegrees": 0.131917,
+                "label": "136",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.615,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "U",
+                        "mag": 15.843,
+                        "error": 0.011
+                    },
+                    {
+                        "band": "B",
+                        "mag": 14.748,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.918,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 12.333,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-315",
+                "raHours": 18.7311333,
+                "decDegrees": 0.013694,
+                "label": "136",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.637,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "U",
+                        "mag": 17.962,
+                        "error": 0.465
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.706,
+                        "error": 0.037
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.431,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.298,
+                        "error": 0.009
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-289",
+                "raHours": 18.67935,
+                "decDegrees": 0.0305,
+                "label": "136",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.649,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 16.95,
+                        "error": 0.024
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.559,
+                        "error": 0.01
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 12.451,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.296,
+                        "error": 0.004
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-293",
+                "raHours": 18.6953333,
+                "decDegrees": 0.445222,
+                "label": "140",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 13.988,
+                        "error": 0.007
+                    },
+                    {
+                        "band": "U",
+                        "mag": 16.048,
+                        "error": 0.04
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.333,
+                        "error": 0.015
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 13.138,
+                        "error": 0.008
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 12.281,
+                        "error": 0.009
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-308",
+                "raHours": 18.7199194,
+                "decDegrees": 0.501278,
+                "label": "140",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 14.022,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 16.593,
+                        "error": 0.028
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.27,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 13.225,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 12.542,
+                        "error": 0.007
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-303",
+                "raHours": 18.7173611,
+                "decDegrees": 0.515778,
+                "label": "142",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 14.196,
+                        "error": 0.005
+                    },
+                    {
+                        "band": "U",
+                        "mag": 15.628,
+                        "error": 0.017
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.248,
+                        "error": 0.008
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 13.59,
+                        "error": 0.009
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 12.993,
+                        "error": 0.01
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-290",
+                "raHours": 18.6809694,
+                "decDegrees": 0.039806,
+                "label": "143",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 14.281,
+                        "error": 0.003
+                    },
+                    {
+                        "band": "U",
+                        "mag": 16.093,
+                        "error": 0.013
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.365,
+                        "error": 0.006
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 13.657,
+                        "error": 0.004
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 13.061,
+                        "error": 0.006
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-295",
+                "raHours": 18.7112417,
+                "decDegrees": 0.152972,
+                "label": "146",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 14.618,
+                        "error": 0.009
+                    },
+                    {
+                        "band": "U",
+                        "mag": 16.354,
+                        "error": 0.036
+                    },
+                    {
+                        "band": "B",
+                        "mag": 15.815,
+                        "error": 0.021
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 13.903,
+                        "error": 0.013
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 13.186,
+                        "error": 0.013
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-302",
+                "raHours": 18.7165389,
+                "decDegrees": 0.039972,
+                "label": "147",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 14.686,
+                        "error": 0.016
+                    },
+                    {
+                        "band": "U",
+                        "mag": 18.213,
+                        "error": 1.344
+                    },
+                    {
+                        "band": "B",
+                        "mag": 17.213,
+                        "error": 0.08
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 13.177,
+                        "error": 0.017
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 11.832,
+                        "error": 0.02
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-313",
+                "raHours": 18.7298639,
+                "decDegrees": -0.005722,
+                "label": "155",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 15.505,
+                        "error": 0.018
+                    },
+                    {
+                        "band": "U",
+                        "mag": 18.48,
+                        "error": 0.132
+                    },
+                    {
+                        "band": "B",
+                        "mag": 17.301,
+                        "error": 0.04
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 14.495,
+                        "error": 0.038
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 13.631,
+                        "error": 0.091
+                    }
+                ]
+            }
+        ]
+    }
+}

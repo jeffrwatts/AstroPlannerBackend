@@ -1,0 +1,93 @@
+{
+    "version": 1,
+    "fetchedAt": "2026-12-26",
+    "credits": [
+        {
+            "source": "AAVSO Variable Star Plotter (VSP): comparison stars and chart ids",
+            "url": "https://apps.aavso.org/vsp/"
+        },
+        {
+            "source": "Landolt (1992, 2009), UBVRI photometric standard stars, as served by AAVSO VSP",
+            "url": "https://www.aavso.org/aavso-standard-fields"
+        }
+    ],
+    "star": {
+        "id": "sa102",
+        "name": "SA 102",
+        "kind": "standard_field",
+        "raHours": 10.9346667,
+        "decDegrees": -0.51,
+        "frameArcmin": 60,
+        "chartId": "X43505WPK",
+        "chartFovArcmin": 60,
+        "chartMagLimit": 16.0,
+        "comparisonStars": [
+            {
+                "auid": "000-BJZ-096",
+                "raHours": 10.951125,
+                "decDegrees": -0.22025,
+                "label": "99",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 9.903,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 10.825,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "B",
+                        "mag": 10.567,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 9.537,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 9.205,
+                        "error": 0.001
+                    }
+                ]
+            },
+            {
+                "auid": "000-BJZ-095",
+                "raHours": 10.9178417,
+                "decDegrees": -0.80525,
+                "label": "101",
+                "bands": [
+                    {
+                        "band": "V",
+                        "mag": 10.074,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "U",
+                        "mag": 12.179,
+                        "error": 0.002
+                    },
+                    {
+                        "band": "B",
+                        "mag": 11.154,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Rc",
+                        "mag": 9.429,
+                        "error": 0.001
+                    },
+                    {
+                        "band": "Ic",
+                        "mag": 8.905,
+                        "error": 0.001
+                    }
+                ]
+            }
+        ]
+    }
+}

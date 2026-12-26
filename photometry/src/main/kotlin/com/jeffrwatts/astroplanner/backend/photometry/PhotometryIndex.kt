@@ -80,6 +80,16 @@ object PhotometryIndex {
     }
 }
 
+/**
+ * The standard fields as `{"objects": [...]}`, the shape the sky-image job reads, so one Sky images run
+ * makes every field's hero, thumbnail, 5° and 10° images.
+ */
+fun IndexFile.fieldList(): String {
+    val compact = Json { encodeDefaults = false; explicitNulls = false }
+    val lines = targets.filter { it.kind == Kind.STANDARD_FIELD }.joinToString(",\n") { "    " + compact.encodeToString(IndexEntry.serializer(), it) }
+    return "{\n  \"objects\": [\n$lines\n  ]\n}\n"
+}
+
 /** One entry per line, as the variable list is written, so a new release reads as a line-by-line diff. */
 fun IndexFile.toText(): String {
     val compact = Json { encodeDefaults = false; explicitNulls = false }
