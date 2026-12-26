@@ -40,7 +40,7 @@ class MetadataAccessTokens(private val client: HttpClient, private val clock: Cl
     }
 
     private companion object {
-        const val URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-account/token"
+        const val URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"
         val json = Json { ignoreUnknownKeys = true }
     }
 }
