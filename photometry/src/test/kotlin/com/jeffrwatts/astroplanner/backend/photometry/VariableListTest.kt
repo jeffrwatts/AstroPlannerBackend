@@ -18,12 +18,27 @@ class VariableListTest {
     }
 
     @Test
-    fun theListKeepsEachGroupsQuotaFromItsVsxRelease() {
+    fun theListKeepsEveryPassingStarFromItsVsxRelease() {
         val file = built.first
         assertEquals("2026-10-18", file.vsxVersion)
-        val groups = file.variables.groupingBy { VariableList.groupOf(it.variableType)!! }.eachCount()
-        assertEquals(VariableList.QUOTAS, groups)
+        assertNull(VariableList.QUOTAS)
+        val passing = VariableList.passingCountsOf(PhotometryPaths.variableCache.readText())
+        assertEquals(passing, file.variables.groupingBy { VariableList.groupOf(it.variableType)!! }.eachCount())
+        assertEquals(15_811, file.variables.size)
         assertEquals(file.variables.size, file.variables.map { it.vsxOid }.toSet().size, "one entry per star")
+    }
+
+    @Test
+    fun thePhaseZeroVariablesAreInTheList() {
+        val names = built.first.variables.map { it.name }.toSet()
+        assertTrue("MP UMa" in names && "ATO J103.0204-08.2002" in names)
+    }
+
+    @Test
+    fun thePublishedTextIsOneStarPerLine() {
+        val text = built.first.toText()
+        assertEquals(built.first, Json.decodeFromString(VariableFile.serializer(), text))
+        assertEquals(built.first.variables.size, text.lines().count { it.startsWith("    {\"id\":\"vsx") })
     }
 
     @Test

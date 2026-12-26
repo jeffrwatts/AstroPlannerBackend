@@ -50,6 +50,7 @@ jobs:
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=3600'
           echo "Published $(jq '.objects | length' photometry/out/targets.json) targets to https://storage.googleapis.com/$BUCKET/photometry/v1/targets.json" >> "$GITHUB_STEP_SUMMARY"
           # The variable list changes only with a VSX release or a change to its rules (specs/variables-v1.md).
-          gcloud storage cp photometry/out/variables.json "gs://$BUCKET/photometry/v1/variables.json" \
+          # Stored gzipped (about 0.8 MB rather than 4.6 MB); a client that doesn't accept gzip gets it decompressed.
+          gcloud storage cp photometry/out/variables.json "gs://$BUCKET/photometry/v1/variables.json" --gzip-local-all \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=86400'
           echo "Published $(jq '.variables | length' photometry/out/variables.json) variables to https://storage.googleapis.com/$BUCKET/photometry/v1/variables.json" >> "$GITHUB_STEP_SUMMARY"

@@ -38,8 +38,7 @@ targets' images.
 
 It also builds the variable list the app searches ([ADR 0008](docs/adr/0008-variable-star-lookup.md),
 [`specs/variables-v1.md`](specs/variables-v1.md)) from one VizieR query of VSX, whose kept rows are
-committed in `photometry/cache/vsx-list/`. It starts with 50 stars; the quotas in `VariableList`
-set the size.
+committed in `photometry/cache/vsx-list/`: 15,811 stars in VSX 2026-10-18.
 
 ```
 ./gradlew :photometry:run --args=fetch          # fetch what photometry/cache lacks (VizieR VSX, AAVSO VSP)

@@ -65,7 +65,7 @@ fun main(args: Array<String>) {
             PhotometryPaths.report.writeText(report)
             println("Wrote ${file.objects.size} targets to ${PhotometryPaths.file.path}; see ${PhotometryPaths.report.path}")
             val (variables, variablesReport) = buildVariables()
-            PhotometryPaths.variables.writeText(json.encodeToString(VariableFile.serializer(), variables) + "\n")
+            PhotometryPaths.variables.writeText(variables.toText())
             PhotometryPaths.variablesReport.writeText(variablesReport)
             println("Wrote ${variables.variables.size} variables to ${PhotometryPaths.variables.path}; see ${PhotometryPaths.variablesReport.path}")
         }

@@ -8,7 +8,10 @@ fetched for a star when someone adds it. It is published at:
 https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/variables.json
 ```
 
-The file is served with `Cache-Control: public, max-age=86400`. The list changes when it is rebuilt
+The file is stored gzipped and served with `Content-Encoding: gzip` and `Cache-Control: public,
+max-age=86400`. Clients that send `Accept-Encoding: gzip` (OkHttp and URLSession do) download about
+0.8 MB rather than 4.6 MB; others get it decompressed by Cloud Storage. Each star is one line, so a
+new release reads as a line-by-line diff. The list changes when it is rebuilt
 from a new VSX release or its rules change. A format that installed apps couldn't read gets a new
 path (`v2`). Additions within v1 are new optional fields, which apps ignore.
 
@@ -57,7 +60,7 @@ A star is listed when, in VSX:
 - its type is δ Scuti, HADS or SX Phe; RR Lyrae; a classical or type II Cepheid; or eclipsing
   (EA, EB, EW). Uncertain types (`DSCT:`) and combined types (`DSCT|GDOR`) are left out.
 
-**Version 1 starts as a proof of concept, with 50 stars:** the 20 best-timed δ Scuti stars, 10 RR
-Lyrae, 5 Cepheids and 15 eclipsing binaries, ranked by timing uncertainty on 2027-01-01. A later
-release lifts the quotas and lists every star that passes. In VSX 2026-10-18, that is 15,811.
+Every star that passes is listed. In VSX 2026-10-18 that is 15,811: 590 δ Scuti, 1,475 RR Lyrae,
+861 Cepheids and 12,885 eclipsing binaries. About half can be predicted to within 15 minutes on
+2027-01-01; the app shows each star's uncertainty from `periodUncertaintyDays`.
 `photometry/out/variables-report.md` gives the counts for each build.

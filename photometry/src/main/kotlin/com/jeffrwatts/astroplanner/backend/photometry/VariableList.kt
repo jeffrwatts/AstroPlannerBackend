@@ -19,9 +19,9 @@ object VariableList {
 
     /**
      * How many of each group the published list keeps, best timed first; null keeps every star that
-     * passes. A proof of concept starts small; the full list is this set to null.
+     * passes. The list is small enough to publish whole, so it does.
      */
-    val QUOTAS: Map<Group, Int>? = mapOf(Group.DELTA_SCUTI to 20, Group.RR_LYRAE to 10, Group.CEPHEID to 5, Group.ECLIPSING to 15)
+    val QUOTAS: Map<Group, Int>? = null
 
     /** The VizieR query, constrained on the server to rows worth filtering: confirmed, bright, with period and epoch. */
     fun query(mirror: String) =
@@ -155,15 +155,47 @@ object VariableList {
         Group.entries.forEach { appendLine("| ${it.label} | ${passing[it] ?: 0} | ${keptByGroup[it] ?: 0} |") }
         appendLine("| **All** | ${passing.values.sum()} | ${rows.size} |")
         appendLine()
-        appendLine("| VSX OID | Name | Type | Max | Period (d) | Timing ± (min) |")
-        appendLine("|---|---|---|---|---|---|")
-        rows.forEach { r -> appendLine("| ${r.oid} | ${r.name} | ${r.type} | ${r.magnitudeBright} | ${r.periodDays} | ${"%.1f".format(driftMinutes(r))} |") }
+        appendLine("## Timing")
+        appendLine()
+        val drifts = rows.map(::driftMinutes).sorted()
+        fun share(limit: Double) = "%.0f%%".format(100.0 * drifts.count { it <= limit } / drifts.size)
+        appendLine("| Timing ± on ${PhotometryBuilder.REPORT_DATE_TEXT} | Share of stars |")
+        appendLine("|---|---|")
+        listOf(1.0, 5.0, 15.0, 60.0).forEach { appendLine("| ≤ ${it.toInt()} min | ${share(it)} |") }
+        appendLine()
+        appendLine("## Most common types")
+        appendLine()
+        appendLine("| Type | Stars |")
+        appendLine("|---|---|")
+        rows.groupingBy { it.type }.eachCount().entries.sortedWith(compareBy({ -it.value }, { it.key })).take(20)
+            .forEach { appendLine("| ${it.key} | ${it.value} |") }
+        appendLine()
+        appendLine("## Brightest of each group")
+        appendLine()
+        appendLine("| Group | VSX OID | Name | Type | Max | Period (d) | Timing ± (min) |")
+        appendLine("|---|---|---|---|---|---|---|")
+        rows.groupBy { groupOf(it.type)!! }.toSortedMap().forEach { (group, stars) ->
+            stars.sortedWith(compareBy({ it.magnitudeBright }, { it.oid })).take(5).forEach { r ->
+                appendLine("| ${group.label} | ${r.oid} | ${r.name} | ${r.type} | ${r.magnitudeBright} | ${r.periodDays} | ${"%.1f".format(driftMinutes(r))} |")
+            }
+        }
     }
 
     private fun round(x: Double, decimals: Int): Double {
         val f = Math.pow(10.0, decimals.toDouble())
         return Math.round(x * f) / f
     }
+}
+
+/**
+ * The published text: the header as usual, then one star per line, so the file stays small and a
+ * new VSX release reads as a line-by-line diff.
+ */
+fun VariableFile.toText(): String {
+    val compact = kotlinx.serialization.json.Json { encodeDefaults = false; explicitNulls = false }
+    val credits = compact.encodeToString(kotlinx.serialization.builtins.ListSerializer(Credit.serializer()), credits)
+    val stars = variables.joinToString(",\n") { "    " + compact.encodeToString(Variable.serializer(), it) }
+    return "{\n  \"version\": $version,\n  \"vsxVersion\": \"$vsxVersion\",\n  \"credits\": $credits,\n  \"variables\": [\n$stars\n  ]\n}\n"
 }
 
 /** The published list, format version 1 (`specs/variables-v1.md`). */
