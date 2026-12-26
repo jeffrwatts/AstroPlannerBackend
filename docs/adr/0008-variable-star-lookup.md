@@ -102,8 +102,26 @@ no ephemeris, it is added without predicted maxima, and the app says so.
 - **Limits:** App Check is enforced on the service, as it is today. A daily cap on new stars
   prepared (proposed 200) bounds what one bad client can ask of AAVSO. Stars already cached are
   never capped.
-- **Cached files are kept,** and refreshed only by the owner, as in ADR 0007. A star's chart
-  changes rarely, and VSX itself is frozen until 2.0.
+- **Records refresh when used, after 60 days.** AAVSO's sequence team revises comparison stars
+  from time to time, so a record is not kept forever.
+  - Each star file carries `fetchedAt`, the date its comparison stars came from VSP.
+  - When a star whose file is older than 60 days is requested, the service answers at once with
+    the file it has and queues a refresh task in the same Cloud Tasks queue.
+  - **Task names:** the task is named after the star and the month, so repeated requests make one
+    refresh.
+  - **The refresh rewrites the file only if the comparison stars or chart changed;** otherwise it
+    updates `fetchedAt`. It writes with a generation match on the file it read, so two writers
+    cannot overwrite each other. Each raw VSP answer is kept under its date, so a change can be
+    traced.
+  - **What gets refreshed:** only stars someone is using. A star added once and never asked for
+    again costs AAVSO nothing more. A scheduled refresh of every record would grow with every star
+    ever added.
+  - **Phones:** the app re-downloads a star's file when the bucket's `fetchedAt` is newer than its
+    copy, and replaces that star's comparison stars.
+  - **Setting:** 60 days is one setting. The owner can still refresh a star at once. The phase-zero
+    targets stay on ADR 0007's committed cache, refreshed by hand.
+  - **Rejected: a bucket lifecycle rule deleting files after 60 days.** It needs no code, but the
+    next user would wait for "preparing" again, and phones could not tell their copy was stale.
 
 ### 4. Ready for VSX 2.0
 
@@ -133,7 +151,8 @@ no ephemeris, it is added without predicted maxima, and the app says so.
 
 - **What the user gets:** type-ahead over about 25,000 timeable stars works at the telescope with no
   signal. Any other VSX star is still reachable by exact name.
-- **What AAVSO sees:** one VSP request for each star the first time anyone adds it, 20 seconds apart.
+- **What AAVSO sees:** one VSP request for each star the first time anyone adds it, and at most one
+  every 60 days afterwards while the star is in use, 20 seconds apart.
   The VizieR extract is fetched once per release.
 - **New cloud resources** (a task queue, a worker, bucket paths) and a new published format
   (`photometry/v1/variables.json` and star files, each specified in `specs/` before building) need
