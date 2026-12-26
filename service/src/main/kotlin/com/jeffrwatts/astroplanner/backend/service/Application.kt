@@ -7,7 +7,15 @@ import com.jeffrwatts.astroplanner.backend.resolver.OpenNgcResolver
 import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
 import com.jeffrwatts.astroplanner.backend.resolver.SimbadResolver
 import com.jeffrwatts.astroplanner.backend.resolver.resolverHttpClient
+import com.jeffrwatts.astroplanner.backend.skyimages.ImageOutcome
+import com.jeffrwatts.astroplanner.backend.skyimages.ObjectImageMaker
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.Base64
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -38,6 +46,7 @@ fun main() {
     when (config.role) {
         Role.LOOKUP -> runLookup(config)
         Role.PHOTOMETRY_WORKER -> runPhotometryWorker(config)
+        Role.SKY_IMAGE_WORKER -> runSkyImageWorker(config)
     }
 }
 
@@ -89,10 +98,26 @@ private fun runPhotometryWorker(config: Config) {
         vsp = HttpVspSource(client),
         store = GcsStarStore(client, config.bucket, MetadataAccessTokens(client)),
         refreshAfterDays = config.starRefreshDays,
+        images = config.imageRequestTopic?.let { PubSubImageRequestPublisher(client, MetadataAccessTokens(client), it) },
     )
     embeddedServer(CIO, port = config.port) {
         variables.start(this)
         workerApi(preparer, ready = { variables.ensureLoaded(); variables.current.isNotEmpty() })
+    }.start(wait = true)
+}
+
+/**
+ * The private image worker Pub/Sub pushes to (ADR 0006). Its own HTTP client: a 3000-pixel hips2fits
+ * cut-out takes up to about 25 s, past the lookup's 8-second timeout.
+ */
+private fun runSkyImageWorker(config: Config) {
+    val client = HttpClient(io.ktor.client.engine.cio.CIO) {
+        install(HttpTimeout) { requestTimeoutMillis = 180_000 }
+        defaultRequest { headers.append(HttpHeaders.UserAgent, com.jeffrwatts.astroplanner.backend.skyimages.USER_AGENT) }
+    }
+    val maker = ObjectImageMaker(client, GcsImageBucket(client, config.bucket, MetadataAccessTokens(client)))
+    embeddedServer(CIO, port = config.port) {
+        imageWorkerApi(maker)
     }.start(wait = true)
 }
 
@@ -221,6 +246,47 @@ fun Application.workerApi(preparer: StarPreparer, ready: suspend () -> Boolean) 
 }
 
 const val WORKER_PATH = "/tasks/prepare-star"
+
+/**
+ * The image worker's one route, for Pub/Sub's push subscription (`specs/image-requests.md`). Pub/Sub
+ * redelivers anything but 2xx, with backoff, then dead-letters it. So a request that can never
+ * succeed answers 204 as well, logged. Requests are made one at a time, whatever the instance's
+ * concurrency: one request to CDS at a time, as the Sky images workflow makes them.
+ */
+fun Application.imageWorkerApi(maker: ObjectImageMaker) {
+    val oneAtATime = Mutex()
+    install(CallLogging)
+    routing {
+        get("/health") { call.respondText("ok") }
+        post(IMAGE_REQUESTS_PATH) {
+            val request = runCatching {
+                val envelope = starJson.decodeFromString(PushEnvelope.serializer(), call.receiveText())
+                starJson.decodeFromString(ImageRequest.serializer(), String(Base64.getDecoder().decode(envelope.message.data)))
+            }.getOrElse {
+                log.error("image request unreadable; dropped: {}", it.message)
+                return@post call.respond(HttpStatusCode.NoContent)
+            }
+            request.problem()?.let {
+                log.error("image request for {} can never succeed ({}); dropped", request.name, it)
+                return@post call.respond(HttpStatusCode.NoContent)
+            }
+            try {
+                val results = oneAtATime.withLock { maker.make(request.raDegrees, request.decDegrees, request.frameArcmin) }
+                val gaps = results.filter { it.second == ImageOutcome.SURVEY_GAP }.map { it.first }
+                log.info("images for {} ({}): {}", request.name, request.requestedBy, results.joinToString { "${it.first} ${it.second.name.lowercase()}" })
+                if (gaps.isNotEmpty()) log.warn("images for {}: the survey does not cover {}", request.name, gaps)
+                call.respond(HttpStatusCode.NoContent)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.warn("images for {} failed; Pub/Sub will retry: {}", request.name, e.message)
+                call.respond(HttpStatusCode.InternalServerError)
+            }
+        }
+    }
+}
+
+const val IMAGE_REQUESTS_PATH = "/v1/image-requests"
 
 /**
  * The caller's address. Cloud Run appends the address it received the request from to

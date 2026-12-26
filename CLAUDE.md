@@ -3,12 +3,13 @@
 The backend for AstroPlanner, an astronomy observing planner for Android and iOS
 (jeffrwatts/AstroPlanner). Design and phases: AstroPlanner issue #64.
 
-Today it holds three parts: the **sky image job** (`:sky-images`), which makes survey images of the
+Today it holds these parts: the **sky image job** (`:sky-images`), which makes survey images of the
 sky for the app's field-of-view preview and uploads them to a Cloud Storage bucket; and the
 **name resolver** (`:resolver`), a library that turns a typed name into an object through a chain
 of sources (ADR 0003); and the **lookup service** (`:service`), the Ktor API on Cloud Run that
 the app calls (ADR 0004, `specs/openapi.yaml`); its image also runs as the private photometry worker
-that prepares variable stars from a Cloud Tasks queue (ADR 0008).
+that prepares variable stars from a Cloud Tasks queue (ADR 0008), and as the private sky-image
+worker that makes an object's images from a Pub/Sub push subscription (ADR 0006).
 
 ## Rules
 

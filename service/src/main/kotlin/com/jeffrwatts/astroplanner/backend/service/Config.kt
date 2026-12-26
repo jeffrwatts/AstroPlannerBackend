@@ -1,7 +1,7 @@
 package com.jeffrwatts.astroplanner.backend.service
 
-/** Which of the two Cloud Run services this instance is (both run the same image). */
-enum class Role { LOOKUP, PHOTOMETRY_WORKER }
+/** Which Cloud Run service this instance is (all run the same image). */
+enum class Role { LOOKUP, PHOTOMETRY_WORKER, SKY_IMAGE_WORKER }
 
 /** Where star preparations are queued; unset locally, where an in-memory queue stands in. */
 data class PhotometryQueueConfig(val queue: String, val workerUrl: String, val invokerAccount: String)
@@ -30,6 +30,8 @@ data class Config(
     val photometryQueue: PhotometryQueueConfig? = null,
     /** A star file older than this is refreshed from VSP when next requested (backend ADR 0008). */
     val starRefreshDays: Int = 60,
+    /** `projects/<p>/topics/<t>` the photometry worker asks for survey images on (ADR 0006); unset, it asks for none. */
+    val imageRequestTopic: String? = null,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()) = Config(
@@ -56,6 +58,7 @@ data class Config(
                 )
             },
             starRefreshDays = env["STAR_REFRESH_DAYS"]?.toIntOrNull() ?: Config().starRefreshDays,
+            imageRequestTopic = env["IMAGE_REQUEST_TOPIC"]?.takeIf { it.isNotBlank() },
         ).also {
             require(it.appCheckMode == AppCheckMode.OFF || it.firebaseProjectNumber != null) {
                 "APP_CHECK_MODE=${it.appCheckMode} needs FIREBASE_PROJECT_NUMBER"

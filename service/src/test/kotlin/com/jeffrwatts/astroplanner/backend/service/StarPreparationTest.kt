@@ -185,4 +185,31 @@ class StarPreparationTest {
         assertTrue(StarPaths.isStarId("vsx25269"))
         listOf("vsx", "vsx0", "mpuma", "vsx1/../x", "VSX12", "vsx12345678901").forEach { assertTrue(!StarPaths.isStarId(it), it) }
     }
+
+    @Test
+    fun aNewStarAsksForItsImagesOnceAndARefreshDoesNot() = runTest {
+        val sent = mutableListOf<ImageRequest>()
+        val withImages = StarPreparer({ list }, vsp, store, clock, images = { sent += it })
+
+        withImages.prepare(mpUma.id)
+        clock += 2.hours
+        withImages.prepare(mpUma.id)
+        clock += 61.days
+        withImages.prepare(mpUma.id)
+
+        val request = sent.single()
+        assertEquals(mpUma.raHours * 15.0, request.raDegrees, 1e-9)
+        assertEquals(mpUma.decDegrees, request.decDegrees)
+        assertEquals(30, request.frameArcmin)
+        assertEquals("photometry", request.requestedBy)
+        assertEquals("dss2color/hero/30arcmin/170.1570_39.3502.jpg", request.heroPath())
+    }
+
+    @Test
+    fun aFailedImageRequestDoesNotFailTheStar() = runTest {
+        val failing = StarPreparer({ list }, vsp, store, clock, images = { error("Pub/Sub answered HTTP 503") })
+
+        assertEquals(PrepareOutcome.WRITTEN, failing.prepare(mpUma.id))
+        assertNotNull(store.files[StarPaths.star(mpUma.id)])
+    }
 }

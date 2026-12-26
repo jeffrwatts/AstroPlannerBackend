@@ -6,4 +6,6 @@ COPY service/build/install/service /app
 USER app
 # Cloud Run sets PORT; 8080 when run anywhere else.
 ENV PORT=8080
+# The sky-image worker reads and shrinks JPEGs with java.awt; there is no display.
+ENV JAVA_OPTS=-Djava.awt.headless=true
 CMD ["/app/bin/service"]
