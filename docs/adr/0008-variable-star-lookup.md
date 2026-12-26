@@ -90,12 +90,15 @@ no ephemeris, it is added without predicted maxima, and the app says so.
 - **Images** go through the existing `sky-image-requests` topic (ADR 0006, `specs/image-requests.md`):
   hero, thumbnail, and the 5° and 10° fields.
 - **Comparison stars** need a throttled queue, because AAVSO refuses quick repeated requests.
-  - Proposed: a Cloud Tasks queue with one dispatch at a time and at most one every 20 seconds.
-    Cloud Tasks enforces that rate itself.
-  - Its worker makes one VSP chart request per task. It writes the star file and the raw VSP
-    answer, the latter kept for rebuilds.
-  - The alternative is a Pub/Sub worker that sleeps between requests. That keeps one queue
-    technology, but the 20 seconds then depends on the worker never running twice at once.
+  - **A Cloud Tasks queue**, `aavso-chart-requests`, set to one dispatch at a time and at most
+    one every 20 seconds (`maxConcurrentDispatches: 1`, `maxDispatchesPerSecond: 0.05`). Cloud
+    Tasks enforces that rate itself, so AAVSO's limit does not depend on the worker's code or on how
+    many instances run.
+  - **Each task is named after the star's OID.** If two users add the same star at once, the second
+    task is refused as a duplicate, and AAVSO is asked once.
+  - **Its worker makes one VSP chart request per task.** It writes the star file and the raw VSP
+    answer, the latter kept for rebuilds. A task that fails every retry is logged, since Cloud Tasks
+    has no dead-letter queue.
 - **Limits:** App Check is enforced on the service, as it is today. A daily cap on new stars
   prepared (proposed 200) bounds what one bad client can ask of AAVSO. Stars already cached are
   never capped.
@@ -119,6 +122,10 @@ no ephemeris, it is added without predicted maxima, and the app says so.
   backend's roadmap. If users want the long tail, it can serve the exact-name path later.
 - **Calling VSX and VSP from the app:** it would not work offline, every phone would hit
   rate-limited services, and the VSX 1.0 API is being retired. Rejected, as in ADR 0007.
+- **Pub/Sub for comparison stars,** with one worker instance sleeping between requests: it keeps
+  one queue technology alongside ADR 0006. But Pub/Sub has no rate setting, so the 20 seconds would
+  hold only while the worker never runs twice at once, retries included, and it would not merge
+  duplicate requests. Rejected for this queue; it remains right for images, which need neither.
 - **Only the Target Tool list:** small and always relevant, but it leaves out well-known bright
   stars that no campaign is asking for right now.
 
