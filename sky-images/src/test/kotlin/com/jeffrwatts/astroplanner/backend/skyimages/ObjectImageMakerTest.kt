@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 
 class ObjectImageMakerTest {
-    // DY Peg, framed as a prepared variable star is.
+    // A position near DY Peg, framed as a prepared variable star is.
     private val ra = 23.1427 * 15
     private val dec = 17.2031
     private val hero = "dss2color/hero/30arcmin/347.1405_17.2031.jpg"
