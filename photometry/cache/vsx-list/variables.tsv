@@ -1,0 +1,94 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-26T04:38:22 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-26T04:38:22	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/vsx/vsx&-out=OID,Name,Type,Period,Epoch,max,n_max,f_min,min,n_min,RAJ2000,DEJ2000&-out.max=unlimited&V=0&max=%3C13.0&Period=%3E0&Epoch=%3E0	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+#RESOURCE=yCat_102027
+#Name: B/vsx
+#Title: AAVSO International Variable Star Index VSX (Watson+, 2006-)
+#INFO	ivoid=ivo://cds.vizier/b/vsx	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/b/vsx	    IVOID of underlying data collection
+#INFO	creator=Watson C.	    First author or institution
+#INFO	cites=bibcode:2006SASS...25...47W	    Article or Data origin sources
+#INFO	journal=SASS	    Journal name
+#INFO	original_date=2006	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/B/vsx	    Dataset landing page
+#INFO	publication_date=2026-10-19	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	B_vsx_vsx:
+#Name: B/vsx/vsx
+#Title: Variable Star indeX, Version 2026-10-18 (\originalcolumnnames)
+#Column	OID	(I8)	Internal identifier, can be used to link out to the VSX database (1)	[ucd=meta.id]
+#Column	Name	(A30)	Variable star identifier	[ucd=meta.id;meta.main]
+#Column	Type	(A30)	? Variability type, ariability type, as in GCVS catalog Variability type (see details of VSX type list)	[ucd=src.class]
+#Column	Period	(F19.12)	[0.0/27400.0]? Period of the variable in days	[ucd=time.period]
+#Column	Epoch	(F14.5)	? Epoch of maximum or minimum (HJD)	[ucd=time.epoch]
+#Column	max	(F7.3)	[-6.0/25.2]? Magnitude at maximum, or amplitude (MagMax)	[ucd=src.var.amplitude]
+#Column	n_max	(A10)	? Passband on max magnitude (4) (MaxPassband)	[ucd=meta.note;src.var.amplitude]
+#Column	f_min	(A1)	? Flag to indicate an amplitude (MinIsAmplitude)	[ucd=meta.code;src.var.amplitude]
+#Column	min	(F7.3)	[-0.02/28.0]? Magnitude at minimum, or amplitude (MagMin)	[ucd=src.var.amplitude]
+#Column	n_min	(A8)	? Passband on min magnitude (MinPassband)	[ucd=meta.note;src.var.amplitude]
+#Column	RAJ2000	(F9.5)	Right ascension (J2000)	[ucd=pos.eq.ra;meta.main]
+#Column	DEJ2000	(F9.5)	Declination (J2000)	[ucd=pos.eq.dec;meta.main]
+#AstroPlanner passing: DELTA_SCUTI=590, RR_LYRAE=1475, CEPHEID=861, ECLIPSING=12885
+OID	Name	Type	Period	Epoch	max	n_max	f_min	min	n_min	RAJ2000	DEJ2000
+ 	 	 	d	d	mag	 	 	mag	 	deg	deg
+--------	------------------------------	------------------------------	-------------------	--------------	-------	----------	-	-------	--------	---------	---------
+ 2227881	CzeV4079                      	EA                            	    12.396326980000	 2458970.46560	 10.170	V         	 	 10.850	V       	  3.93188	 58.90110
+    6614	MU Cas                        	EA                            	     9.652953070000	 2459869.22981	 10.810	V         	 	 11.290	V       	  3.96483	 60.43156
+   73965	LR Psc                        	HADS                          	     0.062783796000	 2451921.75130	 11.220	V         	 	 11.530	V       	 16.57646	  8.77042
+   74619	DR Ari                        	HADS                          	     0.081343587000	 2452625.81550	 10.870	V         	 	 11.110	V       	 34.12617	 21.29719
+    6348	RZ Cas                        	EA+DSCT                       	     1.195255560000	 2460646.20290	  6.180	V         	 	  7.720	V       	 42.23129	 69.63428
+   76205	ASAS J042724-2756.2           	EA                            	     8.946595338000	 2451864.76800	  9.890	V         	 	 10.130	V       	 66.85046	-27.93550
+  272496	LMC V2139                     	DCEP                          	    31.944625900000	 2454649.70000	 12.800	V         	 	 13.700	V       	 80.09585	-69.03820
+  687713	GSC 03388-00261               	DSCT                          	     0.146017376000	 2456863.20600	 12.650	V         	 	 12.790	V       	 96.42483	 50.85133
+   86865	V0751 Pup                     	EA/RS                         	     1.528488572000	 2451869.19930	 10.140	V         	 	 11.000	V       	126.46500	-16.37983
+   17988	BO Lyn                        	HADS                          	     0.093357995000	 2457425.79530	 11.810	V         	 	 12.020	V       	130.75504	 40.99772
+   37163	AE UMa                        	SXPHE(B)                      	     0.086017069000	 2456746.64640	 10.860	V         	 	 11.520	V       	144.22150	 44.06678
+   91171	V0708 Car                     	DCEP                          	    51.376310500000	 2455529.27930	 11.900	V         	 	 12.500	V       	153.90787	-59.55131
+  704261	V0747 Hya                     	HADS(B)                       	     0.116993350000	 2457777.00550	 10.310	V         	 	 10.730	V       	154.66832	-21.74714
+   37190	BH UMa                        	RRC/BL                        	     0.349367730000	 2458882.17880	 11.500	pg        	 	 12.300	pg      	161.48257	 52.24747
+    5980	II Car                        	DCEP                          	    64.651132400000	 2455758.95800	 12.150	V         	 	 13.000	V       	162.20439	-60.06305
+   92688	V0554 Vel                     	HADS                          	     0.102420220000	 2460337.85550	 11.810	V         	 	 12.200	V       	165.66425	-44.39917
+   17098	AN Leo                        	RRAB                          	     0.572027020000	 2456014.48200	 12.207	V         	 	 12.768	V       	170.84363	  6.63478
+    5049	TY CVn                        	RRAB                          	     0.513446140000	 2457490.58900	 12.920	CV        	 	 13.940	CV      	193.58971	 32.24267
+   17388	XX Lib                        	RRAB                          	     0.698470510000	 2454462.22680	 12.060	V         	 	 12.965	V       	226.79178	-25.99765
+  186075	V0377 Boo                     	HADS                          	     0.090709170000	 2459048.28200	 11.630	V         	 	 12.070	V       	230.58968	 32.97925
+  185463	BC UMi                        	SXPHE                         	     0.132244620000	 2460839.48200	 12.650	V         	 	 13.240	V       	230.66592	 74.25478
+    4323	ST Boo                        	RRAB/BL                       	     0.622290687000	 2419181.48600	 10.490	V         	 	 11.410	V       	232.66347	 35.78453
+  229257	DD CrB                        	EA/HW                         	     0.161770453100	 2455611.92660	 12.960	CV        	 	 14.410	CV      	233.45602	 37.99114
+  229263	V0417 Boo                     	HADS                          	     0.086649370000	 2458955.40600	 12.760	V         	 	 13.180	V       	235.40411	 51.99028
+  702844	NGC 6121 V008                 	RRAB                          	     0.508223590000	 2457439.87800	 12.600	V         	 	 13.700	V       	245.85889	-26.49492
+  610420	NGC 6121 V009                 	RRAB                          	     0.571894470000	 2457894.82100	 12.700	V         	 	 13.800	V       	245.86154	-26.49669
+   46401	V1116 Her                     	HADS                          	     0.094681130000	 2459070.22200	 11.140	V         	 	 11.400	V       	247.56828	 16.91833
+  103269	ASAS J163809-3128.6           	CWA                           	    13.690074700000	 2457608.65265	 12.700	V         	 	 14.000	V       	249.53583	-31.47761
+   15026	HO Her                        	RRAB/BL                       	     0.472697950000	 2456802.49540	 12.550	CV        	 	 13.600	CV      	254.33672	 30.35761
+  108836	V5738 Sgr                     	DCEP                          	    42.619370300000	 2454449.12570	 10.500	V         	 	 11.200	V       	270.92392	-22.18298
+   18297	KX Lyr                        	RRAB                          	     0.440906810000	 2459428.39420	 10.380	V         	 	 11.470	V       	278.31342	 40.17300
+   13888	HP Dra                        	EA+ROT                        	    10.761543540000	 2459790.61504	  7.960	V         	 	  8.240	V       	283.72284	 51.30828
+   18217	FN Lyr                        	RRAB                          	     0.527398471000	 2454953.26900	 11.910	V         	 	 13.230	V       	287.59271	 42.45881
+   11673	V0753 Cyg                     	EA                            	     0.952377636000	 2455502.47550	 11.000	V         	 	 11.700	V       	290.69626	 48.20301
+   13201	V2281 Cyg                     	EA                            	     1.073113953000	 2455132.42210	 12.100	R1        	 	 12.600	R1      	291.27872	 45.93414
+   13711	UZ Dra                        	EA+ROT                        	     3.261303037000	 2459677.03837	  9.540	V         	 	 10.290	V       	291.47937	 68.93533
+  141186	HAT 199-71629                 	EA                            	     1.404678238000	 2455075.52510	 12.748	Ic        	 	 13.596	Ic      	291.99033	 37.67275
+   13003	V2083 Cyg                     	EA                            	     1.867493429000	 2448501.12370	  6.860	V         	 	  7.110	V       	292.81821	 47.48119
+  137441	V2367 Cyg                     	HADS                          	     0.176643430000	 2456206.45397	 11.310	V         	 	 11.710	V       	293.68997	 45.90453
+  141165	HAT 199-60342                 	EA                            	     1.306218991000	 2455235.49910	 12.501	Ic        	 	 13.119	Ic      	294.99368	 39.64283
+   10969	XX Cyg                        	SXPHE                         	     0.134865145000	 2444455.39450	 11.280	V         	 	 12.130	V       	300.81516	 58.95458
+  607832	CzeV883                       	HADS                          	     0.103783960000	 2459108.21600	 12.230	V         	 	 12.500	V       	306.82471	 26.30544
+  476634	GSC 03579-00311               	DSCT                          	     0.143384950000	 2457679.40201	 12.810	V         	 	 12.920	V       	314.55576	 48.25386
+   18758	ZZ Mic                        	HADS                          	     0.067179174000	 2452830.68900	  9.270	V         	 	  9.590	V       	315.14667	-42.65564
+ 2337475	ATO J317.2687+11.1608         	HADS                          	     0.097254630000	 2458618.93200	 12.540	g         	 	 12.720	g       	317.26880	 11.16083
+   25215	BP Peg                        	HADS(B)                       	     0.109543375000	 2443014.57860	 11.690	V         	 	 12.280	V       	323.30637	 22.74008
+ 2213831	GSC 05226-01154               	HADS                          	     0.042852652000	 2454963.89200	 11.130	V         	 	 11.300	V       	336.66730	 -1.63808
+     970	CY Aqr                        	SXPHE                         	     0.061038450000	 2460588.38130	 10.420	V         	 	 11.140	V       	339.44937	  1.53439
+     263	LO And                        	EW                            	     0.380441888500	 2456226.67920	 11.100	V         	 	 11.500	V       	351.77783	 45.55614
+      69	AP And                        	EA                            	     1.587291156000	 2454717.65760	 10.570	Rc        	 	 11.360	Rc      	357.37793	 45.78925
