@@ -57,7 +57,7 @@ private fun runLookup(config: Config) {
         outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),
     )
     val stars = StarRequests(
-        variables = { variables.current.keys },
+        variables = { variables.ensureLoaded(); variables.current.keys },
         store = GcsStarStore(client, config.bucket, tokens = null),
         queue = config.photometryQueue
             ?.let { CloudTasksQueue(client, MetadataAccessTokens(client), it.queue, it.workerUrl, it.invokerAccount) }
@@ -92,7 +92,7 @@ private fun runPhotometryWorker(config: Config) {
     )
     embeddedServer(CIO, port = config.port) {
         variables.start(this)
-        workerApi(preparer, ready = { variables.current.isNotEmpty() })
+        workerApi(preparer, ready = { variables.ensureLoaded(); variables.current.isNotEmpty() })
     }.start(wait = true)
 }
 
@@ -197,7 +197,7 @@ private suspend fun ApplicationCall.admitted(
  * The worker's one route. Cloud Tasks retries any answer but 2xx, with backoff, so a failure of VSP
  * or the bucket answers 503 and a request that can never succeed answers 200 with nothing done.
  */
-fun Application.workerApi(preparer: StarPreparer, ready: () -> Boolean) {
+fun Application.workerApi(preparer: StarPreparer, ready: suspend () -> Boolean) {
     install(ContentNegotiation) { json() }
     install(CallLogging)
     routing {
