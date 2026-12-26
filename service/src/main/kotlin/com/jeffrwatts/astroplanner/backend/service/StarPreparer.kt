@@ -117,8 +117,12 @@ class StarPreparer(
     }
 
     companion object {
-        /** The chart the comparison stars come from: 2° wide, as for the phase-zero variables. */
-        const val CHART_FOV_ARCMIN = 120
+        /**
+         * The chart the comparison stars come from: 3° wide (VSP's "B" scale), the widest VSP charts to
+         * the deep limit; wider ones stop at magnitude 12. Covers wide-field frames better than 2°,
+         * and the app shows the stars in the user's frame.
+         */
+        const val CHART_FOV_ARCMIN = 180
 
         val STAR_CREDITS = CREDITS.filter { "Landolt" !in it.source }
 

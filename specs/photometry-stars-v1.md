@@ -36,7 +36,7 @@ How `star` is filled:
   magnitude range, and the ephemeris (`periodDays`, `periodUncertaintyDays`, `epochHjd`,
   `epochKind`).
 - **From one VSP chart request by name:** `auid`, `chartId` and `comparisonStars`. The chart is
-  `chartFovArcmin` 120, and `chartMagLimit` is at least 15, one magnitude below the star's faint end
+  `chartFovArcmin` 180 (files written before 2026-12-26 have 120), and `chartMagLimit` is at least 15, one magnitude below the star's faint end
   for stars that fade past 14, and at most 17.
 - **`frameArcmin`:** 30, as for the phase-zero variables. Survey images for that frame come from the
   image worker (ADR 0006) and are not part of this file.
