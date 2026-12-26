@@ -1,8 +1,8 @@
 name: Deploy lookup service
 
 # Builds the lookup service's container and deploys it to Cloud Run (ADR 0004) when its code
-# changes on main, or by hand. The service is private (no unauthenticated access) until the app
-# sends App Check tokens.
+# changes on main, or by hand. The same image also runs as the private photometry worker, which
+# Cloud Tasks calls to prepare variable stars (backend ADR 0008).
 
 on:
   push:
@@ -10,6 +10,7 @@ on:
     paths:
       - service/**
       - resolver/**
+      - photometry/src/**
       - gradle/**
       - "*.gradle.kts"
       - .github/workflows/deploy-service.yml
@@ -46,7 +47,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Test and build
-        run: ./gradlew :resolver:test :service:test :service:installDist
+        run: ./gradlew :resolver:test :photometry:test :service:test :service:installDist
 
       - uses: google-github-actions/auth@v3
         with:
@@ -64,6 +65,8 @@ jobs:
       - name: Deploy
         env:
           RUN_SERVICE_ACCOUNT: ${{ vars.GCP_RUN_SERVICE_ACCOUNT }}
+          # Where star preparations are queued, and the private worker the tasks call (backend ADR 0008).
+          PHOTOMETRY_ENV: PHOTOMETRY_QUEUE=projects/astroplanner-backend/locations/us-west1/queues/aavso-chart-requests,PHOTOMETRY_WORKER_URL=https://photometry-worker-662528039437.us-west1.run.app,PHOTOMETRY_TASKS_ACCOUNT=aavso-tasks@astroplanner-backend.iam.gserviceaccount.com
         run: |
           # Limits that bound cost whatever the traffic: at most 2 instances, none when idle.
           # Who may call is not set here: deploys keep the service's IAM policy as it stands.
@@ -74,7 +77,22 @@ jobs:
             --service-account "$RUN_SERVICE_ACCOUNT" \
             --min-instances 0 --max-instances 2 \
             --concurrency 20 --cpu 1 --memory 512Mi --timeout 30s \
-            --update-env-vars FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=enforce,FIREBASE_PROJECT_NUMBER=662528039437 \
+            --update-env-vars "FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=enforce,FIREBASE_PROJECT_NUMBER=662528039437,$PHOTOMETRY_ENV" \
             --quiet
           gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)' \
             | sed 's/^/Deployed: /' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy the photometry worker
+        run: |
+          # Private: no unauthenticated access, only the aavso-tasks account may call it
+          # (ops/setup-photometry-preparation.sh). One instance doing one task at a time; the
+          # queue paces AAVSO whatever runs here.
+          gcloud run deploy photometry-worker \
+            --image "$IMAGE:$GITHUB_SHA" \
+            --region "$REGION" \
+            --service-account "photometry-worker@astroplanner-backend.iam.gserviceaccount.com" \
+            --no-allow-unauthenticated \
+            --min-instances 0 --max-instances 1 \
+            --concurrency 1 --cpu 1 --memory 512Mi --timeout 120s \
+            --update-env-vars ROLE=photometry-worker \
+            --quiet

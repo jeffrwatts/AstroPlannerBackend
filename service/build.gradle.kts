@@ -10,6 +10,7 @@ kotlin {
 
 dependencies {
     implementation(project(":resolver"))
+    implementation(project(":photometry"))
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)
     implementation(libs.ktor.client.core)
@@ -27,6 +28,7 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
 }
 
 application {
