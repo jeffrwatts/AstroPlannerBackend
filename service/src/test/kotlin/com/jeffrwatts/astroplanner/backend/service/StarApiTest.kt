@@ -1,0 +1,137 @@
+package com.jeffrwatts.astroplanner.backend.service
+
+import com.jeffrwatts.astroplanner.backend.photometry.EpochKind
+import com.jeffrwatts.astroplanner.backend.photometry.Variable
+import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
+import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
+import java.util.Base64
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+
+class StarApiTest {
+    private val clock = TestClock()
+    private val star = Variable("vsx136545", 136545, "MP UMa", 11.34, 39.35, "DSCT", 11.74, 11.85, "V", 0.0712805, 5e-8, 2456824.769, EpochKind.MAX)
+    private val store = InMemoryStarStore()
+    private val queue = InMemoryPrepareQueue()
+
+    private fun io.ktor.server.testing.ApplicationTestBuilder.lookup(mode: AppCheckMode = AppCheckMode.OFF) = application {
+        lookupApi(
+            service = ResolveService({ CATALOG }, ScriptedSource(ResolveOutcome.NotFound), ResolverChain(emptyList()), InMemoryResolvedNameStore(), true, RateLimiter(100, 1.minutes, clock), clock),
+            appCheck = { AppCheckResult.Missing },
+            appCheckMode = mode,
+            installLimiter = RateLimiter(100, 1.hours, clock),
+            addressLimiter = RateLimiter(100, 1.hours, clock),
+            stars = StarRequests({ setOf(star.id) }, store, queue, RateLimiter(100, StarRequests.DAY, clock), clock),
+        )
+    }
+
+    @Test
+    fun addingAStarAnswers202ThenTheFile() = testApplication {
+        lookup()
+        val first = client.post("/v1/photometry/stars/vsx136545")
+        assertEquals(HttpStatusCode.Accepted, first.status)
+        assertEquals("60", first.headers[HttpHeaders.RetryAfter])
+        assertTrue("\"preparing\"" in first.bodyAsText())
+
+        StarPreparer({ mapOf(star.id to star) }, { _, _, _ -> File("../photometry/cache/vsp/mpuma.json").readText() }, store, clock).prepare(star.id)
+        val second = client.post("/v1/photometry/stars/vsx136545")
+        assertEquals(HttpStatusCode.OK, second.status)
+        assertEquals("vsx136545", Json.parseToJsonElement(second.bodyAsText()).jsonObject["star"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun badAndUnknownIds() = testApplication {
+        lookup()
+        assertEquals(HttpStatusCode.BadRequest, client.post("/v1/photometry/stars/mpuma").status)
+        assertEquals(HttpStatusCode.NotFound, client.post("/v1/photometry/stars/vsx7").status)
+        assertTrue(queue.tasks.isEmpty())
+    }
+
+    @Test
+    fun appCheckGuardsStarsToo() = testApplication {
+        lookup(AppCheckMode.ENFORCE)
+        assertEquals(HttpStatusCode.Unauthorized, client.post("/v1/photometry/stars/vsx136545").status)
+        assertTrue(queue.tasks.isEmpty())
+    }
+
+    @Test
+    fun theWorkerAnswers503ForRetriesAnd200OtherwiseOnce() = testApplication {
+        var vspUp = false
+        val preparer = StarPreparer({ mapOf(star.id to star) }, { _, _, _ ->
+            check(vspUp) { "HTTP 503" }
+            File("../photometry/cache/vsp/mpuma.json").readText()
+        }, store, clock)
+        application { workerApi(preparer, ready = { true }) }
+
+        assertEquals(HttpStatusCode.ServiceUnavailable, client.post(WORKER_PATH) { setBody("""{"id":"vsx136545"}""") }.status)
+        vspUp = true
+        val done = client.post(WORKER_PATH) { setBody("""{"id":"vsx136545"}""") }
+        assertEquals(HttpStatusCode.OK, done.status)
+        assertEquals("WRITTEN", done.bodyAsText())
+        assertEquals(HttpStatusCode.OK, client.post(WORKER_PATH) { setBody("not json") }.status, "never retried")
+    }
+
+    @Test
+    fun cloudTasksGetsANamedTaskSignedForTheWorker() = runTest {
+        var sent: Pair<String, String>? = null
+        val engine = MockEngine { request ->
+            sent = request.url.toString() to String(request.body.toByteArray())
+            if (sent!!.second.contains("vsx2")) respond("""{"error":{"code":409}}""", HttpStatusCode.Conflict)
+            else respond("{}", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val queue = CloudTasksQueue(io.ktor.client.HttpClient(engine), { "token" }, "projects/p/locations/l/queues/q", "https://worker.example", "tasks@p.iam.gserviceaccount.com")
+
+        assertEquals(EnqueueResult.QUEUED, queue.enqueue("vsx136545-202703", "vsx136545"))
+        val (url, body) = sent!!
+        assertEquals("https://cloudtasks.googleapis.com/v2/projects/p/locations/l/queues/q/tasks", url)
+        val task = Json.parseToJsonElement(body).jsonObject["task"]!!.jsonObject
+        assertEquals("projects/p/locations/l/queues/q/tasks/vsx136545-202703", task["name"]!!.jsonPrimitive.content)
+        val http = task["httpRequest"]!!.jsonObject
+        assertEquals("https://worker.example/tasks/prepare-star", http["url"]!!.jsonPrimitive.content)
+        assertEquals("""{"id":"vsx136545"}""", String(Base64.getDecoder().decode(http["body"]!!.jsonPrimitive.content)))
+        assertEquals("tasks@p.iam.gserviceaccount.com", http["oidcToken"]!!.jsonObject["serviceAccountEmail"]!!.jsonPrimitive.content)
+
+        assertEquals(EnqueueResult.ALREADY_QUEUED, queue.enqueue("vsx2", "vsx2"))
+    }
+
+    @Test
+    fun theBucketIsWrittenConditionallyAndReadWithItsGeneration() = runTest {
+        val requests = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            requests += "${request.method.value} ${request.url}"
+            when {
+                request.method == HttpMethod.Get && "missing" in request.url.toString() -> respond("", HttpStatusCode.NotFound)
+                request.method == HttpMethod.Get -> respond("""{"x":1}""", HttpStatusCode.OK, headersOf("x-goog-generation", "42"))
+                "ifGenerationMatch=0" in request.url.toString() -> respond("", HttpStatusCode.PreconditionFailed)
+                else -> respond("{}", HttpStatusCode.OK)
+            }
+        }
+        val gcs = GcsStarStore(io.ktor.client.HttpClient(engine), "bucket", { "token" })
+
+        assertEquals(StoredFile("""{"x":1}""", 42), gcs.read("photometry/v1/stars/vsx1.json"))
+        assertEquals(null, gcs.read("photometry/v1/stars/missing.json"))
+        assertEquals(WriteResult.WRITTEN, gcs.write("photometry/v1/stars/vsx1.json", "{}", 42))
+        assertEquals(WriteResult.CHANGED_MEANWHILE, gcs.write("photometry/v1/stars/vsx1.json", "{}", 0))
+        assertEquals("GET https://storage.googleapis.com/storage/v1/b/bucket/o/photometry%2Fv1%2Fstars%2Fvsx1.json?alt=media", requests[0])
+        assertTrue(requests[2].startsWith("POST https://storage.googleapis.com/upload/storage/v1/b/bucket/o?uploadType=multipart&ifGenerationMatch=42"))
+    }
+}

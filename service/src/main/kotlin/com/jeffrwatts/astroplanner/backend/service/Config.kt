@@ -1,5 +1,11 @@
 package com.jeffrwatts.astroplanner.backend.service
 
+/** Which of the two Cloud Run services this instance is (both run the same image). */
+enum class Role { LOOKUP, PHOTOMETRY_WORKER }
+
+/** Where star preparations are queued; unset locally, where an in-memory queue stands in. */
+data class PhotometryQueueConfig(val queue: String, val workerUrl: String, val invokerAccount: String)
+
 /** How App Check tokens are treated: not checked, checked and logged only, or required. */
 enum class AppCheckMode { OFF, MONITOR, ENFORCE }
 
@@ -8,6 +14,7 @@ enum class AppCheckMode { OFF, MONITOR, ENFORCE }
  * Defaults are for running locally.
  */
 data class Config(
+    val role: Role = Role.LOOKUP,
     val port: Int = 8080,
     val catalogFeedUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/catalog/v2/catalog.json",
     /** Firestore when set; an in-memory store otherwise (local runs and tests). */
@@ -17,9 +24,16 @@ data class Config(
     /** The kill switch: when false, only our catalog and the cache answer, and nothing is asked outside. */
     val outsideLookups: Boolean = true,
     val limits: Limits = Limits(),
+    /** The public bucket the star files live in. */
+    val bucket: String = "astroplanner-sky-images",
+    val variableListUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/variables.json",
+    val photometryQueue: PhotometryQueueConfig? = null,
+    /** A star file older than this is refreshed from VSP when next requested (backend ADR 0008). */
+    val starRefreshDays: Int = 60,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()) = Config(
+            role = env["ROLE"]?.let { Role.valueOf(it.uppercase().replace('-', '_')) } ?: Role.LOOKUP,
             port = env["PORT"]?.toIntOrNull() ?: 8080,
             catalogFeedUrl = env["CATALOG_FEED_URL"] ?: Config().catalogFeedUrl,
             firestoreProject = env["FIRESTORE_PROJECT"]?.takeIf { it.isNotBlank() },
@@ -30,7 +44,18 @@ data class Config(
                 perInstallPerHour = env["LIMIT_INSTALL_PER_HOUR"]?.toIntOrNull() ?: Limits().perInstallPerHour,
                 perAddressPerHour = env["LIMIT_ADDRESS_PER_HOUR"]?.toIntOrNull() ?: Limits().perAddressPerHour,
                 outsidePerMinute = env["LIMIT_OUTSIDE_PER_MINUTE"]?.toIntOrNull() ?: Limits().outsidePerMinute,
+                newStarsPerDay = env["LIMIT_NEW_STARS_PER_DAY"]?.toIntOrNull() ?: Limits().newStarsPerDay,
             ),
+            bucket = env["BUCKET"]?.takeIf { it.isNotBlank() } ?: Config().bucket,
+            variableListUrl = env["VARIABLE_LIST_URL"] ?: Config().variableListUrl,
+            photometryQueue = env["PHOTOMETRY_QUEUE"]?.takeIf { it.isNotBlank() }?.let {
+                PhotometryQueueConfig(
+                    queue = it,
+                    workerUrl = requireNotNull(env["PHOTOMETRY_WORKER_URL"]) { "PHOTOMETRY_QUEUE needs PHOTOMETRY_WORKER_URL" },
+                    invokerAccount = requireNotNull(env["PHOTOMETRY_TASKS_ACCOUNT"]) { "PHOTOMETRY_QUEUE needs PHOTOMETRY_TASKS_ACCOUNT" },
+                )
+            },
+            starRefreshDays = env["STAR_REFRESH_DAYS"]?.toIntOrNull() ?: Config().starRefreshDays,
         ).also {
             require(it.appCheckMode == AppCheckMode.OFF || it.firebaseProjectNumber != null) {
                 "APP_CHECK_MODE=${it.appCheckMode} needs FIREBASE_PROJECT_NUMBER"
@@ -48,4 +73,6 @@ data class Limits(
     val perInstallPerHour: Int = 30,
     val perAddressPerHour: Int = 120,
     val outsidePerMinute: Int = 20,
+    /** New stars sent to the AAVSO queue each day, per instance (backend ADR 0008 proposes 200). */
+    val newStarsPerDay: Int = 100,
 )

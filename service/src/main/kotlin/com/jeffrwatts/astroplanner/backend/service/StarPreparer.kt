@@ -1,0 +1,132 @@
+package com.jeffrwatts.astroplanner.backend.service
+
+import com.jeffrwatts.astroplanner.backend.photometry.CREDITS
+import com.jeffrwatts.astroplanner.backend.photometry.ComparisonStar
+import com.jeffrwatts.astroplanner.backend.photometry.Band
+import com.jeffrwatts.astroplanner.backend.photometry.Kind
+import com.jeffrwatts.astroplanner.backend.photometry.PhotometryTarget
+import com.jeffrwatts.astroplanner.backend.photometry.Variable
+import com.jeffrwatts.astroplanner.backend.photometry.VspChart
+import com.jeffrwatts.astroplanner.backend.photometry.sexagesimal
+import com.jeffrwatts.astroplanner.backend.resolver.USER_AGENT
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.isSuccess
+import org.slf4j.LoggerFactory
+import java.net.URLEncoder
+import kotlin.math.ceil
+import kotlin.math.pow
+import kotlin.math.roundToLong
+import kotlin.time.Clock
+
+/** One chart request to AAVSO VSP; the raw JSON, or an exception when VSP should be asked again later. */
+fun interface VspSource {
+    suspend fun chart(name: String, fovArcmin: Int, magLimit: Double): String
+}
+
+/** VSP's chart API by star name, as `:photometry` asks it for the phase-zero targets. */
+class HttpVspSource(private val client: HttpClient) : VspSource {
+    override suspend fun chart(name: String, fovArcmin: Int, magLimit: Double): String {
+        val url = "${VspChart.BASE}?star=${URLEncoder.encode(name, Charsets.UTF_8)}&fov=$fovArcmin&maglimit=$magLimit&format=json"
+        val response = client.get(url) { header(HttpHeaders.UserAgent, USER_AGENT) }
+        check(response.status.isSuccess()) { "VSP answered HTTP ${response.status.value}" }
+        return response.bodyAsText()
+    }
+}
+
+enum class PrepareOutcome {
+    /** A new or changed star file was written. */
+    WRITTEN,
+
+    /** VSP gave the same comparison stars: only `fetchedAt` moved on. */
+    REFRESHED,
+
+    /** The file was fresh already, or another writer got there first. */
+    NOTHING_TO_DO,
+
+    /** Not a star on the list: nothing to ask AAVSO for. */
+    NOT_ON_LIST,
+}
+
+/**
+ * The worker's job for one task (backend ADR 0008): one VSP chart request, then the star file and the
+ * raw answer. Throws when VSP or the bucket fails, so Cloud Tasks retries with backoff.
+ */
+class StarPreparer(
+    private val variables: () -> Map<String, Variable>,
+    private val vsp: VspSource,
+    private val store: StarStore,
+    private val clock: Clock = Clock.System,
+    private val refreshAfterDays: Int = 60,
+) {
+    private val log = LoggerFactory.getLogger(StarPreparer::class.java)
+
+    suspend fun prepare(id: String): PrepareOutcome {
+        val variable = variables()[id] ?: return PrepareOutcome.NOT_ON_LIST
+        val existing = store.read(StarPaths.star(id))
+        val previous = existing?.let { starJson.decodeFromString(StarFile.serializer(), it.text) }
+        val today = today(clock)
+        // A retry or a duplicate task after a successful run must not ask AAVSO again.
+        if (previous != null && daysBetween(previous.fetchedAt, today) < refreshAfterDays) return PrepareOutcome.NOTHING_TO_DO
+
+        val fov = CHART_FOV_ARCMIN
+        val magLimit = chartMagLimit(variable)
+        val raw = vsp.chart(variable.name, fov, magLimit)
+        val chart = VspChart.parse(raw)
+        // Kept first and whatever follows; a second answer the same day is not kept.
+        store.write(StarPaths.rawVsp(id, today), raw, ifGeneration = 0)
+
+        val stars = comparisonsOf(chart)
+        val unchanged = previous != null && sameComparisons(previous.star.comparisonStars, stars)
+        val star = if (unchanged) previous!!.star else targetOf(variable, chart, stars, fov, magLimit)
+        val file = StarFile(fetchedAt = today, credits = STAR_CREDITS, star = star)
+        val text = starJson.encodeToString(StarFile.serializer(), file) + "\n"
+        return when (store.write(StarPaths.star(id), text, ifGeneration = existing?.generation ?: 0)) {
+            WriteResult.WRITTEN -> {
+                log.info("{} ({}): {} comparison stars, chart {}{}", id, variable.name, stars.size, star.chartId, if (unchanged) ", unchanged" else "")
+                if (unchanged) PrepareOutcome.REFRESHED else PrepareOutcome.WRITTEN
+            }
+            WriteResult.CHANGED_MEANWHILE -> PrepareOutcome.NOTHING_TO_DO
+        }
+    }
+
+    companion object {
+        /** The chart the comparison stars come from: 2° wide, as for the phase-zero variables. */
+        const val CHART_FOV_ARCMIN = 120
+
+        val STAR_CREDITS = CREDITS.filter { "Landolt" !in it.source }
+
+        /** At least 15, as for the phase-zero variables; deeper for stars that fade below 14, so comparisons bracket the faint end. */
+        fun chartMagLimit(v: Variable): Double = maxOf(15.0, ceil((v.magnitudeFaint ?: v.magnitudeBright) + 1.0)).coerceAtMost(17.0)
+
+        fun comparisonsOf(chart: VspChart): List<ComparisonStar> = chart.photometry.map { s ->
+            ComparisonStar(s.auid, round(sexagesimal(s.ra), 7), round(sexagesimal(s.dec), 6), s.label, s.bands.map { Band(it.band, it.mag, it.error) })
+        }.sortedWith(compareBy(nullsLast()) { star -> star.bands.firstOrNull { it.band == "V" }?.mag })
+
+        fun targetOf(v: Variable, chart: VspChart, stars: List<ComparisonStar>, fov: Int, magLimit: Double) = PhotometryTarget(
+            id = v.id, name = v.name, kind = Kind.VARIABLE,
+            raHours = v.raHours, decDegrees = v.decDegrees, frameArcmin = FRAME_ARCMIN,
+            auid = chart.auid, vsxOid = v.vsxOid, variableType = v.variableType,
+            magnitudeBright = v.magnitudeBright, magnitudeFaint = v.magnitudeFaint, magnitudeBand = v.magnitudeBand,
+            periodDays = v.periodDays, periodUncertaintyDays = v.periodUncertaintyDays, epochHjd = v.epochHjd, epochKind = v.epochKind,
+            chartId = chart.chartid, chartFovArcmin = fov, chartMagLimit = magLimit, comparisonStars = stars,
+        )
+
+        /** The hero and thumbnail field, as for the phase-zero variables. */
+        const val FRAME_ARCMIN = 30
+
+        private fun round(x: Double, decimals: Int): Double {
+            val f = 10.0.pow(decimals)
+            return (x * f).roundToLong() / f
+        }
+    }
+}
+
+fun today(clock: Clock): String =
+    java.time.Instant.ofEpochMilli(clock.now().toEpochMilliseconds()).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
+
+fun daysBetween(from: String, to: String): Long =
+    java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(from), java.time.LocalDate.parse(to))

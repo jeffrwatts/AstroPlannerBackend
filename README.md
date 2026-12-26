@@ -77,6 +77,24 @@ Pause outside lookups (only the catalog and earlier answers are used):
 gcloud run services update lookup --region us-west1 --update-env-vars OUTSIDE_LOOKUPS=off
 ```
 
+### Preparing variable stars
+
+`POST /v1/photometry/stars/{id}` adds a star from the variable list
+([ADR 0008](docs/adr/0008-variable-star-lookup.md), [`specs/photometry-stars-v1.md`](specs/photometry-stars-v1.md)).
+A star prepared before comes straight from the bucket. Otherwise the service queues a task in the
+Cloud Tasks queue `aavso-chart-requests` (one at a time, one every 20 seconds) and answers 202. The
+same image runs as the private **photometry worker** (`ROLE=photometry-worker`): for each task it
+asks AAVSO VSP for one chart and writes `photometry/v1/stars/<id>.json`. The workflow deploys both.
+
+The queue, its service accounts and their grants are set up once with
+[`ops/setup-photometry-preparation.sh`](ops/setup-photometry-preparation.sh).
+
+Pause preparation (cached stars are still answered; new tasks wait in the queue):
+
+```
+gcloud tasks queues pause aavso-chart-requests --location us-west1
+```
+
 ## Build
 
 ```

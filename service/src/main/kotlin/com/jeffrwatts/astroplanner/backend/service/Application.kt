@@ -23,6 +23,10 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.request.receiveText
+import io.ktor.http.ContentType
+import kotlin.coroutines.cancellation.CancellationException
 import io.ktor.server.routing.routing
 import org.slf4j.LoggerFactory
 import kotlin.time.Duration
@@ -31,8 +35,16 @@ import kotlin.time.Duration.Companion.minutes
 
 fun main() {
     val config = Config.fromEnvironment()
+    when (config.role) {
+        Role.LOOKUP -> runLookup(config)
+        Role.PHOTOMETRY_WORKER -> runPhotometryWorker(config)
+    }
+}
+
+private fun runLookup(config: Config) {
     val client = resolverHttpClient()
     val catalog = CatalogSource(client, config.catalogFeedUrl)
+    val variables = VariableListSource(client, config.variableListUrl)
     val store = config.firestoreProject
         ?.let { FirestoreResolvedNameStore(FirestoreOptions.newBuilder().setProjectId(it).build().service) }
         ?: InMemoryResolvedNameStore()
@@ -44,16 +56,43 @@ fun main() {
         outsideLookups = config.outsideLookups,
         outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),
     )
+    val stars = StarRequests(
+        variables = { variables.current.keys },
+        store = GcsStarStore(client, config.bucket, tokens = null),
+        queue = config.photometryQueue
+            ?.let { CloudTasksQueue(client, MetadataAccessTokens(client), it.queue, it.workerUrl, it.invokerAccount) }
+            ?: InMemoryPrepareQueue(),
+        dailyLimiter = RateLimiter(config.limits.newStarsPerDay, StarRequests.DAY),
+        refreshAfterDays = config.starRefreshDays,
+    )
     val verifier = config.firebaseProjectNumber?.let { FirebaseAppCheckVerifier(it) } ?: AppCheckVerifier { AppCheckResult.Missing }
     embeddedServer(CIO, port = config.port) {
         catalog.start(this)
+        variables.start(this)
         lookupApi(
             service = service,
             appCheck = verifier,
             appCheckMode = config.appCheckMode,
             installLimiter = RateLimiter(config.limits.perInstallPerHour, 1.hours),
             addressLimiter = RateLimiter(config.limits.perAddressPerHour, 1.hours),
+            stars = stars,
         )
+    }.start(wait = true)
+}
+
+/** The private worker Cloud Tasks calls (backend ADR 0008); Cloud Run lets only the tasks' account in. */
+private fun runPhotometryWorker(config: Config) {
+    val client = resolverHttpClient()
+    val variables = VariableListSource(client, config.variableListUrl)
+    val preparer = StarPreparer(
+        variables = { variables.current },
+        vsp = HttpVspSource(client),
+        store = GcsStarStore(client, config.bucket, MetadataAccessTokens(client)),
+        refreshAfterDays = config.starRefreshDays,
+    )
+    embeddedServer(CIO, port = config.port) {
+        variables.start(this)
+        workerApi(preparer, ready = { variables.current.isNotEmpty() })
     }.start(wait = true)
 }
 
@@ -71,6 +110,7 @@ fun Application.lookupApi(
     appCheckMode: AppCheckMode,
     installLimiter: RateLimiter,
     addressLimiter: RateLimiter,
+    stars: StarRequests? = null,
 ) {
     install(ContentNegotiation) { json() }
     install(CallLogging)
@@ -84,19 +124,7 @@ fun Application.lookupApi(
         get("/health") { call.respondText("ok") }
 
         get("/v1/objects/resolve") {
-            if (appCheckMode != AppCheckMode.OFF) {
-                val result = appCheck.verify(call.request.headers[FirebaseAppCheckVerifier.HEADER])
-                if (result !is AppCheckResult.Valid && appCheckMode == AppCheckMode.ENFORCE) {
-                    return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("This service answers AstroPlanner only."))
-                }
-                // Monitor mode logs every outcome, valid ones too, so the switch to enforce can be
-                // judged from the logs: which apps send valid tokens and how many calls would fail.
-                if (appCheckMode == AppCheckMode.MONITOR) log.info("app check: {}", result)
-            }
-
-            val installId = call.request.headers[INSTALL_ID_HEADER]?.takeIf { INSTALL_ID.matches(it) }
-            val refusedFor = installId?.let { installLimiter.acquire(it) } ?: addressLimiter.acquire(call.clientAddress())
-            if (refusedFor != null) return@get call.tooMany(refusedFor)
+            if (!call.admitted(appCheck, appCheckMode, installLimiter, addressLimiter)) return@get
 
             val name = ObjectName.parse(call.request.queryParameters["name"].orEmpty())
                 ?: return@get call.respond(HttpStatusCode.BadRequest, ErrorResponse("Enter a catalog ID or name of up to ${ObjectName.MAX_LENGTH} characters."))
@@ -109,8 +137,90 @@ fun Application.lookupApi(
             }
             call.respond(status, response)
         }
+
+        // Adding a variable star (specs/openapi.yaml, specs/photometry-stars-v1.md).
+        post("/v1/photometry/stars/{id}") {
+            val requests = stars ?: return@post call.respond(HttpStatusCode.NotFound, ErrorResponse("Not available."))
+            if (!call.admitted(appCheck, appCheckMode, installLimiter, addressLimiter)) return@post
+            val id = call.parameters["id"].orEmpty()
+            if (!StarPaths.isStarId(id)) return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("Expected a star id like vsx25269."))
+            when (val answer = requests.request(id)) {
+                is StarAnswer.Ready -> call.respondText(answer.text, ContentType.Application.Json)
+                StarAnswer.Preparing -> {
+                    call.response.header(HttpHeaders.RetryAfter, PREPARING_RETRY_SECONDS.toString())
+                    call.respond(HttpStatusCode.Accepted, PreparingResponse(retryAfterSeconds = PREPARING_RETRY_SECONDS))
+                }
+                StarAnswer.NotOnList -> call.respond(HttpStatusCode.NotFound, ErrorResponse("That star is not on the variable list."))
+                StarAnswer.DailyLimit -> {
+                    call.response.header(HttpHeaders.RetryAfter, (6 * 3600).toString())
+                    call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many new stars today; try again later."))
+                }
+                StarAnswer.Unavailable -> call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Try again later."))
+            }
+        }
     }
 }
+
+/** A queued star takes at least 20 seconds, longer when others are ahead of it. */
+const val PREPARING_RETRY_SECONDS = 60
+
+/**
+ * App Check (per [mode]) and the per-install and per-address limits, in that order. Answers the
+ * refusal itself and returns false when the call may not go on.
+ */
+private suspend fun ApplicationCall.admitted(
+    appCheck: AppCheckVerifier,
+    mode: AppCheckMode,
+    installLimiter: RateLimiter,
+    addressLimiter: RateLimiter,
+): Boolean {
+    if (mode != AppCheckMode.OFF) {
+        val result = appCheck.verify(request.headers[FirebaseAppCheckVerifier.HEADER])
+        if (result !is AppCheckResult.Valid && mode == AppCheckMode.ENFORCE) {
+            respond(HttpStatusCode.Unauthorized, ErrorResponse("This service answers AstroPlanner only."))
+            return false
+        }
+        // Monitor mode logs every outcome, valid ones too, so the switch to enforce can be
+        // judged from the logs: which apps send valid tokens and how many calls would fail.
+        if (mode == AppCheckMode.MONITOR) log.info("app check: {}", result)
+    }
+    val installId = request.headers[INSTALL_ID_HEADER]?.takeIf { INSTALL_ID.matches(it) }
+    val refusedFor = installId?.let { installLimiter.acquire(it) } ?: addressLimiter.acquire(clientAddress())
+    if (refusedFor != null) {
+        tooMany(refusedFor)
+        return false
+    }
+    return true
+}
+
+/**
+ * The worker's one route. Cloud Tasks retries any answer but 2xx, with backoff, so a failure of VSP
+ * or the bucket answers 503 and a request that can never succeed answers 200 with nothing done.
+ */
+fun Application.workerApi(preparer: StarPreparer, ready: () -> Boolean) {
+    install(ContentNegotiation) { json() }
+    install(CallLogging)
+    routing {
+        get("/health") { call.respondText("ok") }
+        post(WORKER_PATH) {
+            if (!ready()) return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("The variable list is not loaded yet."))
+            val request = runCatching { starJson.decodeFromString(PrepareRequest.serializer(), call.receiveText()) }.getOrNull()
+                ?: return@post call.respond(HttpStatusCode.OK, ErrorResponse("Not a prepare request; dropped."))
+            val outcome = try {
+                preparer.prepare(request.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.warn("prepare {} failed; Cloud Tasks will retry: {}", request.id, e.message)
+                return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Try again later."))
+            }
+            if (outcome == PrepareOutcome.NOT_ON_LIST) log.warn("prepare {}: not on the variable list; dropped", request.id)
+            call.respondText(outcome.name)
+        }
+    }
+}
+
+const val WORKER_PATH = "/tasks/prepare-star"
 
 /**
  * The caller's address. Cloud Run appends the address it received the request from to
