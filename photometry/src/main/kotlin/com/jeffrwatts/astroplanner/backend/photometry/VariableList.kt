@@ -181,10 +181,8 @@ object VariableList {
         }
     }
 
-    private fun round(x: Double, decimals: Int): Double {
-        val f = Math.pow(10.0, decimals.toDouble())
-        return Math.round(x * f) / f
-    }
+    /** Rounded through text, so the result doesn't depend on the CPU. */
+    private fun round(x: Double, decimals: Int): Double = java.math.BigDecimal(x).setScale(decimals, java.math.RoundingMode.HALF_UP).toDouble()
 }
 
 /**
