@@ -44,8 +44,7 @@ data class IndexEntry(
 
 /**
  * One target's own file (`specs/photometry-stars-v1.md`): a prepared variable star, written by the
- * photometry worker, or a standard field, built here. `star` holds the target for fields too; the
- * name predates fields.
+ * photometry worker, or a standard field, built here. `star` holds the target for fields too.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -80,6 +79,16 @@ object PhotometryIndex {
     }
 }
 
+/** The star as the photometry worker reads it: only variables, which carry every field below. */
+fun IndexEntry.toVariable(): Variable {
+    require(kind == Kind.VARIABLE) { "$id is not a variable" }
+    return Variable(
+        id = id, vsxOid = vsxOid!!, name = name, raHours = raHours, decDegrees = decDegrees, variableType = variableType!!,
+        magnitudeBright = magnitudeBright!!, magnitudeFaint = magnitudeFaint, magnitudeBand = magnitudeBand,
+        periodDays = periodDays!!, periodUncertaintyDays = periodUncertaintyDays!!, epochHjd = epochHjd!!, epochKind = epochKind!!,
+    )
+}
+
 /**
  * The standard fields as `{"objects": [...]}`, the shape the sky-image job reads, so one Sky images run
  * makes every field's hero, thumbnail, 5° and 10° images.
@@ -90,7 +99,7 @@ fun IndexFile.fieldList(): String {
     return "{\n  \"objects\": [\n$lines\n  ]\n}\n"
 }
 
-/** One entry per line, as the variable list is written, so a new release reads as a line-by-line diff. */
+/** One entry per line, so a new release reads as a line-by-line diff. */
 fun IndexFile.toText(): String {
     val compact = Json { encodeDefaults = false; explicitNulls = false }
     val credits = compact.encodeToString(ListSerializer(Credit.serializer()), credits)

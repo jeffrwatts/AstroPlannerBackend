@@ -1,6 +1,6 @@
 # 0007. Photometry targets, built from a committed AAVSO cache
 
-- **Status:** Proposed
+- **Status:** Superseded by app ADR 0032 and the 2026-12-26 amendments to ADR 0008
 - **Date:** 2026-12-25
 
 ## Context
@@ -65,3 +65,10 @@ The sources:
 - The published file is public, like the catalog. AAVSO's terms for redistributing VSP data are to
   be confirmed before the app's public release.
 - VSX and VSP data are credited in the file, and the app shows the credits.
+
+## Superseded (2026-12-26)
+
+The phase-zero file (`targets.json`, `data/targets.csv`, `specs/photometry-v1.md`) is retired. The app
+adds targets from the photometry index (`specs/photometry-index-v1.md`). The committed-cache approach
+lives on for the standard fields (`data/fields.csv`, `cache/vsp/`); the two variables are ordinary
+prepared stars (`data/seed-stars.csv`).

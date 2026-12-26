@@ -3,9 +3,6 @@ package com.jeffrwatts.astroplanner.backend.service
 /** Which Cloud Run service this instance is (all run the same image). */
 enum class Role { LOOKUP, PHOTOMETRY_WORKER, SKY_IMAGE_WORKER }
 
-/** Where star preparations are queued; unset locally, where an in-memory queue stands in. */
-data class PhotometryQueueConfig(val queue: String, val workerUrl: String, val invokerAccount: String)
-
 /** How App Check tokens are treated: not checked, checked and logged only, or required. */
 enum class AppCheckMode { OFF, MONITOR, ENFORCE }
 
@@ -26,9 +23,9 @@ data class Config(
     val limits: Limits = Limits(),
     /** The public bucket the star files live in. */
     val bucket: String = "astroplanner-sky-images",
-    val variableListUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/variables.json",
-    val photometryQueue: PhotometryQueueConfig? = null,
-    /** A star file older than this is refreshed from VSP when next requested (backend ADR 0008). */
+    /** The photometry index; its variables are the stars the worker may prepare. */
+    val photometryIndexUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/index.json",
+    /** A star file younger than this is left as it is when its star is queued again (backend ADR 0008). */
     val starRefreshDays: Int = 60,
     /** `projects/<p>/topics/<t>` the photometry worker asks for survey images on (ADR 0006); unset, it asks for none. */
     val imageRequestTopic: String? = null,
@@ -46,17 +43,9 @@ data class Config(
                 perInstallPerHour = env["LIMIT_INSTALL_PER_HOUR"]?.toIntOrNull() ?: Limits().perInstallPerHour,
                 perAddressPerHour = env["LIMIT_ADDRESS_PER_HOUR"]?.toIntOrNull() ?: Limits().perAddressPerHour,
                 outsidePerMinute = env["LIMIT_OUTSIDE_PER_MINUTE"]?.toIntOrNull() ?: Limits().outsidePerMinute,
-                newStarsPerDay = env["LIMIT_NEW_STARS_PER_DAY"]?.toIntOrNull() ?: Limits().newStarsPerDay,
             ),
             bucket = env["BUCKET"]?.takeIf { it.isNotBlank() } ?: Config().bucket,
-            variableListUrl = env["VARIABLE_LIST_URL"] ?: Config().variableListUrl,
-            photometryQueue = env["PHOTOMETRY_QUEUE"]?.takeIf { it.isNotBlank() }?.let {
-                PhotometryQueueConfig(
-                    queue = it,
-                    workerUrl = requireNotNull(env["PHOTOMETRY_WORKER_URL"]) { "PHOTOMETRY_QUEUE needs PHOTOMETRY_WORKER_URL" },
-                    invokerAccount = requireNotNull(env["PHOTOMETRY_TASKS_ACCOUNT"]) { "PHOTOMETRY_QUEUE needs PHOTOMETRY_TASKS_ACCOUNT" },
-                )
-            },
+            photometryIndexUrl = env["PHOTOMETRY_INDEX_URL"] ?: Config().photometryIndexUrl,
             starRefreshDays = env["STAR_REFRESH_DAYS"]?.toIntOrNull() ?: Config().starRefreshDays,
             imageRequestTopic = env["IMAGE_REQUEST_TOPIC"]?.takeIf { it.isNotBlank() },
         ).also {
@@ -76,6 +65,4 @@ data class Limits(
     val perInstallPerHour: Int = 30,
     val perAddressPerHour: Int = 120,
     val outsidePerMinute: Int = 20,
-    /** New stars sent to the AAVSO queue each day, per instance (backend ADR 0008 proposes 200). */
-    val newStarsPerDay: Int = 100,
 )

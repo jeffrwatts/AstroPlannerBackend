@@ -3,9 +3,8 @@ package com.jeffrwatts.astroplanner.backend.photometry
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.net.URLEncoder
 
-/** A variable star's row in VSX (`B/vsx/vsx` on VizieR), as the cache keeps it. */
+/** A variable star's row in VSX (`B/vsx/vsx` on VizieR). */
 data class VsxRow(
     val oid: Long,
     val name: String,
@@ -27,9 +26,6 @@ data class VsxRow(
 
     companion object {
         const val COLUMNS = "OID,Name,Type,Period,Epoch,max,n_max,f_min,min,n_min,RAJ2000,DEJ2000"
-
-        fun query(mirror: String, name: String) =
-            "$mirror/viz-bin/asu-tsv?-source=B/vsx/vsx&-out=$COLUMNS&Name==${URLEncoder.encode(name, Charsets.UTF_8).replace("+", "%20")}"
 
         /** VizieR's TSV: `#` comments, a header, a units line and a dashes line, then exactly one row. */
         fun parse(text: String, source: String): VsxRow {
@@ -75,12 +71,9 @@ data class VspChart(
         fun parse(text: String): VspChart = json.decodeFromString(serializer(), text)
 
         /** The chart a target's comparison stars come from: by name for a variable, the standards around a field's centre otherwise. */
-        fun url(target: TargetInput): String = when (target.kind) {
-            TargetKind.VARIABLE ->
-                "$BASE?star=${URLEncoder.encode(target.vsxName, Charsets.UTF_8)}&fov=${target.chartFovArcmin}&maglimit=${target.chartMagLimit}&format=json"
-            TargetKind.STANDARD_FIELD ->
-                "$BASE?ra=${target.raDegrees}&dec=${target.decDegrees}&fov=${target.chartFovArcmin}&maglimit=${target.chartMagLimit}&special=std_field&format=json"
-        }
+        /** A standard field's chart; the photometry worker asks for variables by name (service `HttpVspSource`). */
+        fun url(field: FieldInput): String =
+            "$BASE?ra=${field.raDegrees}&dec=${field.decDegrees}&fov=${field.chartFovArcmin}&maglimit=${field.chartMagLimit}&special=std_field&format=json"
     }
 }
 
@@ -106,9 +99,8 @@ fun sexagesimal(text: String): Double {
     return if (negative) -value else value
 }
 
-/** The committed caches, one file per target and source. */
+/** The committed VSP charts of the standard fields, one per field. */
 class PhotometryCache(private val dir: File) {
-    fun vsxFile(id: String) = File(File(dir, "vsx"), "$id.tsv")
     fun vspFile(id: String) = File(File(dir, "vsp"), "$id.json")
 
     /** The day (UTC) the chart in [vspFile] came from VSP, which its JSON doesn't say. */
@@ -118,12 +110,6 @@ class PhotometryCache(private val dir: File) {
         val file = fetchedFile(id)
         require(file.exists()) { "Missing ${file.path}; run `refresh $id`." }
         return file.readText().trim()
-    }
-
-    fun vsx(id: String): VsxRow {
-        val file = vsxFile(id)
-        require(file.exists()) { "Missing ${file.path}; run the job with `fetch` first." }
-        return VsxRow.parse(file.readText(), file.path)
     }
 
     fun vsp(id: String): VspChart {

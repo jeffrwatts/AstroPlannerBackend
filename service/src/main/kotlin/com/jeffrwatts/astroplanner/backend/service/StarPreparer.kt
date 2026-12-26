@@ -28,7 +28,7 @@ fun interface VspSource {
     suspend fun chart(name: String, fovArcmin: Int, magLimit: Double): String
 }
 
-/** VSP's chart API by star name, as `:photometry` asks it for the phase-zero targets. */
+/** VSP's chart API by star name. */
 class HttpVspSource(private val client: HttpClient) : VspSource {
     override suspend fun chart(name: String, fovArcmin: Int, magLimit: Double): String {
         val url = "${VspChart.BASE}?star=${URLEncoder.encode(name, Charsets.UTF_8)}&fov=$fovArcmin&maglimit=$magLimit&format=json"
@@ -126,7 +126,7 @@ class StarPreparer(
 
         val STAR_CREDITS = CREDITS.filter { "Landolt" !in it.source }
 
-        /** At least 15, as for the phase-zero variables; deeper for stars that fade below 14, so comparisons bracket the faint end. */
+        /** At least 15; deeper for stars that fade below 14, so comparisons bracket the faint end. */
         fun chartMagLimit(v: Variable): Double = maxOf(15.0, ceil((v.magnitudeFaint ?: v.magnitudeBright) + 1.0)).coerceAtMost(17.0)
 
         fun comparisonsOf(chart: VspChart): List<ComparisonStar> = chart.photometry.map { s ->
@@ -142,7 +142,7 @@ class StarPreparer(
             chartId = chart.chartid, chartFovArcmin = fov, chartMagLimit = magLimit, comparisonStars = stars,
         )
 
-        /** The hero and thumbnail field, as for the phase-zero variables. */
+        /** The hero and thumbnail field of every variable, as the index lists it (`PhotometryIndex.VARIABLE_FRAME_ARCMIN`). */
         const val FRAME_ARCMIN = 30
 
         private fun round(x: Double, decimals: Int): Double {

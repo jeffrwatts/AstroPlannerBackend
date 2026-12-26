@@ -1,16 +1,37 @@
 package com.jeffrwatts.astroplanner.backend.photometry
 
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.Serializable
 import java.io.File
 import kotlin.math.abs
 
 /**
- * The list of timeable variables the app searches (ADR 0008, `specs/variables-v1.md`): VSX stars
- * with an ephemeris, bright and deep enough to time with a small telescope.
+ * The timeable variables of the photometry index (ADR 0008, `specs/photometry-index-v1.md`): VSX
+ * stars with an ephemeris, bright and deep enough to time with a small telescope.
  */
 object VariableList {
+    /** A fixed date, so the report doesn't change from one build to the next. */
+    const val REPORT_DATE_JD = 2461406.5
+    const val REPORT_DATE_TEXT = "2027-01-01"
+
+    private val PULSATING = listOf("DSCT", "HADS", "SXPHE", "RR", "CEP", "DCEP", "CW", "BLAP", "ROAP")
+    private val ECLIPSING = Regex("^E[ABW]?($|[/:+ ])")
+
+    /** Pulsating stars are timed by their maxima, eclipsing binaries by their minima; others have no ephemeris here. */
+    fun epochKindOf(type: String): EpochKind? = when {
+        PULSATING.any { type.startsWith(it) } -> EpochKind.MAX
+        ECLIPSING.containsMatchIn(type) -> EpochKind.MIN
+        else -> null
+    }
+
+    /**
+     * Half a unit in the last significant decimal of [periodText], VizieR's zero padding removed.
+     * Parsed from text rather than computed with `pow`, whose last bit can differ between CPUs,
+     * so the committed output rebuilds identically everywhere.
+     */
+    fun periodUncertaintyDays(periodText: String): Double {
+        val decimals = periodText.substringAfter('.', "").trimEnd('0').length
+        return "5E-${decimals + 1}".toDouble()
+    }
+
     /** Brighter than this at maximum. */
     const val BRIGHTER_THAN = 13.0
 
@@ -38,12 +59,12 @@ object VariableList {
     /** The group a VSX type belongs to, or null for one this list leaves out (uncertain, combined, slow or irregular). */
     fun groupOf(type: String): Group? {
         if (':' in type || '|' in type) return null
-        if (PhotometryBuilder.epochKindOf(type) == null) return null
+        if (epochKindOf(type) == null) return null
         return when {
             listOf("DSCT", "HADS", "SXPHE").any { type.startsWith(it) } -> Group.DELTA_SCUTI
             type.startsWith("RR") -> Group.RR_LYRAE
             listOf("DCEP", "CEP", "CW").any { type.startsWith(it) } -> Group.CEPHEID
-            PhotometryBuilder.epochKindOf(type) == EpochKind.MIN -> Group.ECLIPSING
+            epochKindOf(type) == EpochKind.MIN -> Group.ECLIPSING
             else -> null
         }
     }
@@ -65,8 +86,8 @@ object VariableList {
     /** How far a prediction may drift on the report date, in minutes: cycles since the epoch × the period's precision. */
     fun driftMinutes(row: VsxRow): Double {
         val period = row.periodDays!!
-        val cycles = abs(PhotometryBuilder.REPORT_DATE_JD - row.epochHjd!!) / period
-        return cycles * PhotometryBuilder.periodUncertaintyDays(row.periodText) * 1440
+        val cycles = abs(REPORT_DATE_JD - row.epochHjd!!) / period
+        return cycles * periodUncertaintyDays(row.periodText) * 1440
     }
 
     /** The stars kept: every passing star, or per [quotas] the best timed of each group, brightest first on a tie. */
@@ -131,9 +152,9 @@ object VariableList {
                 magnitudeFaint = faint?.let { round(it, 3) },
                 magnitudeBand = row.bandBright.ifEmpty { null },
                 periodDays = row.periodDays!!,
-                periodUncertaintyDays = PhotometryBuilder.periodUncertaintyDays(row.periodText),
+                periodUncertaintyDays = periodUncertaintyDays(row.periodText),
                 epochHjd = row.epochHjd!!,
-                epochKind = PhotometryBuilder.epochKindOf(row.type)!!,
+                epochKind = epochKindOf(row.type)!!,
             )
         }
         return VariableFile(vsxVersion = version, credits = credits, variables = variables) to report(rows, version, passingCountsOf(text))
@@ -147,7 +168,7 @@ object VariableList {
             "Kept: confirmed, period and epoch, brighter than $BRIGHTER_THAN at maximum, amplitude at least $MIN_AMPLITUDE mag, " +
                 "a type below (uncertain and combined types left out).",
         )
-        appendLine("Timing ± is cycles since the epoch × the period's precision, on ${PhotometryBuilder.REPORT_DATE_TEXT}.")
+        appendLine("Timing ± is cycles since the epoch × the period's precision, on ${REPORT_DATE_TEXT}.")
         appendLine()
         appendLine("| Group | Passing | Kept |")
         appendLine("|---|---|---|")
@@ -159,7 +180,7 @@ object VariableList {
         appendLine()
         val drifts = rows.map(::driftMinutes).sorted()
         fun share(limit: Double) = "%.0f%%".format(100.0 * drifts.count { it <= limit } / drifts.size)
-        appendLine("| Timing ± on ${PhotometryBuilder.REPORT_DATE_TEXT} | Share of stars |")
+        appendLine("| Timing ± on ${REPORT_DATE_TEXT} | Share of stars |")
         appendLine("|---|---|")
         listOf(1.0, 5.0, 15.0, 60.0).forEach { appendLine("| ≤ ${it.toInt()} min | ${share(it)} |") }
         appendLine()
@@ -185,31 +206,17 @@ object VariableList {
     private fun round(x: Double, decimals: Int): Double = java.math.BigDecimal(x).setScale(decimals, java.math.RoundingMode.HALF_UP).toDouble()
 }
 
-/**
- * The published text: the header as usual, then one star per line, so the file stays small and a
- * new VSX release reads as a line-by-line diff.
- */
-fun VariableFile.toText(): String {
-    val compact = kotlinx.serialization.json.Json { encodeDefaults = false; explicitNulls = false }
-    val credits = compact.encodeToString(kotlinx.serialization.builtins.ListSerializer(Credit.serializer()), credits)
-    val stars = variables.joinToString(",\n") { "    " + compact.encodeToString(Variable.serializer(), it) }
-    return "{\n  \"version\": $version,\n  \"vsxVersion\": \"$vsxVersion\",\n  \"credits\": $credits,\n  \"variables\": [\n$stars\n  ]\n}\n"
-}
-
-/** The published list, format version 1 (`specs/variables-v1.md`). */
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
+/** The variable list as built, before it joins the index. */
 data class VariableFile(
-    @EncodeDefault val version: Int = 1,
     /** The VSX release the list was built from, as VizieR names it. */
     val vsxVersion: String,
     val credits: List<Credit>,
     val variables: List<Variable>,
 )
 
-@Serializable
+/** One star of the variable list; the photometry worker reads it back from the index ([IndexEntry.toVariable]). */
 data class Variable(
-    /** `vsx<oid>`: stable, and never a catalog or phase-zero id. */
+    /** `vsx<oid>`: stable, and never a catalog id. */
     val id: String,
     val vsxOid: Long,
     val name: String,

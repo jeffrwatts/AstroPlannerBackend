@@ -67,8 +67,6 @@ jobs:
       - name: Deploy
         env:
           RUN_SERVICE_ACCOUNT: ${{ vars.GCP_RUN_SERVICE_ACCOUNT }}
-          # Where star preparations are queued, and the private worker the tasks call (backend ADR 0008).
-          PHOTOMETRY_ENV: PHOTOMETRY_QUEUE=projects/astroplanner-backend/locations/us-west1/queues/aavso-chart-requests,PHOTOMETRY_WORKER_URL=https://photometry-worker-662528039437.us-west1.run.app,PHOTOMETRY_TASKS_ACCOUNT=aavso-tasks@astroplanner-backend.iam.gserviceaccount.com
         run: |
           # Limits that bound cost whatever the traffic: at most 2 instances, none when idle.
           # Who may call is not set here: deploys keep the service's IAM policy as it stands.
@@ -79,7 +77,8 @@ jobs:
             --service-account "$RUN_SERVICE_ACCOUNT" \
             --min-instances 0 --max-instances 2 \
             --concurrency 20 --cpu 1 --memory 512Mi --timeout 30s \
-            --update-env-vars "FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=enforce,FIREBASE_PROJECT_NUMBER=662528039437,$PHOTOMETRY_ENV" \
+            --update-env-vars "FIRESTORE_PROJECT=astroplanner-backend,APP_CHECK_MODE=enforce,FIREBASE_PROJECT_NUMBER=662528039437" \
+            --remove-env-vars "PHOTOMETRY_QUEUE,PHOTOMETRY_WORKER_URL,PHOTOMETRY_TASKS_ACCOUNT" \
             --quiet
           gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)' \
             | sed 's/^/Deployed: /' >> "$GITHUB_STEP_SUMMARY"

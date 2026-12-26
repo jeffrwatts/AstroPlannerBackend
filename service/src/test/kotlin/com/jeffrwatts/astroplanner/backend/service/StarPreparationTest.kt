@@ -22,11 +22,11 @@ class StarPreparationTest {
     )
     private val list = mapOf(mpUma.id to mpUma)
 
-    /** A real VSP answer, from the phase-zero cache; each call gets a new chart id, as VSP gives. */
+    /** A real VSP answer for MP UMa (test resources); each call gets a new chart id, as VSP gives. */
     private class ScriptedVsp : VspSource {
         val calls = mutableListOf<Triple<String, Int, Double>>()
         var failing = false
-        val answer = File("../photometry/cache/vsp/mpuma.json").readText()
+        val answer = File("src/test/resources/vsp/mpuma.json").readText()
 
         override suspend fun chart(name: String, fovArcmin: Int, magLimit: Double): String {
             calls += Triple(name, fovArcmin, magLimit)
@@ -122,69 +122,6 @@ class StarPreparationTest {
     }
 
     // The lookup service's side.
-
-    private val queue = InMemoryPrepareQueue()
-
-    private fun requests(perDay: Int = 100) =
-        StarRequests({ list.keys }, store, queue, RateLimiter(perDay, StarRequests.DAY, clock), clock)
-
-    @Test
-    fun aNewStarIsQueuedOnceUnderItsId() = runTest {
-        val requests = requests()
-        assertEquals(StarAnswer.Preparing, requests.request(mpUma.id))
-        assertEquals(StarAnswer.Preparing, requests.request(mpUma.id))
-        assertEquals(mapOf("vsx136545" to "vsx136545"), queue.tasks)
-    }
-
-    @Test
-    fun aPreparedStarIsAnsweredFromTheBucket() = runTest {
-        preparer.prepare(mpUma.id)
-        val answer = assertIs<StarAnswer.Ready>(requests().request(mpUma.id))
-        assertTrue("\"chartId\":\"X10001\"" in answer.text)
-        assertTrue(queue.tasks.isEmpty())
-    }
-
-    @Test
-    fun aStaleStarIsAnsweredAndRefreshedOnceAMonth() = runTest {
-        preparer.prepare(mpUma.id)
-        clock += 60.days
-        val requests = requests()
-
-        assertIs<StarAnswer.Ready>(requests.request(mpUma.id))
-        assertIs<StarAnswer.Ready>(requests.request(mpUma.id))
-        assertEquals(mapOf("vsx136545-202703" to "vsx136545"), queue.tasks)
-    }
-
-    @Test
-    fun theDailyQuotaStopsNewStarsButNotCachedOnes() = runTest {
-        preparer.prepare(mpUma.id)
-        val requests = StarRequests({ list.keys + setOf("vsx2", "vsx3") }, store, queue, RateLimiter(1, StarRequests.DAY, clock), clock)
-
-        assertEquals(StarAnswer.Preparing, requests.request("vsx2"))
-        assertEquals(StarAnswer.DailyLimit, requests.request("vsx3"))
-        assertIs<StarAnswer.Ready>(requests.request(mpUma.id))
-        assertEquals(StarAnswer.Preparing, requests.request("vsx2"), "asking again costs nothing")
-        clock += 1.days
-        assertEquals(StarAnswer.Preparing, requests.request("vsx3"))
-    }
-
-    @Test
-    fun beforeTheListLoadsEveryRequestIsUnavailable() = runTest {
-        val requests = StarRequests({ emptySet() }, store, queue, RateLimiter(10, StarRequests.DAY, clock), clock)
-        assertEquals(StarAnswer.Unavailable, requests.request(mpUma.id))
-    }
-
-    @Test
-    fun aQueueFailureIsUnavailable() = runTest {
-        val broken = StarRequests({ list.keys }, store, PrepareQueue { _, _ -> error("HTTP 500") }, RateLimiter(10, StarRequests.DAY, clock), clock)
-        assertEquals(StarAnswer.Unavailable, broken.request(mpUma.id))
-    }
-
-    @Test
-    fun starIdsAreTheListsOnly() {
-        assertTrue(StarPaths.isStarId("vsx25269"))
-        listOf("vsx", "vsx0", "mpuma", "vsx1/../x", "VSX12", "vsx12345678901").forEach { assertTrue(!StarPaths.isStarId(it), it) }
-    }
 
     @Test
     fun aNewStarAsksForItsImagesOnceAndARefreshDoesNot() = runTest {

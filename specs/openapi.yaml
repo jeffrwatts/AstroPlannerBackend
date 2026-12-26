@@ -64,70 +64,6 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-  /v1/photometry/stars/{id}:
-    post:
-      summary: Add a variable star, preparing it the first time anyone asks
-      description: >
-        Backend ADR 0008, specs/photometry-stars-v1.md. Only stars on the published variable list
-        (specs/variables-v1.md) can be asked for. A star prepared before is answered from the bucket;
-        otherwise a task is queued for the AAVSO worker and the answer is 202. A file older than 60
-        days is answered as it is and refreshed in the background. Requests pass App Check (when
-        enforced) and the same per-install and per-address limits as lookups.
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: The list's id, `vsx` and the VSX OID.
-          schema: { type: string, pattern: "^vsx[1-9][0-9]{0,9}$" }
-          example: vsx25269
-        - name: X-Firebase-AppCheck
-          in: header
-          required: false
-          schema: { type: string }
-        - name: X-Install-Id
-          in: header
-          required: false
-          schema: { type: string, format: uuid }
-      responses:
-        "200":
-          description: The prepared star, as stored (specs/photometry-stars-v1.md).
-          content:
-            application/json:
-              schema: { type: object }
-        "202":
-          description: Being prepared. Ask again after Retry-After (seconds).
-          headers:
-            Retry-After: { schema: { type: integer } }
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Preparing" }
-        "400":
-          description: Not a star id.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-        "401":
-          description: App Check is enforced and the token is missing or invalid.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-        "404":
-          description: Not a star on the variable list.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-        "429":
-          description: Too many requests from this install or address, or today's quota of new stars is used up. See Retry-After (seconds).
-          headers:
-            Retry-After: { schema: { type: integer } }
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-        "503":
-          description: The list, the bucket or the queue could not be reached. Try again later.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
   /health:
     get:
       summary: Liveness
@@ -156,12 +92,6 @@ components:
         sourceType: { type: string, description: The source's own classification, e.g. HII. }
         source: { type: string, enum: [catalog, openngc, simbad, ned, sesame], description: "Which source answered. sesame appears only on answers stored before 2026-12-22." }
         catalogId: { type: string, description: Set when the object is in the app's catalog. }
-    Preparing:
-      type: object
-      required: [status, retryAfterSeconds]
-      properties:
-        status: { type: string, enum: [preparing] }
-        retryAfterSeconds: { type: integer, example: 60 }
     Error:
       type: object
       required: [error]
