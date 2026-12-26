@@ -63,6 +63,8 @@ private fun runLookup(config: Config) {
         store = store,
         outsideLookups = config.outsideLookups,
         outsideLimiter = RateLimiter(config.limits.outsidePerMinute, 1.minutes),
+        images = config.imageRequestTopic
+            ?.let { LookupImageRequests(PubSubImageRequestPublisher(client, MetadataAccessTokens(client), it)) },
     )
     val prepare = PrepareRequests(
         variables = { index.ensureLoaded(); index.current.keys },

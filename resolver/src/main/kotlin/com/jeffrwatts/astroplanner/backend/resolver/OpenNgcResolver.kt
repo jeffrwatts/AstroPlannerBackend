@@ -25,7 +25,7 @@ class OpenNgcResolver(private val data: OpenNgcData) : NameResolver {
             addAll(row.crossRefs)
             addAll(row.identifiers)
         }.filter { it != mainId }.distinct()
-        return ResolveOutcome.Found(ResolvedObject(mainId, names, row.raDegrees, row.decDegrees, type, subType, row.type, this.name))
+        return ResolveOutcome.Found(ResolvedObject(mainId, names, row.raDegrees, row.decDegrees, type, subType, row.type, this.name, row.majorAxisArcmin))
     }
 
     /** `NGC0869` → `NGC 869`. A Caldwell entry shows its best other identifier instead. */

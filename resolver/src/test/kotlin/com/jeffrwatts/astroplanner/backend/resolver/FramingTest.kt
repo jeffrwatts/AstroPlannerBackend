@@ -1,13 +1,11 @@
-package com.jeffrwatts.astroplanner.backend.catalog
+package com.jeffrwatts.astroplanner.backend.resolver
 
-import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class FramingTest {
     private fun frame(major: Double?, type: ObjectType = ObjectType.GALAXY, subType: String = "Spiral Galaxy") =
-        Framing.frameArcmin(major?.let { Size(it) }, type, subType)
+        Framing.frameArcmin(major, type, subType)
 
     @Test
     fun smallObjectsGetSomeSkyAroundThem() {
@@ -42,12 +40,5 @@ class FramingTest {
         assertEquals(15, frame(null, ObjectType.STAR, "Wolf-Rayet Star"))
         assertEquals(15, frame(null, ObjectType.OTHER, "Other"))
         assertEquals(30, frame(null, ObjectType.NEBULA, "Emission Nebula"))
-    }
-
-    @Test
-    fun everyCatalogObjectHasAFrame() {
-        val objects = buildCatalog().first.objects
-        assertTrue(objects.all { it.frameArcmin in Framing.MIN_ARCMIN..Framing.MAX_ARCMIN })
-        assertEquals(24, objects.single { it.id == "m51" }.frameArcmin)
     }
 }

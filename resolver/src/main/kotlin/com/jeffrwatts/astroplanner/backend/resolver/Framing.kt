@@ -1,13 +1,13 @@
-package com.jeffrwatts.astroplanner.backend.catalog
+package com.jeffrwatts.astroplanner.backend.resolver
 
-import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
 import kotlin.math.ceil
 import kotlin.math.min
 
 /**
  * The square field, in whole arcminutes, that frames an object in its thumbnail and hero image
- * (`specs/sky-images.md`). Written into the catalog as `frameArcmin`, so the image job and the app
- * read one number rather than each repeating this rule.
+ * (`specs/sky-images.md`). Written into the catalog as `frameArcmin`, and into a lookup's answer, so
+ * the image job, the image worker and the app read one number rather than each repeating this rule.
+ * A looked-up object is framed exactly as it would be in the catalog (ADR 0006).
  *
  * With a size: 1.2 × the major axis plus a margin of 0.55 × the axis, at most 15′. That is 1.75×
  * for small objects, so a galaxy has some sky around it, easing towards 1.2× for large ones, which
@@ -21,8 +21,9 @@ object Framing {
     /** The 5° field images already cover anything larger. */
     const val MAX_ARCMIN = 300
 
-    fun frameArcmin(size: Size?, type: ObjectType, subType: String): Int {
-        val field = size?.major?.let { 1.2 * it + min(0.55 * it, 15.0) } ?: withoutSize(type, subType)
+    /** [majorArcmin]: the object's major axis, null when no source gives one. */
+    fun frameArcmin(majorArcmin: Double?, type: ObjectType, subType: String): Int {
+        val field = majorArcmin?.let { 1.2 * it + min(0.55 * it, 15.0) } ?: withoutSize(type, subType)
         return ceil(field - 1e-9).toInt().coerceIn(MIN_ARCMIN, MAX_ARCMIN)
     }
 

@@ -4,6 +4,7 @@ import com.jeffrwatts.astroplanner.backend.resolver.CatalogResolver
 import com.jeffrwatts.astroplanner.backend.resolver.NameResolver
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectName
 import com.jeffrwatts.astroplanner.backend.resolver.ResolveOutcome
+import com.jeffrwatts.astroplanner.backend.resolver.ResolvedObject
 import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
 import org.slf4j.LoggerFactory
 import kotlin.coroutines.cancellation.CancellationException
@@ -19,6 +20,9 @@ import kotlin.time.Clock
  * Steps 1 and 2 cost nothing, so they are neither stored nor counted against the outside limit.
  * Answers from outside are stored for everyone. A failing store never fails a lookup: it is
  * logged, and the lookup goes on as if nothing were stored.
+ *
+ * Every answer but the catalog's asks [images] for the object's survey images (ADR 0006): the
+ * catalog's objects have theirs from the Sky images workflow, and the others have none until asked.
  */
 class ResolveService(
     private val catalog: () -> CatalogResolver,
@@ -28,6 +32,7 @@ class ResolveService(
     private val outsideLookups: Boolean,
     private val outsideLimiter: RateLimiter,
     private val clock: Clock = Clock.System,
+    private val images: LookupImageRequests? = null,
 ) {
     private val log = LoggerFactory.getLogger(ResolveService::class.java)
 
@@ -37,11 +42,11 @@ class ResolveService(
         }
 
         (reference.resolve(name) as? ResolveOutcome.Found)?.let {
-            return ResolveResponse(ResolveResponse.Status.found, it.obj.toDto(), cached = true)
+            return found(it.obj, cached = true)
         }
 
         when (val stored = safely("read") { store.get(name.key) }) {
-            is StoredAnswer.Found -> return ResolveResponse(ResolveResponse.Status.found, stored.obj.toDto(), cached = true)
+            is StoredAnswer.Found -> return found(stored.obj, cached = true)
             is StoredAnswer.NotFound ->
                 if (clock.now() - stored.storedAt < ResolvedNameStore.NOT_FOUND_LIFETIME) {
                     return ResolveResponse(ResolveResponse.Status.notFound, cached = true)
@@ -57,7 +62,7 @@ class ResolveService(
         return when (val outcome = result.outcome) {
             is ResolveOutcome.Found -> {
                 safely("write") { store.put(name.key, StoredAnswer.Found(outcome.obj, clock.now())) }
-                ResolveResponse(ResolveResponse.Status.found, outcome.obj.toDto())
+                found(outcome.obj, cached = false)
             }
             ResolveOutcome.NotFound -> {
                 safely("write") { store.put(name.key, StoredAnswer.NotFound(clock.now())) }
@@ -65,6 +70,13 @@ class ResolveService(
             }
             is ResolveOutcome.Unavailable -> unavailable("The lookup services are not answering; try again later.")
         }
+    }
+
+    /** An answer from outside the catalog: its images are asked for, then it is returned. */
+    private suspend fun found(obj: ResolvedObject, cached: Boolean): ResolveResponse {
+        val dto = obj.toDto()
+        images?.request(obj, dto.frameArcmin)
+        return ResolveResponse(ResolveResponse.Status.found, dto, cached = cached)
     }
 
     private fun unavailable(message: String) = ResolveResponse(ResolveResponse.Status.unavailable, message = message)
