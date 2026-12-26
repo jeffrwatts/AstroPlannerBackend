@@ -105,10 +105,14 @@ class PhotometryBuilder(private val cache: PhotometryCache, private val catalogI
             else -> null
         }
 
-        /** Half a unit in the last significant decimal of [periodText], VizieR's zero padding removed. */
+        /**
+         * Half a unit in the last significant decimal of [periodText], VizieR's zero padding removed.
+         * Parsed from text rather than computed with `pow`, whose last bit can differ between CPUs,
+         * so the committed output rebuilds identically everywhere.
+         */
         fun periodUncertaintyDays(periodText: String): Double {
             val decimals = periodText.substringAfter('.', "").trimEnd('0').length
-            return 0.5 * 10.0.pow(-decimals)
+            return "5E-${decimals + 1}".toDouble()
         }
 
         fun separationDegrees(ra1: Double, dec1: Double, ra2: Double, dec2: Double): Double {

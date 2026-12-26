@@ -27,6 +27,10 @@ object PhotometryPaths {
     val out = File("out")
     val file = File(out, "targets.json")
     val report = File(out, "report.md")
+    /** The VizieR extract the variable list is built from: only the rows kept (ADR 0008). */
+    val variableCache = File("cache/vsx-list/variables.tsv")
+    val variables = File(out, "variables.json")
+    val variablesReport = File(out, "variables-report.md")
     /** The catalog's ids, which photometry ids must not repeat. */
     val catalog = File("../catalog/out/catalog.json")
 }
@@ -38,6 +42,9 @@ val CREDITS = listOf(
     Credit("VizieR catalogue service, CDS, Strasbourg", "https://vizier.cds.unistra.fr"),
 )
 
+/** The variable list's sources: VSX through VizieR. */
+val VARIABLE_CREDITS = CREDITS.filter { "VSX" in it.source || "VizieR" in it.source }
+
 /** AAVSO rate-limits quick requests; the job waits this long between them. */
 val AAVSO_SPACING = 20.seconds
 
@@ -46,7 +53,8 @@ private val json = Json { prettyPrint = true; encodeDefaults = false; explicitNu
 /**
  * `fetch` fetches what `cache/` lacks: each variable's VSX row and each target's VSP chart.
  * `refresh <id>` drops one target's cached files and fetches them again.
- * `build` rebuilds `out/targets.json` and `out/report.md` from `data/` and `cache/`, offline.
+ * `fetch-variables` asks VizieR for VSX once and keeps the variable list's rows in `cache/vsx-list/`.
+ * `build` rebuilds `out/` (targets, the variable list and their reports) from `data/` and `cache/`, offline.
  */
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
@@ -56,7 +64,12 @@ fun main(args: Array<String>) {
             PhotometryPaths.file.writeText(json.encodeToString(PhotometryFile.serializer(), file) + "\n")
             PhotometryPaths.report.writeText(report)
             println("Wrote ${file.objects.size} targets to ${PhotometryPaths.file.path}; see ${PhotometryPaths.report.path}")
+            val (variables, variablesReport) = buildVariables()
+            PhotometryPaths.variables.writeText(variables.toText())
+            PhotometryPaths.variablesReport.writeText(variablesReport)
+            println("Wrote ${variables.variables.size} variables to ${PhotometryPaths.variables.path}; see ${PhotometryPaths.variablesReport.path}")
         }
+        "fetch-variables" -> runBlocking { fetchVariables() }
         "fetch" -> runBlocking { fetch(TargetInput.read(PhotometryPaths.targets)) }
         "refresh" -> {
             val id = args.getOrNull(1) ?: usage()
@@ -71,12 +84,14 @@ fun main(args: Array<String>) {
 }
 
 private fun usage(): Nothing {
-    System.err.println("usage: build | fetch | refresh <id>")
+    System.err.println("usage: build | fetch | refresh <id> | fetch-variables")
     exitProcess(2)
 }
 
 fun buildPhotometry(): Pair<PhotometryFile, String> =
     PhotometryBuilder(PhotometryCache(PhotometryPaths.cache), catalogIds()).build(TargetInput.read(PhotometryPaths.targets), CREDITS)
+
+fun buildVariables(): Pair<VariableFile, String> = VariableList.build(PhotometryPaths.variableCache, VARIABLE_CREDITS)
 
 private fun catalogIds(): Set<String> =
     Json.parseToJsonElement(PhotometryPaths.catalog.readText()).jsonObject.getValue("objects").jsonArray
@@ -146,4 +161,26 @@ private suspend fun fetch(targets: List<TargetInput>) {
     }
     client.close()
     if (failed) exitProcess(1)
+}
+
+/** One VizieR query for the whole VSX candidate set; the rows kept are cached. VizieR, not AAVSO, so no spacing is needed. */
+private suspend fun fetchVariables() {
+    val client = HttpClient(CIO) {
+        install(HttpTimeout) { requestTimeoutMillis = 600_000 }
+        defaultRequest { header(HttpHeaders.UserAgent, USER_AGENT) }
+    }
+    val answer = VIZIER_MIRRORS.firstNotNullOfOrNull { mirror ->
+        runCatching { client.get(VariableList.query(mirror)).takeIf { it.status.isSuccess() }?.bodyAsText() }.getOrNull()
+            ?.takeIf { runCatching { VariableList.vsxVersionOf(it); VariableList.parseRows(it, mirror) }.isSuccess }
+    }
+    client.close()
+    if (answer == null) {
+        System.err.println("No VizieR mirror answered the VSX query")
+        exitProcess(1)
+    }
+    val rows = VariableList.parseRows(answer, "VizieR")
+    val passing = rows.filter(VariableList::passes).groupingBy { VariableList.groupOf(it.type)!! }.eachCount()
+    val kept = VariableList.select(rows)
+    PhotometryPaths.variableCache.apply { parentFile.mkdirs() }.writeText(VariableList.cacheText(answer, kept, passing))
+    println("VSX ${VariableList.vsxVersionOf(answer)}: ${rows.size} rows, ${passing.values.sum()} passing, ${kept.size} kept in ${PhotometryPaths.variableCache.path}")
 }

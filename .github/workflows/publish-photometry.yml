@@ -7,7 +7,7 @@ name: Publish photometry
 on:
   push:
     branches: [main]
-    paths: [photometry/out/targets.json]
+    paths: [photometry/out/targets.json, photometry/out/variables.json]
   workflow_dispatch:
 
 concurrency:
@@ -31,8 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check the file parses and holds objects
-        run: jq -e '.version == 1 and (.objects | length) > 0' photometry/out/targets.json > /dev/null
+      - name: Check the files parse and hold entries
+        run: |
+          jq -e '.version == 1 and (.objects | length) > 0' photometry/out/targets.json > /dev/null
+          jq -e '.version == 1 and (.variables | length) > 0' photometry/out/variables.json > /dev/null
 
       - uses: google-github-actions/auth@v3
         with:
@@ -47,3 +49,8 @@ jobs:
           gcloud storage cp photometry/out/targets.json "gs://$BUCKET/photometry/v1/targets.json" \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=3600'
           echo "Published $(jq '.objects | length' photometry/out/targets.json) targets to https://storage.googleapis.com/$BUCKET/photometry/v1/targets.json" >> "$GITHUB_STEP_SUMMARY"
+          # The variable list changes only with a VSX release or a change to its rules (specs/variables-v1.md).
+          # Stored gzipped (about 0.8 MB rather than 4.6 MB); a client that doesn't accept gzip gets it decompressed.
+          gcloud storage cp photometry/out/variables.json "gs://$BUCKET/photometry/v1/variables.json" --gzip-local-all \
+            --content-type='application/json; charset=utf-8' --cache-control='public, max-age=86400'
+          echo "Published $(jq '.variables | length' photometry/out/variables.json) variables to https://storage.googleapis.com/$BUCKET/photometry/v1/variables.json" >> "$GITHUB_STEP_SUMMARY"

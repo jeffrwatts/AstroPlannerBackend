@@ -36,10 +36,15 @@ Landolt standard fields, each with its AAVSO comparison stars ([ADR 0007](docs/a
 file on merges to `main`; a **Sky images** run (its default file) makes the
 targets' images.
 
+It also builds the variable list the app searches ([ADR 0008](docs/adr/0008-variable-star-lookup.md),
+[`specs/variables-v1.md`](specs/variables-v1.md)) from one VizieR query of VSX, whose kept rows are
+committed in `photometry/cache/vsx-list/`: 15,811 stars in VSX 2026-10-18.
+
 ```
 ./gradlew :photometry:run --args=fetch          # fetch what photometry/cache lacks (VizieR VSX, AAVSO VSP)
 ./gradlew :photometry:run --args="refresh sa98" # fetch one target again
-./gradlew :photometry:run --args=build          # rebuild photometry/out/targets.json and report.md, offline
+./gradlew :photometry:run --args=fetch-variables # query VizieR for VSX and keep the variable list's rows
+./gradlew :photometry:run --args=build          # rebuild photometry/out/ (targets, variable list, reports), offline
 ```
 
 ## Name resolution
