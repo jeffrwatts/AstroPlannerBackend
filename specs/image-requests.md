@@ -6,13 +6,15 @@ A request for the survey images of one position, sent to the image worker throug
 Who publishes:
 - **The photometry worker**, for each star it prepares for the first time or whose comparison stars
   change (backend ADR 0008). Frame: the star file's `frameArcmin` (30).
-- **The lookup service** (planned), for lookups answered by an outside source.
+- **The lookup service**, for every lookup answered from outside the catalog: OpenNGC, its store
+  of earlier answers, or SIMBAD and NED. Frame: the answer's `frameArcmin`. Each object once per
+  instance; the worker skips images that already exist.
 
 ## Topic and subscriptions
 
 | Name | Kind | Settings |
 |---|---|---|
-| `sky-image-requests` | topic | publishers: `photometry-worker` (and `lookup-service`, once it publishes) |
+| `sky-image-requests` | topic | publishers: `photometry-worker`, `lookup-service` |
 | `sky-image-worker-push` | push subscription on `sky-image-requests` | endpoint `https://<worker>/v1/image-requests`; OIDC token for `sky-image-pusher`; ack deadline 600 s; retry backoff 10–600 s; dead letter after 5 attempts |
 | `sky-image-requests-dead` | topic | receives requests that failed 5 times |
 | `sky-image-requests-dead-pull` | pull subscription on `sky-image-requests-dead` | retention 7 days |

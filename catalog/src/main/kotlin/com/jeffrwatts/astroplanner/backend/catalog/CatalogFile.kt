@@ -1,5 +1,6 @@
 package com.jeffrwatts.astroplanner.backend.catalog
 
+import com.jeffrwatts.astroplanner.backend.resolver.Framing
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi

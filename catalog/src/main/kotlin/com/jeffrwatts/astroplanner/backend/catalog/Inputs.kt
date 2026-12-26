@@ -1,5 +1,6 @@
 package com.jeffrwatts.astroplanner.backend.catalog
 
+import com.jeffrwatts.astroplanner.backend.resolver.Framing
 import java.io.File
 
 /** One row of `messier.csv`, `caldwell.csv` or `selections.csv`. */

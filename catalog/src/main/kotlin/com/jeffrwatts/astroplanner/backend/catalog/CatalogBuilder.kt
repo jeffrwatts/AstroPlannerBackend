@@ -1,5 +1,6 @@
 package com.jeffrwatts.astroplanner.backend.catalog
 
+import com.jeffrwatts.astroplanner.backend.resolver.Framing
 import com.jeffrwatts.astroplanner.backend.resolver.Designations
 import com.jeffrwatts.astroplanner.backend.resolver.ObjectType
 import com.jeffrwatts.astroplanner.backend.resolver.OpenNgcData
@@ -134,7 +135,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                 continue
             }
             draft.frameOverride = row.frameArcmin
-            replacedFrames += "${draft.id}: ${Framing.frameArcmin(draft.size, draft.type, draft.subType)}′ from the size, ${row.frameArcmin}′ from frames.csv"
+            replacedFrames += "${draft.id}: ${Framing.frameArcmin(draft.size?.major, draft.type, draft.subType)}′ from the size, ${row.frameArcmin}′ from frames.csv"
         }
     }
 
@@ -254,7 +255,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                 type = d.type,
                 subType = d.subType,
                 sizeArcmin = d.size,
-                frameArcmin = d.frameOverride ?: Framing.frameArcmin(d.size, d.type, d.subType),
+                frameArcmin = d.frameOverride ?: Framing.frameArcmin(d.size?.major, d.type, d.subType),
             )
         }.sortedBy { it.id }
         return CatalogFile(credits = credits, objects = objects) to report(objects)

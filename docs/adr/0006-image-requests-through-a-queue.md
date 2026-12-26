@@ -108,3 +108,24 @@ The worker is built as decided above, with two details settled while building it
 The lookup service's step (publishing for outside answers, with `frameArcmin` in its response)
 is unchanged and still to come.
 
+## Amendment, 2026-12-27: the lookup service's step
+
+Built as decided in points 1 and 2, with three details changed:
+- **Every answer from outside the catalog asks for images**, not only the first answer from SIMBAD
+  or NED:
+  - OpenNGC answers (bundled data, added after this ADR) cover NGC and IC objects that aren't in
+    the catalog, which have no images either.
+  - Answers from the store include ones stored before this step, which were never asked for.
+  - Each object is asked for once per instance, and the worker skips images that exist, so a
+    repeat costs a Pub/Sub message and four existence checks.
+- **Published inside the lookup, with a 3-second timeout.** Cloud Run gives an instance CPU only
+  while it answers a request, so a publish left for after the answer may never run. A failed or
+  slow publish is logged and the answer is returned anyway; the next lookup of that object asks
+  again.
+- **The framing rule moved from `:catalog` to `:resolver`** (`Framing`), so the service and the
+  catalog build apply the same rule. `sizeArcmin` is OpenNGC's major axis. SIMBAD and NED answers
+  have none yet, so they get the frame typical of their kind.
+
+The app keeps `frameArcmin` with a saved object, and shows its pictures as they arrive (app
+ADR 0033).
+

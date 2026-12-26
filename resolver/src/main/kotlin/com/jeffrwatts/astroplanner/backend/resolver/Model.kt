@@ -18,6 +18,8 @@ enum class ObjectType {
  * prefers (`NGC 7380`, `SH 2-142`), which is not always the name that was asked for; [names] are
  * the other identifiers the source listed. [sourceType] is the source's own classification
  * (SIMBAD's `HII`, NED's `GPair`), kept so the mapping to [type] and [subType] can be checked.
+ * [sizeArcmin] is the major axis where the source gives one (OpenNGC's `MajAx`); null otherwise,
+ * and in answers stored before it was kept.
  */
 @Serializable
 data class ResolvedObject(
@@ -29,6 +31,7 @@ data class ResolvedObject(
     val subType: String,
     val sourceType: String?,
     val source: String,
+    val sizeArcmin: Double? = null,
 )
 
 sealed interface ResolveOutcome {

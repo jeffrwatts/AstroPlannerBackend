@@ -20,6 +20,7 @@ DEPLOY_SA=backend-deployer@$PROJECT.iam.gserviceaccount.com
 WORKER_SA=sky-image-worker@$PROJECT.iam.gserviceaccount.com
 PUSHER_SA=sky-image-pusher@$PROJECT.iam.gserviceaccount.com
 PHOTOMETRY_SA=photometry-worker@$PROJECT.iam.gserviceaccount.com
+LOOKUP_SA=lookup-service@$PROJECT.iam.gserviceaccount.com
 PUBSUB_AGENT=service-$PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com
 
 if [ -z "$(gcloud config get-value account 2>/dev/null)" ]; then
@@ -71,8 +72,9 @@ step "Pub/Sub may move failed requests to $DEAD_TOPIC"
 gcloud pubsub topics add-iam-policy-binding "$DEAD_TOPIC" --member="serviceAccount:$PUBSUB_AGENT" --role=roles/pubsub.publisher --quiet >/dev/null && echo "may publish dead letters" || FAILED=1
 gcloud pubsub subscriptions add-iam-policy-binding "$PUSH_SUB" --member="serviceAccount:$PUBSUB_AGENT" --role=roles/pubsub.subscriber --quiet >/dev/null && echo "may take them from $PUSH_SUB" || FAILED=1
 
-step "The photometry worker may ask for images"
-gcloud pubsub topics add-iam-policy-binding "$TOPIC" --member="serviceAccount:$PHOTOMETRY_SA" --role=roles/pubsub.publisher --quiet >/dev/null && echo "may publish to $TOPIC" || FAILED=1
+step "The photometry worker and the lookup service may ask for images"
+gcloud pubsub topics add-iam-policy-binding "$TOPIC" --member="serviceAccount:$PHOTOMETRY_SA" --role=roles/pubsub.publisher --quiet >/dev/null && echo "photometry-worker may publish to $TOPIC" || FAILED=1
+gcloud pubsub topics add-iam-policy-binding "$TOPIC" --member="serviceAccount:$LOOKUP_SA" --role=roles/pubsub.publisher --quiet >/dev/null && echo "lookup-service may publish to $TOPIC" || FAILED=1
 
 step "GitHub deploys may deploy the worker as sky-image-worker"
 gcloud iam service-accounts add-iam-policy-binding "$WORKER_SA" --member="serviceAccount:$DEPLOY_SA" --role=roles/iam.serviceAccountUser --quiet >/dev/null && echo "may deploy as sky-image-worker" || FAILED=1
