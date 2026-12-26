@@ -56,8 +56,16 @@ are served with `Cache-Control: public, max-age=300`, field files with `max-age=
 
 ## Variables: prepared by the photometry worker
 
-`ops/seed-stars.sh` queues the stars of `photometry/data/seed-stars.csv` on the Cloud Tasks queue
-`aavso-chart-requests`; the private photometry worker prepares each one:
+Stars reach the Cloud Tasks queue `aavso-chart-requests` two ways, and the private photometry worker
+prepares each one:
+
+- **On request:** the app adds a star whose file the bucket doesn't have, and asks the lookup service
+  to prepare it (`POST /v1/prepare/{id}`, `specs/openapi.yaml`, app ADR 0033). The answer is 202 with
+  no body; the app keeps reading the bucket. At most 100 new stars a day per instance (the service
+  runs at most 2); a star already prepared or queued doesn't count.
+- **Ahead of time:** `ops/seed-stars.sh` queues the stars of `photometry/data/seed-stars.csv`.
+
+The worker fills the file:
 
 - **From the index:** `id`, `name`, `vsxOid`, `raHours`, `decDegrees`, `variableType`, the magnitude
   range and the ephemeris. Only variables in the index are prepared.

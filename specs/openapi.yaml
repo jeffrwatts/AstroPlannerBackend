@@ -69,6 +69,59 @@ paths:
       summary: Liveness
       responses:
         "200": { description: ok }
+  /v1/prepare/{id}:
+    post:
+      summary: Ask for a star the bucket doesn't have yet to be prepared
+      description: >
+        App ADR 0033, specs/photometry-stars-v1.md. Queues the star for the photometry worker and
+        returns at once; the answer never carries the star, which the app reads from the bucket. A star
+        already prepared or queued is accepted without using the daily quota. Requests pass App Check
+        (when enforced) and the same per-install and per-address limits as lookups.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: A variable's id in the photometry index, `vsx` and the VSX OID.
+          schema: { type: string, pattern: "^vsx[1-9][0-9]{0,9}$" }
+          example: vsx25269
+        - name: X-Firebase-AppCheck
+          in: header
+          required: false
+          schema: { type: string }
+        - name: X-Install-Id
+          in: header
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        "202":
+          description: Queued, queued already, or prepared already. No body.
+        "400":
+          description: Not a star id.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          description: App Check is enforced and the token is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: Not a variable in the photometry index.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Today's quota of new stars, or the caller's request limit, is used up. See Retry-After (seconds).
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: The index, the bucket or the queue could not be reached.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 components:
   schemas:
     ResolveResponse:

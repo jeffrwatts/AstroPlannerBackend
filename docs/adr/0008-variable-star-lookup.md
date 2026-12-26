@@ -193,3 +193,11 @@ stays as it is and is redesigned with deep-sky lookups in that ADR's phase 2. Un
   ADR 0032 designs preparation on request; that design starts from this ADR's step 3 in the history.
 - A star file younger than 60 days is left as it is when queued again, so re-preparing one sooner
   means deleting its file first.
+
+## Amendment (2026-12-26): preparation on request returns, as a 202-only route
+
+App ADR 0033 brings preparation on request back as `POST /v1/prepare/{id}`. It queues the star and
+answers 202 with no body: the app reads the star's file from the bucket, never from the service. A
+star already prepared or queued is accepted without using the daily quota of 100 new stars per
+instance. Stale files are not refreshed on request.
+

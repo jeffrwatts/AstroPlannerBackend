@@ -13,6 +13,7 @@ QUEUE=aavso-chart-requests
 DEPLOY_SA=backend-deployer@$PROJECT.iam.gserviceaccount.com
 WORKER_SA=photometry-worker@$PROJECT.iam.gserviceaccount.com
 TASKS_SA=aavso-tasks@$PROJECT.iam.gserviceaccount.com
+LOOKUP_SA=lookup-service@$PROJECT.iam.gserviceaccount.com
 
 if [ -z "$(gcloud config get-value account 2>/dev/null)" ]; then
   echo "Cloud Shell is not signed in. Run: gcloud auth login   then run this script again."
@@ -49,6 +50,10 @@ sleep 5
 # Project-wide invoker: the only other Cloud Run service is the lookup service, which is public anyway.
 # A grant on the worker alone would have to wait for its first deploy.
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$TASKS_SA" --role=roles/run.invoker --condition=None --quiet >/dev/null && echo "may invoke Cloud Run services" || FAILED=1
+
+step "The lookup service may queue tasks signed as aavso-tasks (its prepare route, app ADR 0033)"
+gcloud tasks queues add-iam-policy-binding "$QUEUE" --location="$REGION" --member="serviceAccount:$LOOKUP_SA" --role=roles/cloudtasks.enqueuer --quiet >/dev/null && echo "may add tasks to $QUEUE" || FAILED=1
+gcloud iam service-accounts add-iam-policy-binding "$TASKS_SA" --member="serviceAccount:$LOOKUP_SA" --role=roles/iam.serviceAccountUser --quiet >/dev/null && echo "may sign tasks as aavso-tasks" || FAILED=1
 
 step "GitHub deploys may deploy the worker as photometry-worker"
 gcloud iam service-accounts add-iam-policy-binding "$WORKER_SA" --member="serviceAccount:$DEPLOY_SA" --role=roles/iam.serviceAccountUser --quiet >/dev/null && echo "may deploy as photometry-worker" || FAILED=1
