@@ -33,6 +33,13 @@ source caches, with display names curated in `catalog/data/names.csv` and missin
 ./gradlew :catalog:run --args=build   # rebuild catalog/out/catalog.json and report.md, offline
 ```
 
+## Equipment
+
+`equipment/equipment.json` is the list the app's setup picker offers: telescopes, cameras and smart
+telescopes with the numbers that set a field of view ([ADR 0009](docs/adr/0009-equipment-list.md),
+[`specs/equipment-v1.md`](specs/equipment-v1.md)). It is curated outside this repository and
+committed here; the **Publish equipment** workflow uploads it on merges to `main`.
+
 `:photometry` builds the photometry index, everything the app can add to its Photometry tab, and one
 file per standard field ([ADR 0008](docs/adr/0008-variable-star-lookup.md),
 [`specs/photometry-index-v1.md`](specs/photometry-index-v1.md), [`specs/photometry-stars-v1.md`](specs/photometry-stars-v1.md)):

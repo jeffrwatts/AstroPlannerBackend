@@ -1,0 +1,53 @@
+name: Publish equipment
+
+# Uploads the committed equipment list (equipment/equipment.json, specs/equipment-v1.md, ADR 0009)
+# to the public bucket when a change to it reaches main. The file is reviewed in the pull request;
+# this workflow builds nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: [equipment/equipment.json]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-equipment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # Only main's copy of this workflow may act as the image job's Google Cloud identity.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # exchanged for the sky-image-job service account (Workload Identity Federation)
+    env:
+      BUCKET: ${{ vars.SKY_IMAGE_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the file parses and holds every list
+        run: |
+          jq -e '.version == 1 and (.released | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
+            and (.telescopes | length) > 0 and (.cameras | length) > 0 and (.smartTelescopes | length) > 0
+            and ([.telescopes[], .smartTelescopes[]] | all(.focalLengthMm > 0))
+            and ([.cameras[], .smartTelescopes[]] | all(.pixelSizeUm > 0 and .widthPx > 0 and .heightPx > 0))' \
+            equipment/equipment.json > /dev/null
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Upload
+        run: |
+          gcloud storage cp equipment/equipment.json "gs://$BUCKET/equipment/v1/equipment.json" \
+            --content-type='application/json; charset=utf-8' --cache-control='public, max-age=86400'
+          echo "Published $(jq '.telescopes | length' equipment/equipment.json) telescopes, $(jq '.cameras | length' equipment/equipment.json) cameras and $(jq '.smartTelescopes | length' equipment/equipment.json) smart telescopes to https://storage.googleapis.com/$BUCKET/equipment/v1/equipment.json" >> "$GITHUB_STEP_SUMMARY"
