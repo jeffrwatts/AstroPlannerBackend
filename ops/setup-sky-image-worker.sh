@@ -21,6 +21,7 @@ WORKER_SA=sky-image-worker@$PROJECT.iam.gserviceaccount.com
 PUSHER_SA=sky-image-pusher@$PROJECT.iam.gserviceaccount.com
 PHOTOMETRY_SA=photometry-worker@$PROJECT.iam.gserviceaccount.com
 LOOKUP_SA=lookup-service@$PROJECT.iam.gserviceaccount.com
+JOB_SA=sky-image-job@$PROJECT.iam.gserviceaccount.com
 PUBSUB_AGENT=service-$PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com
 
 if [ -z "$(gcloud config get-value account 2>/dev/null)" ]; then
@@ -39,7 +40,7 @@ FAILED=0
 step "Enable Pub/Sub"
 gcloud services enable pubsub.googleapis.com || FAILED=1
 
-step "Topics: $TOPIC, and $DEAD_TOPIC for requests that failed 5 times"
+step "Topics: $TOPIC, and $DEAD_TOPIC for requests that failed 20 times"
 create gcloud pubsub topics create "$TOPIC"
 create gcloud pubsub topics create "$DEAD_TOPIC"
 
@@ -62,9 +63,11 @@ gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$PUSH
 # Pub/Sub mints the push's OIDC tokens as sky-image-pusher (needed in projects made before April 2021; harmless after).
 gcloud iam service-accounts add-iam-policy-binding "$PUSHER_SA" --member="serviceAccount:$PUBSUB_AGENT" --role=roles/iam.serviceAccountTokenCreator --quiet >/dev/null && echo "Pub/Sub may sign tokens as sky-image-pusher" || FAILED=1
 
-step "Push subscription $PUSH_SUB: to the worker, 10 minutes a request, retries 10 s to 10 min, dead letter after 5"
+# 20 attempts with backoff up to 10 minutes: a burst of requests (a day's campaign stars) waits for the
+# one worker instead of running out of attempts while it is busy.
+step "Push subscription $PUSH_SUB: to the worker, 10 minutes a request, retries 10 s to 10 min, dead letter after 20"
 SUB_SETTINGS=(--push-endpoint="$WORKER_URL/v1/image-requests" --push-auth-service-account="$PUSHER_SA" --push-auth-token-audience="$WORKER_URL"
-  --ack-deadline=600 --min-retry-delay=10s --max-retry-delay=600s --dead-letter-topic="$DEAD_TOPIC" --max-delivery-attempts=5)
+  --ack-deadline=600 --min-retry-delay=10s --max-retry-delay=600s --dead-letter-topic="$DEAD_TOPIC" --max-delivery-attempts=20)
 create gcloud pubsub subscriptions create "$PUSH_SUB" --topic="$TOPIC" "${SUB_SETTINGS[@]}"
 gcloud pubsub subscriptions update "$PUSH_SUB" "${SUB_SETTINGS[@]}" --quiet >/dev/null && echo "settings applied" || FAILED=1
 
@@ -72,9 +75,11 @@ step "Pub/Sub may move failed requests to $DEAD_TOPIC"
 gcloud pubsub topics add-iam-policy-binding "$DEAD_TOPIC" --member="serviceAccount:$PUBSUB_AGENT" --role=roles/pubsub.publisher --quiet >/dev/null && echo "may publish dead letters" || FAILED=1
 gcloud pubsub subscriptions add-iam-policy-binding "$PUSH_SUB" --member="serviceAccount:$PUBSUB_AGENT" --role=roles/pubsub.subscriber --quiet >/dev/null && echo "may take them from $PUSH_SUB" || FAILED=1
 
-step "The photometry worker and the lookup service may ask for images"
+step "The photometry worker, the lookup service and the campaigns workflow may ask for images"
 gcloud pubsub topics add-iam-policy-binding "$TOPIC" --member="serviceAccount:$PHOTOMETRY_SA" --role=roles/pubsub.publisher --quiet >/dev/null && echo "photometry-worker may publish to $TOPIC" || FAILED=1
 gcloud pubsub topics add-iam-policy-binding "$TOPIC" --member="serviceAccount:$LOOKUP_SA" --role=roles/pubsub.publisher --quiet >/dev/null && echo "lookup-service may publish to $TOPIC" || FAILED=1
+# The Publish campaigns workflow, as sky-image-job: asks again for campaign stars whose images are missing.
+gcloud pubsub topics add-iam-policy-binding "$TOPIC" --member="serviceAccount:$JOB_SA" --role=roles/pubsub.publisher --quiet >/dev/null && echo "sky-image-job may publish to $TOPIC" || FAILED=1
 
 step "GitHub deploys may deploy the worker as sky-image-worker"
 gcloud iam service-accounts add-iam-policy-binding "$WORKER_SA" --member="serviceAccount:$DEPLOY_SA" --role=roles/iam.serviceAccountUser --quiet >/dev/null && echo "may deploy as sky-image-worker" || FAILED=1
