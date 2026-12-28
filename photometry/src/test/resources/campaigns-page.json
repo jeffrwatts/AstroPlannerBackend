@@ -1,0 +1,79 @@
+{
+ "count": 32,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 943,
+   "title": "Long-term Hα Spectroscopic Monitoring of zet Tau: Disk Emission, V/R Variability, and Central Absorption",
+   "state": "Active",
+   "abstract": "zet Tau (HD 37202) is a Be binary showing long-term Hα variability. Previous observations revealed a 1330-day V/R cycle ",
+   "target": [
+    "zet Tau"
+   ],
+   "start_date": "2026-12-08",
+   "end_date": "2030-12-24",
+   "requested_data_types": "Spectroscopy",
+   "forum_url": "https://forums.aavso.org/t/observing-campaign-943-long-term-h-spectroscopic-monitoring-of-zet-tau-disk-emission-v-r-variability-and-central-absorption/5906",
+   "notes_public": "",
+   "created_at": "2026-11-25T17:47:57.886394Z",
+   "updated_at": "2026-12-08T16:04:46.872058Z"
+  },
+  {
+   "id": 938,
+   "title": "Finding Phase-Step delta Scuti Variables with Ground-based Observations",
+   "state": "Active",
+   "abstract": "During a summer REU program in 2024 a number of strange O-C diagrams were found in data from the NASA TESS satellite. Th",
+   "target": [
+    "MW Cam",
+    "MP UMa",
+    "AA LMi",
+    "V0336 Aps",
+    "CH Ant",
+    "ATO J103.0204-08.2002",
+    "V0952 Ara",
+    "GSC 03308-00462",
+    "CzeV616"
+   ],
+   "start_date": "2026-07-14",
+   "end_date": "2027-04-30",
+   "requested_data_types": "Photometry",
+   "forum_url": "https://forums.aavso.org/t/observing-campaign-938-finding-phase-step-delta-scuti-variables-with-ground-based-observations/4789",
+   "notes_public": "",
+   "created_at": "2026-07-01T15:49:18.058605Z",
+   "updated_at": "2026-07-14T20:52:43.209270Z"
+  },
+  {
+   "id": 929,
+   "title": "Request for frequent monitoring of RU Peg",
+   "state": "Active",
+   "abstract": "Dr. Akash Agarwal (Raman Research Institute) requests frequent monitoring of the dwarf nova RU Peg to support an approve",
+   "target": [
+    "RU Peg"
+   ],
+   "start_date": "2026-05-21",
+   "end_date": "2027-01-04",
+   "requested_data_types": "Photometry",
+   "forum_url": "https://forums.aavso.org/t/observing-campaign-929-request-for-frequent-monitoring-of-ru-peg/4486",
+   "notes_public": "",
+   "created_at": "2026-05-13T02:09:51.325796Z",
+   "updated_at": "2026-05-21T14:16:14.751752Z"
+  },
+  {
+   "id": 907,
+   "title": "Nova in Sgr: V7994 Sgr (N Sgr 2025 No. 4 = TCP J18035290-3127298 = TCP J18035278-3127240)",
+   "state": "Active",
+   "abstract": "V7994 Sgr (N Sgr 2025 No. 4 = TCP J18035290-3127298 = TCP J18035278-3127240) was independently discovered by three obser",
+   "target": [
+    "V7994 Sgr"
+   ],
+   "start_date": "2025-09-24",
+   "end_date": "2027-09-30",
+   "requested_data_types": "Photometry, Spectroscopy",
+   "forum_url": "https://forums.aavso.org/t/observing-campaign-907-nova-in-sgr-v7994-sgr-n-sgr-2025-no-4-tcp-j18035290-3127298-tcp-j18035278-3127240/3285",
+   "notes_public": "",
+   "created_at": "2025-09-25T00:46:07.726591Z",
+   "updated_at": "2025-09-25T00:48:11.210820Z"
+  }
+ ]
+}

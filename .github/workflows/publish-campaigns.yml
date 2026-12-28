@@ -1,0 +1,63 @@
+name: Publish campaigns
+
+# AAVSO's current photometry campaigns, every target resolved (ADR 0010,
+# specs/photometry-campaigns-v1.md): built and uploaded daily. Nothing is committed; when AAVSO
+# doesn't answer, the job fails and yesterday's file stays.
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # 01:00 in Hawaii, 11:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: publish-campaigns
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # Only main's copy of this workflow may act as the image job's Google Cloud identity.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # exchanged for the sky-image-job service account (Workload Identity Federation)
+    env:
+      BUCKET: ${{ vars.SKY_IMAGE_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Yesterday's file, so names resolved before aren't asked about again. Missing on the first run.
+      - name: Fetch the published file
+        run: curl -fsS -o "$RUNNER_TEMP/previous.json" "https://storage.googleapis.com/$BUCKET/photometry/v1/campaigns.json" || true
+
+      - name: Build
+        run: ./gradlew :photometry:run --args="campaigns $RUNNER_TEMP/previous.json"
+
+      - name: Check the file parses and lists campaigns
+        run: |
+          jq -e '.version == 1 and (.campaigns | length) > 0' photometry/build/campaigns/campaigns.json > /dev/null
+          cat photometry/build/campaigns/campaigns-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Upload
+        run: |
+          gcloud storage cp photometry/build/campaigns/campaigns.json "gs://$BUCKET/photometry/v1/campaigns.json" \
+            --content-type='application/json; charset=utf-8' --cache-control='public, max-age=21600'
+          echo "Published to https://storage.googleapis.com/$BUCKET/photometry/v1/campaigns.json" >> "$GITHUB_STEP_SUMMARY"

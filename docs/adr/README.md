@@ -15,3 +15,4 @@ Decisions about the app are in the app repository's `docs/adr/`.
 | [0007](0007-photometry-targets-from-a-committed-aavso-cache.md) | Photometry targets, built from a committed AAVSO cache | Superseded |
 | [0008](0008-variable-star-lookup.md) | Variable star lookup: a searchable list, prepared on demand | Proposed |
 | [0009](0009-equipment-list.md) | Equipment list for the setup picker | Proposed |
+| [0010](0010-aavso-campaigns.md) | AAVSO campaigns, published daily with every target resolved | Proposed |
