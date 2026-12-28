@@ -53,6 +53,7 @@ private fun runLookup(config: Config) {
     val client = resolverHttpClient()
     val catalog = CatalogSource(client, config.catalogFeedUrl)
     val index = PhotometryIndexSource(client, config.photometryIndexUrl)
+    val campaigns = PhotometryIndexSource.campaigns(client, config.campaignsUrl)
     val store = config.firestoreProject
         ?.let { FirestoreResolvedNameStore(FirestoreOptions.newBuilder().setProjectId(it).build().service) }
         ?: InMemoryResolvedNameStore()
@@ -67,7 +68,7 @@ private fun runLookup(config: Config) {
             ?.let { LookupImageRequests(PubSubImageRequestPublisher(client, MetadataAccessTokens(client), it)) },
     )
     val prepare = PrepareRequests(
-        variables = { index.ensureLoaded(); index.current.keys },
+        variables = { index.ensureLoaded(); campaigns.ensureLoaded(); index.current.keys + campaigns.current.keys },
         store = GcsStarStore(client, config.bucket, tokens = null),
         queue = config.photometryQueue
             ?.let { CloudTasksQueue(client, MetadataAccessTokens(client), it.queue, it.workerUrl, it.invokerAccount) }
@@ -78,6 +79,7 @@ private fun runLookup(config: Config) {
     embeddedServer(CIO, port = config.port) {
         catalog.start(this)
         index.start(this)
+        campaigns.start(this)
         lookupApi(
             service = service,
             appCheck = verifier,
@@ -91,13 +93,16 @@ private fun runLookup(config: Config) {
 
 /**
  * The private worker Cloud Tasks calls (backend ADR 0008); Cloud Run lets only the tasks' account in.
- * Tasks are queued by the lookup service's prepare route (app ADR 0033) and by `ops/seed-stars.sh`.
+ * Tasks are queued by the lookup service's prepare route (app ADR 0033), by `ops/seed-stars.sh`, and for
+ * campaign stars by the Publish campaigns workflow (backend ADR 0010).
  */
 private fun runPhotometryWorker(config: Config) {
     val client = resolverHttpClient()
     val variables = PhotometryIndexSource(client, config.photometryIndexUrl)
+    val campaigns = PhotometryIndexSource.campaigns(client, config.campaignsUrl)
     val preparer = StarPreparer(
-        variables = { variables.current },
+        variables = { variables.current + campaigns.current },
+        refresh = { campaigns.reloadIfOlderThan(10.minutes) },
         vsp = HttpVspSource(client),
         store = GcsStarStore(client, config.bucket, MetadataAccessTokens(client)),
         refreshAfterDays = config.starRefreshDays,
@@ -105,7 +110,8 @@ private fun runPhotometryWorker(config: Config) {
     )
     embeddedServer(CIO, port = config.port) {
         variables.start(this)
-        workerApi(preparer, ready = { variables.ensureLoaded(); variables.current.isNotEmpty() })
+        campaigns.start(this)
+        workerApi(preparer, ready = { variables.ensureLoaded(); campaigns.ensureLoaded(); variables.current.isNotEmpty() })
     }.start(wait = true)
 }
 

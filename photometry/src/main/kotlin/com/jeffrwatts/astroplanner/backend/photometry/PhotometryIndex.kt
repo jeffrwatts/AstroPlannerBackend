@@ -83,9 +83,9 @@ object PhotometryIndex {
 fun IndexEntry.toVariable(): Variable {
     require(kind == Kind.VARIABLE) { "$id is not a variable" }
     return Variable(
-        id = id, vsxOid = vsxOid!!, name = name, raHours = raHours, decDegrees = decDegrees, variableType = variableType!!,
-        magnitudeBright = magnitudeBright!!, magnitudeFaint = magnitudeFaint, magnitudeBand = magnitudeBand,
-        periodDays = periodDays!!, periodUncertaintyDays = periodUncertaintyDays!!, epochHjd = epochHjd!!, epochKind = epochKind!!,
+        id = id, vsxOid = vsxOid!!, name = name, raHours = raHours, decDegrees = decDegrees, variableType = variableType,
+        magnitudeBright = magnitudeBright, magnitudeFaint = magnitudeFaint, magnitudeBand = magnitudeBand,
+        periodDays = periodDays, periodUncertaintyDays = periodUncertaintyDays, epochHjd = epochHjd, epochKind = epochKind,
     )
 }
 

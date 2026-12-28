@@ -62,7 +62,25 @@ data class CampaignTarget(
     val periodDays: Double? = null,
 ) {
     val resolved: Boolean get() = id != null
+
+    /**
+     * The star as the photometry worker prepares it, by VSX's name: no ephemeris, since only index
+     * stars have one the app predicts from. Null when unresolved.
+     */
+    fun toVariable(): Variable? {
+        val id = id ?: return null
+        return Variable(
+            id = id, vsxOid = vsxOid ?: return null, name = vsxName ?: name,
+            raHours = raHours ?: return null, decDegrees = decDegrees ?: return null,
+            variableType = variableType, magnitudeBright = magnitudeBright, magnitudeFaint = magnitudeFaint,
+            magnitudeBand = magnitudeBand, periodDays = null, periodUncertaintyDays = null, epochHjd = null, epochKind = null,
+        )
+    }
 }
+
+/** Every resolved target of every campaign, by id: the campaign stars the worker may prepare. */
+fun CampaignsFile.variables(): Map<String, Variable> =
+    campaigns.flatMap { it.targets }.mapNotNull { it.toVariable() }.associateBy { it.id }
 
 /** One campaign as AAVSO's `/v2/api/campaigns` returns it; only the fields used. */
 @Serializable

@@ -28,6 +28,8 @@ data class Config(
     val bucket: String = "astroplanner-sky-images",
     /** The photometry index; its variables are the stars the worker may prepare. */
     val photometryIndexUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/index.json",
+    /** The campaigns file; its resolved targets may be prepared too (backend ADR 0010). */
+    val campaignsUrl: String = "https://storage.googleapis.com/astroplanner-sky-images/photometry/v1/campaigns.json",
     /** Where the lookup service queues preparation requests (app ADR 0033). */
     val photometryQueue: PhotometryQueueConfig? = null,
     /** A star file younger than this is left as it is when its star is queued again (backend ADR 0008). */
@@ -52,6 +54,7 @@ data class Config(
             ),
             bucket = env["BUCKET"]?.takeIf { it.isNotBlank() } ?: Config().bucket,
             photometryIndexUrl = env["PHOTOMETRY_INDEX_URL"] ?: Config().photometryIndexUrl,
+            campaignsUrl = env["CAMPAIGNS_URL"] ?: Config().campaignsUrl,
             photometryQueue = env["PHOTOMETRY_QUEUE"]?.takeIf { it.isNotBlank() }?.let {
                 PhotometryQueueConfig(
                     queue = it,

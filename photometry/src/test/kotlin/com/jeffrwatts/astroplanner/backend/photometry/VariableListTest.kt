@@ -20,7 +20,7 @@ class VariableListTest {
         assertEquals("2026-10-18", file.vsxVersion)
         assertNull(VariableList.QUOTAS)
         val passing = VariableList.passingCountsOf(PhotometryPaths.variableCache.readText())
-        assertEquals(passing, file.variables.groupingBy { VariableList.groupOf(it.variableType)!! }.eachCount())
+        assertEquals(passing, file.variables.groupingBy { VariableList.groupOf(it.variableType!!)!! }.eachCount())
         assertEquals(15_811, file.variables.size)
         assertEquals(file.variables.size, file.variables.map { it.vsxOid }.toSet().size, "one entry per star")
     }
@@ -34,10 +34,10 @@ class VariableListTest {
     @Test
     fun everyStarCanBeTimed() {
         built.first.variables.forEach { v ->
-            assertTrue(v.magnitudeBright < VariableList.BRIGHTER_THAN, v.name)
-            assertTrue(v.periodDays > 0 && v.epochHjd > 2_400_000, v.name)
+            assertTrue(v.magnitudeBright!! < VariableList.BRIGHTER_THAN, v.name)
+            assertTrue(v.periodDays!! > 0 && v.epochHjd!! > 2_400_000, v.name)
             assertTrue(v.id == "vsx${v.vsxOid}", v.name)
-            assertEquals(VariableList.epochKindOf(v.variableType), v.epochKind, v.name)
+            assertEquals(VariableList.epochKindOf(v.variableType!!), v.epochKind, v.name)
         }
     }
 

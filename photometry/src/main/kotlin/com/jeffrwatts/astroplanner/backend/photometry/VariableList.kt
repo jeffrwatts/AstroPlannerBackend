@@ -214,7 +214,11 @@ data class VariableFile(
     val variables: List<Variable>,
 )
 
-/** One star of the variable list; the photometry worker reads it back from the index ([IndexEntry.toVariable]). */
+/**
+ * A star the photometry worker can prepare: one of the variable list, read back from the index
+ * ([IndexEntry.toVariable]), or a campaign target ([CampaignTarget.toVariable]), which may have no
+ * range, period or ephemeris.
+ */
 data class Variable(
     /** `vsx<oid>`: stable, and never a catalog id. */
     val id: String,
@@ -222,12 +226,12 @@ data class Variable(
     val name: String,
     val raHours: Double,
     val decDegrees: Double,
-    val variableType: String,
-    val magnitudeBright: Double,
+    val variableType: String?,
+    val magnitudeBright: Double?,
     val magnitudeFaint: Double? = null,
     val magnitudeBand: String? = null,
-    val periodDays: Double,
-    val periodUncertaintyDays: Double,
-    val epochHjd: Double,
-    val epochKind: EpochKind,
+    val periodDays: Double?,
+    val periodUncertaintyDays: Double?,
+    val epochHjd: Double?,
+    val epochKind: EpochKind?,
 )

@@ -65,3 +65,19 @@ class PhotometryIndexSourceTest {
         assertEquals(2, calls)
     }
 }
+
+class CampaignVariablesTest {
+    @kotlin.test.Test
+    fun resolvedTargetsOfEveryCampaignMayBePrepared() {
+        val text = """{"version":1,"fetchedAt":"2026-12-28T12:00:00Z","credits":[],"campaigns":[
+            {"id":926,"title":"t","abstract":"","startDate":"2026-05-13","requestedDataTypes":"Photometry","targets":[
+              {"name":"V380 Oph","id":"vsx20866","vsxName":"V0380 Oph","raHours":17.8371173,"decDegrees":6.09147,"vsxOid":20866,"variableType":"NL/VY"},
+              {"name":"Unknown 1"}]},
+            {"id":938,"title":"t","abstract":"","startDate":"2026-07-14","requestedDataTypes":"Photometry","targets":[
+              {"name":"MP UMa","id":"vsx136545","inIndex":true,"raHours":11.343798,"decDegrees":39.35017,"vsxOid":136545,"periodDays":0.0712805}]}]}"""
+        val stars = PhotometryIndexSource.campaignVariables(text)
+        kotlin.test.assertEquals(setOf("vsx20866", "vsx136545"), stars.keys, "the unresolved name is left out")
+        kotlin.test.assertEquals("V0380 Oph", stars.getValue("vsx20866").name, "VSP is asked by VSX's name")
+        kotlin.test.assertEquals(null, stars.getValue("vsx136545").epochKind, "the index, not the campaign, carries ephemerides")
+    }
+}
