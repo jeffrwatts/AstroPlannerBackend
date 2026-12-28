@@ -1081,6 +1081,22 @@
             "frameArcmin": 18
         },
         {
+            "id": "ic59ic63",
+            "name": "Ghosts of Cassiopeia",
+            "designations": [],
+            "aliases": [
+                "Ghosts of Cass",
+                "IC 59",
+                "IC 63"
+            ],
+            "catalogs": [],
+            "raHours": 0.9725,
+            "decDegrees": 60.9278,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "frameArcmin": 60
+        },
+        {
             "id": "ic63",
             "name": "IC 63",
             "designations": [
@@ -1223,6 +1239,22 @@
                 "major": 30.2
             },
             "frameArcmin": 52
+        },
+        {
+            "id": "leotriplet",
+            "name": "Leo Triplet",
+            "designations": [],
+            "aliases": [
+                "M 65",
+                "M 66",
+                "NGC 3628"
+            ],
+            "catalogs": [],
+            "raHours": 11.3308667,
+            "decDegrees": 13.28,
+            "type": "galaxy",
+            "subType": "Galaxy Group",
+            "frameArcmin": 60
         },
         {
             "id": "m1",
@@ -3485,6 +3517,27 @@
                 "minor": 4.74
             },
             "frameArcmin": 9
+        },
+        {
+            "id": "markarian",
+            "name": "Markarian's Chain",
+            "designations": [],
+            "aliases": [
+                "M 84",
+                "M 86",
+                "NGC 4435",
+                "NGC 4438",
+                "NGC 4458",
+                "NGC 4461",
+                "NGC 4473",
+                "NGC 4477"
+            ],
+            "catalogs": [],
+            "raHours": 12.4438667,
+            "decDegrees": 12.9367,
+            "type": "galaxy",
+            "subType": "Galaxy Group",
+            "frameArcmin": 150
         },
         {
             "id": "mel25",
@@ -6618,6 +6671,22 @@
                 "minor": 10.0
             },
             "frameArcmin": 18
+        },
+        {
+            "id": "rhoophiuchi",
+            "name": "Rho Ophiuchi Complex",
+            "designations": [],
+            "aliases": [
+                "Rho Ophiuchi Cloud Complex",
+                "IC 4604",
+                "IC 4603"
+            ],
+            "catalogs": [],
+            "raHours": 16.4264,
+            "decDegrees": -23.45,
+            "type": "nebula",
+            "subType": "Emission Nebula",
+            "frameArcmin": 180
         },
         {
             "id": "sh2-101",

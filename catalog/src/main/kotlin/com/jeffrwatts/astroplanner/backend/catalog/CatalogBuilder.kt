@@ -68,6 +68,8 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
     private val replacedFrames = mutableListOf<String>()
     private val unusedTypes = mutableListOf<String>()
     private val replacedTypes = mutableListOf<String>()
+    private val groups = mutableListOf<CatalogObject>()
+    private val groupLines = mutableListOf<String>()
 
     fun addList(entries: List<ListEntry>) {
         for (entry in entries) {
@@ -159,6 +161,36 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
             draft.subType = row.subType
             draft.type = TypeOverrides.SUB_TYPES.getValue(row.subType)
             draft.typedByFile = true
+        }
+    }
+
+    /**
+     * Targets from `groups.csv` that frame several objects in one shot (ADR 0005, amended). Each is
+     * an object of its own with no designations, so every designation still belongs to one object;
+     * its members' designations are among its aliases, so it is found by them too. Call after the
+     * lists, names, sizes, frames and types: a group is checked against the finished objects.
+     */
+    fun addGroups(entries: List<GroupEntry>) {
+        for (g in entries) {
+            val missing = g.members.filter { index[Designations.key(it)] == null }
+            val clash = drafts.any { it.id == g.id } || groups.any { it.id == g.id } || index.containsKey(Designations.key(g.id))
+            if (missing.isNotEmpty() || clash) {
+                unresolved += "groups.csv ${g.id}: " + if (clash) "the id is already an object's or a designation's" else "members not in the catalog: ${missing.joinToString()}"
+                continue
+            }
+            groups += CatalogObject(
+                id = g.id,
+                name = g.name,
+                designations = emptyList(),
+                aliases = (g.aliases + g.members.mapNotNull(Designations::canonical)).filter { it != g.name }.distinct(),
+                catalogs = emptyList(),
+                raHours = round7(g.raHours),
+                decDegrees = round7(g.decDegrees),
+                type = TypeOverrides.SUB_TYPES.getValue(g.subType),
+                subType = g.subType,
+                frameArcmin = g.frameArcmin,
+            )
+            groupLines += "${g.id} (${g.name}): ${g.members.joinToString(", ")}; ${g.frameArcmin}′ frame"
         }
     }
 
@@ -257,7 +289,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
                 sizeArcmin = d.size,
                 frameArcmin = d.frameOverride ?: Framing.frameArcmin(d.size?.major, d.type, d.subType),
             )
-        }.sortedBy { it.id }
+        }.plus(groups).sortedBy { it.id }
         return CatalogFile(credits = credits, objects = objects) to report(objects)
     }
 
@@ -275,6 +307,7 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         appendLine("- Sized by sizes.csv: ${drafts.count { it.sizedByFile }}")
         appendLine("- Framed by frames.csv: ${drafts.count { it.frameOverride != null }}")
         appendLine("- Typed by types.csv: ${drafts.count { it.typedByFile }}")
+        appendLine("- Groups from groups.csv: ${groups.size}")
         appendLine()
         val messier = (1..110).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "m$n" } } }
         val caldwell = (1..109).filter { n -> objects.none { o -> o.designations.any { Designations.key(it) == "c$n" } } }
@@ -294,9 +327,10 @@ class CatalogBuilder(private val openNgc: OpenNgcData, private val vizier: Vizie
         section("types.csv replacing a source type", replacedTypes)
         section("OpenNGC clusters with nebula (`Cl+N`) kept as Open Cluster (add to types.csv if the nebula is the target)",
             drafts.filter { it.openNgcType == "Cl+N" && !it.typedByFile }.map { "${it.id} (${it.nameOverride ?: it.commonNames.firstOrNull() ?: it.id})" })
+        section("Groups (groups.csv)", groupLines)
         section("Designation conflicts", conflicts)
         section("Objects closer than 3′ to another (possible duplicates)", closePairs(objects))
-        section("Without a size", objects.filter { it.sizeArcmin == null }.map { "${it.id} (${it.name})" })
+        section("Without a size (groups aside)", objects.filter { it.sizeArcmin == null && groups.none { g -> g.id == it.id } }.map { "${it.id} (${it.name})" })
         section("Named only by a designation (add a name to names.csv if it has a better one)",
             objects.filter { it.name in it.designations }.map { it.name })
     }

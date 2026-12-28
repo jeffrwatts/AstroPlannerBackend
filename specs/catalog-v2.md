@@ -39,8 +39,16 @@ apps ignore.
 
 There is no constellation field: the app computes it from the position.
 
-The catalog holds single objects only. A shot framing several of them (the Leo Triplet, Markarian's
-Chain) is a framing: the user's own centre, rotation and frame, a separate feature.
+The catalog holds single objects, plus a few **groups** from `catalog/data/groups.csv` (ADR 0005,
+amended): well-known targets that frame several objects in one shot, such as the Leo Triplet. A
+group has:
+- an id that is not a designation (`leotriplet`, `ic59ic63`);
+- no `designations`, no `catalogs` and no `sizeArcmin`;
+- its members' designations among its `aliases`;
+- its own centre and `frameArcmin`.
+
+Any other shot framing several objects is a framing: the user's own centre, rotation and frame, a
+separate feature.
 
 ## Matching names
 
