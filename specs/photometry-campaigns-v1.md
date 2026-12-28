@@ -70,6 +70,11 @@ From `GET https://api.aavso.org/v2/api/campaigns?active=true`, every page, a cam
 
 An app shows an unresolved target (no `id`) by name only, without an Add button.
 
+A resolved target's comparison stars are in its star file, `photometry/v1/stars/<id>.json`
+(`specs/photometry-stars-v1.md`), as for index variables: the workflow queues every target without
+one right after publishing, and `POST /v1/prepare/{id}` accepts campaign ids. A campaign star's file
+has no `periodDays`, `epochHjd` or `epochKind` unless the star is in the index.
+
 ## How targets are resolved
 
 First answer wins:

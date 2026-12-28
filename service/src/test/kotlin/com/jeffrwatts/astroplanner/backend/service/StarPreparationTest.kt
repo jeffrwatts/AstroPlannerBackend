@@ -57,6 +57,36 @@ class StarPreparationTest {
         assertNotNull(store.files["photometry/raw/vsp/vsx136545/2027-01-15.json"], "the raw answer is kept under its day")
     }
 
+    /** A campaign target as `CampaignTarget.toVariable` gives it: VSX's name, no ephemeris, no range. */
+    private val v0380Oph = Variable(
+        id = "vsx20866", vsxOid = 20866, name = "V0380 Oph", raHours = 17.8371173, decDegrees = 6.09147, variableType = "NL/VY",
+        magnitudeBright = null, periodDays = null, periodUncertaintyDays = null, epochHjd = null, epochKind = null,
+    )
+
+    @Test
+    fun aCampaignStarWithoutAnEphemerisIsPreparedToo() = runTest {
+        val preparer = StarPreparer({ mapOf(v0380Oph.id to v0380Oph) }, vsp, store, clock)
+
+        assertEquals(PrepareOutcome.WRITTEN, preparer.prepare(v0380Oph.id))
+        assertEquals(listOf(Triple("V0380 Oph", 180, 15.0)), vsp.calls, "asked by VSX's name, to the default depth")
+        val star = stored(v0380Oph.id).star
+        assertEquals(null, star.periodDays)
+        assertEquals(null, star.epochKind)
+        assertEquals("NL/VY", star.variableType)
+    }
+
+    @Test
+    fun anUnknownStarReloadsTheListsOnceBeforeGivingUp() = runTest {
+        var lists = emptyMap<String, Variable>()
+        var refreshes = 0
+        val preparer = StarPreparer({ lists }, vsp, store, clock, refresh = { refreshes++; lists = mapOf(v0380Oph.id to v0380Oph) })
+
+        assertEquals(PrepareOutcome.WRITTEN, preparer.prepare(v0380Oph.id), "published since the lists were loaded")
+        assertEquals(1, refreshes)
+        assertEquals(PrepareOutcome.NOT_ON_LIST, preparer.prepare("vsx1"))
+        assertEquals(2, refreshes)
+    }
+
     @Test
     fun aRetryAfterSuccessAsksAavsoNothing() = runTest {
         preparer.prepare(mpUma.id)

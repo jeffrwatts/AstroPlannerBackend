@@ -106,7 +106,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "404":
-          description: Not a variable in the photometry index.
+          description: Neither a variable in the photometry index nor a resolved campaign target (specs/photometry-campaigns-v1.md).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }

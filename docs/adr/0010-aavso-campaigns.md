@@ -35,15 +35,24 @@ not timed.
   are capped at 15 a run, and names resolved yesterday are reused from the published file.
 - **Same module, same bucket:** the job is a command of `:photometry`, next to the index build, and
   publishes with the identity the other photometry workflows use.
+- **Campaign stars are prepared ahead of time.** The photometry worker and the prepare route accept a
+  campaign target as well as an index star (the worker loads `campaigns.json` beside the index, and
+  reloads it once for an id it doesn't know). After publishing, the workflow queues every resolved
+  target without a star file through the same Cloud Tasks queue, so comparison stars and pictures are
+  usually ready before anyone adds the star. The app's on-request preparation remains the fallback.
 
 ## Consequences
 
 - The app reads one small static file (about 30 KB) and works offline once it has it, as for the
   index (app ADR 0032).
 - Campaign stars that aren't in the index have no ephemeris, so the app needs a target without one:
-  altitude tonight, comparison stars and pictures, no predicted maxima or minima.
-- Preparing such a star (comparison stars, images) needs the photometry worker to accept campaign
-  stars as well as index stars. That is a separate change to the service.
+  altitude tonight, comparison stars and pictures, no predicted maxima or minima. The worker's star
+  model allows a star with no period, range or ephemeris; its chart then goes to magnitude 15.
+- Queueing adds one task per new campaign star (about 56 on the first day, a few a week after). Each
+  waits its turn at AAVSO's 20-second spacing, so a user's own request can wait behind a new campaign's
+  stars for some minutes.
+- The publish workflow's identity may add tasks signed as `aavso-tasks`
+  (`ops/setup-photometry-preparation.sh`, run again by the owner).
 - Cadence, filters and exposure requests stay in each campaign's abstract and forum thread; the file
   links the thread rather than parsing free text.
 - A campaign that ends drops out the next day. A user's added targets stay on their list.

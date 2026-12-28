@@ -64,11 +64,13 @@ class StarPreparer(
     private val refreshAfterDays: Int = 60,
     /** Asked for the survey images of each new or changed star (backend ADR 0006); none locally. */
     private val images: ImageRequestPublisher? = null,
+    /** Called once for an id the lists don't have, before giving up on it: a campaign star may be newer than the loaded list. */
+    private val refresh: suspend () -> Unit = {},
 ) {
     private val log = LoggerFactory.getLogger(StarPreparer::class.java)
 
     suspend fun prepare(id: String): PrepareOutcome {
-        val variable = variables()[id] ?: return PrepareOutcome.NOT_ON_LIST
+        val variable = variables()[id] ?: run { refresh(); variables()[id] } ?: return PrepareOutcome.NOT_ON_LIST
         val existing = store.read(StarPaths.star(id))
         val previous = existing?.let { starJson.decodeFromString(StarFile.serializer(), it.text) }
         val today = today(clock)
@@ -126,8 +128,12 @@ class StarPreparer(
 
         val STAR_CREDITS = CREDITS.filter { "Landolt" !in it.source }
 
-        /** At least 15; deeper for stars that fade below 14, so comparisons bracket the faint end. */
-        fun chartMagLimit(v: Variable): Double = maxOf(15.0, ceil((v.magnitudeFaint ?: v.magnitudeBright) + 1.0)).coerceAtMost(17.0)
+        /**
+         * At least 15; deeper for stars that fade below 14, so comparisons bracket the faint end. A
+         * campaign star with no range in VSX gets 15.
+         */
+        fun chartMagLimit(v: Variable): Double =
+            maxOf(15.0, ceil((v.magnitudeFaint ?: v.magnitudeBright ?: 14.0) + 1.0)).coerceAtMost(17.0)
 
         fun comparisonsOf(chart: VspChart): List<ComparisonStar> = chart.photometry.map { s ->
             ComparisonStar(s.auid, round(sexagesimal(s.ra), 7), round(sexagesimal(s.dec), 6), s.label, s.bands.map { Band(it.band, it.mag, it.error) })

@@ -1,8 +1,9 @@
 name: Publish campaigns
 
 # AAVSO's current photometry campaigns, every target resolved (ADR 0010,
-# specs/photometry-campaigns-v1.md): built and uploaded daily. Nothing is committed; when AAVSO
-# doesn't answer, the job fails and yesterday's file stays.
+# specs/photometry-campaigns-v1.md): built and uploaded daily, then every campaign star without a
+# star file is queued for preparation (comparison stars, then images). Nothing is committed; when
+# AAVSO doesn't answer, the job fails and yesterday's file stays.
 
 on:
   schedule:
@@ -61,3 +62,33 @@ jobs:
           gcloud storage cp photometry/build/campaigns/campaigns.json "gs://$BUCKET/photometry/v1/campaigns.json" \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=21600'
           echo "Published to https://storage.googleapis.com/$BUCKET/photometry/v1/campaigns.json" >> "$GITHUB_STEP_SUMMARY"
+
+      # Through the queue the lookup service and ops/seed-stars.sh use, so AAVSO is still asked at most
+      # once every 20 s. Stars with a file are skipped (the worker refreshes on use), so users' own
+      # requests don't wait behind stars already prepared. A dated task name lets tomorrow retry.
+      - name: Queue campaign stars for preparation
+        env:
+          PROJECT: astroplanner-backend
+          REGION: us-west1
+          QUEUE: aavso-chart-requests
+          WORKER_URL: https://photometry-worker-662528039437.us-west1.run.app
+          TASKS_SA: aavso-tasks@astroplanner-backend.iam.gserviceaccount.com
+        run: |
+          set -uo pipefail
+          day=$(date -u +%Y%m%d); queued=0; prepared=0; failed=0
+          for id in $(jq -r '[.campaigns[].targets[] | select(.id) | .id] | unique | .[]' photometry/build/campaigns/campaigns.json); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -I "https://storage.googleapis.com/$BUCKET/photometry/v1/stars/$id.json")
+            if [ "$code" = 200 ]; then prepared=$((prepared + 1)); continue; fi
+            if out=$(gcloud tasks create-http-task "$id-campaign-$day" --project="$PROJECT" --location="$REGION" --queue="$QUEUE" \
+                --url="$WORKER_URL/tasks/prepare-star" --method=POST \
+                --header="Content-Type: application/json" --body-content="{\"id\":\"$id\"}" \
+                --oidc-service-account-email="$TASKS_SA" --oidc-token-audience="$WORKER_URL" 2>&1); then
+              queued=$((queued + 1))
+            elif grep -q ALREADY_EXISTS <<<"$out"; then
+              queued=$((queued + 1))
+            else
+              failed=$((failed + 1)); echo "$id not queued: $out"
+            fi
+          done
+          echo "Preparation: $prepared campaign stars prepared already, $queued queued, $failed failed." | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$failed" = 0 ]
