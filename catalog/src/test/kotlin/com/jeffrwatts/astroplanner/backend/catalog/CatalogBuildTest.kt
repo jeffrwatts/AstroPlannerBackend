@@ -156,8 +156,8 @@ class CatalogBuildTest {
     fun theCommittedGroupsStandBesideTheirMembers() {
         val ghosts = objects.single { it.id == "ic59ic63" }
         assertEquals("Ghosts of Cassiopeia", ghosts.name)
-        assertEquals(0.9805556, ghosts.raHours)
-        assertEquals(61.1227778, ghosts.decDegrees)
+        assertEquals(0.9725, ghosts.raHours)
+        assertEquals(60.9278, ghosts.decDegrees)
         assertEquals(emptyList(), ghosts.designations, "a designation stays with its own object")
         assertTrue("IC 63" in ghosts.aliases, "a member finds the group too")
         assertEquals("ic63", byDesignation("IC 63").id)

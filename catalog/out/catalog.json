@@ -1090,8 +1090,8 @@
                 "IC 63"
             ],
             "catalogs": [],
-            "raHours": 0.9805556,
-            "decDegrees": 61.1227778,
+            "raHours": 0.9725,
+            "decDegrees": 60.9278,
             "type": "nebula",
             "subType": "Emission Nebula",
             "frameArcmin": 60
