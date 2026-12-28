@@ -82,7 +82,7 @@ class CatalogBuildTest {
     @Test
     fun theLookupServiceResolvesFromThePublishedFile() = kotlinx.coroutines.test.runTest {
         val resolver = CatalogResolver.fromFeed(CatalogPaths.catalog.readText())
-        for ((typed, id) in listOf("Caldwell 49" to "ngc2237", "C9" to "sh2-155", "Cave Nebula" to "sh2-155", "Barnard 72" to "b72", "Orion Nebula" to "m42")) {
+        for ((typed, id) in listOf("Caldwell 49" to "ngc2237", "C9" to "sh2-155", "Cave Nebula" to "sh2-155", "Barnard 72" to "b72", "Orion Nebula" to "m42", "Ghosts of Cassiopeia" to "ic59ic63", "Ghosts of Cass" to "ic59ic63", "IC 63" to "ic63", "Leo Triplet" to "leotriplet", "M 66" to "m66")) {
             val found = assertIs<ResolveOutcome.Found>(resolver.resolve(requireNotNull(ObjectName.parse(typed))), typed)
             assertEquals(id, found.obj.mainId, typed)
         }
@@ -150,5 +150,35 @@ class CatalogBuildTest {
     fun theCommittedOrionNebulaIsANebula() {
         assertEquals("Emission Nebula", byDesignation("M 42").subType)
         assertEquals(ObjectType.NEBULA, byDesignation("M 42").type)
+    }
+
+    @Test
+    fun theCommittedGroupsStandBesideTheirMembers() {
+        val ghosts = objects.single { it.id == "ic59ic63" }
+        assertEquals("Ghosts of Cassiopeia", ghosts.name)
+        assertEquals(0.9805556, ghosts.raHours)
+        assertEquals(61.1227778, ghosts.decDegrees)
+        assertEquals(emptyList(), ghosts.designations, "a designation stays with its own object")
+        assertTrue("IC 63" in ghosts.aliases, "a member finds the group too")
+        assertEquals("ic63", byDesignation("IC 63").id)
+        assertEquals(setOf("ic59ic63", "leotriplet", "markarian", "rhoophiuchi"), objects.filter { it.designations.isEmpty() }.map { it.id }.toSet())
+    }
+
+    @Test
+    fun aGroupWithAMemberOutsideTheCatalogOrATakenIdIsLeftOutAndReported() {
+        val builder = CatalogBuilder(OpenNgcData.bundled(), VizierTables(CatalogPaths.vizier))
+        builder.addList(listOf(ListEntry("other", listOf("M 65")), ListEntry("other", listOf("M 66"))))
+        builder.addGroups(
+            listOf(
+                GroupEntry("leotriplet", "Leo Triplet", 11.33, 13.28, "Galaxy Group", 60, listOf("M 65", "M 66"), emptyList()),
+                GroupEntry("pair", "Pair", 11.33, 13.28, "Galaxy Group", 60, listOf("M 65", "NGC 99999"), emptyList()),
+                GroupEntry("m65", "Taken", 11.33, 13.28, "Galaxy Group", 60, listOf("M 65", "M 66"), emptyList()),
+            ),
+        )
+        val (file, report) = builder.build(emptyList())
+        assertEquals(listOf("leotriplet", "m65", "m66"), file.objects.map { it.id })
+        assertEquals(ObjectType.GALAXY, file.objects.first().type)
+        assertTrue("groups.csv pair: members not in the catalog: NGC 99999" in report)
+        assertTrue("groups.csv m65: the id is already" in report)
     }
 }

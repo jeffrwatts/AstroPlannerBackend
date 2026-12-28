@@ -1,0 +1,13 @@
+# Targets that frame several catalog objects in one shot, listed as objects of their own because
+# imagers know them by that name (ADR 0005, amended 2026-12-28). Kept to well-known groups and
+# widely photographed fields; any other group shot is a framing the user saves on one of its
+# members. Ids are the ones the curated list in AstroPlannerData used. Columns, separated by ';':
+#   id ; name ; RA in decimal hours, J2000 ; Dec in decimal degrees, J2000 ; sub-type ;
+#   frame in whole arcminutes (3–300) ; members, comma-separated (each must be in the catalog) ;
+#   other names, comma-separated (optional)
+# The members' designations become aliases, so a search for one finds the group as well.
+# Ghosts of Cassiopeia: centre RA 0h 58m 50s, Dec +61° 07′ 22″, near γ Cas.
+ic59ic63;Ghosts of Cassiopeia;0.9805556;61.1227778;Emission Nebula;60;IC 59, IC 63;Ghosts of Cass
+leotriplet;Leo Triplet;11.3308667;13.28;Galaxy Group;60;M 65, M 66, NGC 3628
+markarian;Markarian's Chain;12.4438667;12.9367;Galaxy Group;150;M 84, M 86, NGC 4435, NGC 4438, NGC 4458, NGC 4461, NGC 4473, NGC 4477
+rhoophiuchi;Rho Ophiuchi Complex;16.4264;-23.45;Emission Nebula;180;IC 4604, IC 4603;Rho Ophiuchi Cloud Complex

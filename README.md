@@ -25,7 +25,8 @@ bucket instead of rendered on request for every phone.
 `:catalog` builds the app's full catalog (Messier, Caldwell and chosen
 Sharpless, Abell, Barnard, Lynds, van den Bergh and Arp objects) from small input files and committed
 source caches, with display names curated in `catalog/data/names.csv` and missing sizes in
-`catalog/data/sizes.csv`, and wider frames for a few objects in `catalog/data/frames.csv` ([ADR 0005](docs/adr/0005-catalog-built-from-source-catalogues.md),
+`catalog/data/sizes.csv`, wider frames for a few objects in `catalog/data/frames.csv`, and a few group targets (the Leo
+Triplet) in `catalog/data/groups.csv` ([ADR 0005](docs/adr/0005-catalog-built-from-source-catalogues.md),
 [`specs/catalog-v2.md`](specs/catalog-v2.md)). The **Publish catalog** workflow uploads it on merges to `main`.
 
 ```

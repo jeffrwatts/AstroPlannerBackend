@@ -23,6 +23,26 @@ data class FrameOverride(val designation: String, val frameArcmin: Int)
 /** A corrected sub-type for an object, by any one of its designations; the type follows from it. */
 data class TypeOverride(val designation: String, val subType: String)
 
+/**
+ * One row of `groups.csv`: a target framing several catalog objects in one shot, listed as an
+ * object of its own because imagers know it by that name (the Leo Triplet).
+ */
+data class GroupEntry(
+    /** Its id; it must not be the key of any designation. */
+    val id: String,
+    val name: String,
+    val raHours: Double,
+    val decDegrees: Double,
+    /** One of [TypeOverrides.SUB_TYPES]; the type follows from it. */
+    val subType: String,
+    /** The square field of its thumbnail and hero image, in whole arcminutes. */
+    val frameArcmin: Int,
+    /** Designations of the catalog objects it shows; each must be in the catalog. */
+    val members: List<String>,
+    /** Other names it goes by. */
+    val aliases: List<String>,
+)
+
 object Inputs {
     /** `messier.csv` and `caldwell.csv`: `number;designations`. The M or C number is added as the first designation. */
     fun numbered(file: File, catalog: String, prefix: String): List<ListEntry> = csvRows(file).map { row ->
@@ -64,6 +84,24 @@ object Inputs {
             "types.csv: expected `designation;subType` with a sub-type of ${TypeOverrides.SUB_TYPES.keys.joinToString()}, got ${row.joinToString(";")}"
         }
         TypeOverride(row[0], row[1])
+    }
+
+    /** `groups.csv`: `id;name;raHours;decDegrees;subType;frame;members[;aliases]`. */
+    fun groups(file: File): List<GroupEntry> = csvRows(file).map { row ->
+        val ra = row.getOrNull(2)?.toDoubleOrNull()
+        val dec = row.getOrNull(3)?.toDoubleOrNull()
+        val frame = row.getOrNull(5)?.toIntOrNull()
+        require(
+            row.size in 7..8 && row[0].matches(Regex("[a-z0-9]+")) && row[1].isNotEmpty() &&
+                ra != null && ra >= 0.0 && ra < 24.0 && dec != null && dec in -90.0..90.0 &&
+                row[4] in TypeOverrides.SUB_TYPES && frame != null && frame in Framing.MIN_ARCMIN..Framing.MAX_ARCMIN &&
+                split(row[6]).size >= 2,
+        ) {
+            "groups.csv: expected `id;name;raHours;decDegrees;subType;frame;members[;aliases]` with a lowercase id, " +
+                "a sub-type of ${TypeOverrides.SUB_TYPES.keys.joinToString()}, a frame of ${Framing.MIN_ARCMIN}–${Framing.MAX_ARCMIN}′ " +
+                "and at least two members, got ${row.joinToString(";")}"
+        }
+        GroupEntry(row[0], row[1], ra, dec, row[4], frame, split(row[6]), split(row.getOrElse(7) { "" }))
     }
 
     private fun split(designations: String) = designations.split(',').map { it.trim() }.filter { it.isNotEmpty() }

@@ -3,6 +3,25 @@
 - **Status:** Proposed
 - **Date:** 2026-12-23
 
+## Amendment 2026-12-28: a few group targets
+
+- **Change.** `catalog/data/groups.csv` lists a few targets that frame several objects in one shot,
+  each as an object of its own: the Ghosts of Cassiopeia, the Leo Triplet, Markarian's Chain and
+  the Rho Ophiuchi Complex. This relaxes "Objects only" below.
+- **Why.** These are known and searched for by their group name, and were in the curated list.
+  With "objects only" they could be reached only as a framing saved on one member, under that
+  member's name and picture. Which groups qualify is a judgement, not a rule: well-known groups
+  and widely photographed fields. Any other group shot stays a framing.
+- **How.**
+  - A row gives the id, name, centre, sub-type, frame and members.
+  - The old curated ids are kept (`ic59ic63`, `leotriplet`, `markarian`, `rhoophiuchi`), so they
+    match the photos the website publishes under them.
+  - A group has no designations, so each designation still belongs to one object. Its members'
+    designations are aliases, so a search for `IC 63` finds IC 63 first and the group too.
+  - No size and no catalogs; the frame comes from the row.
+  - A member missing from the catalog, or an id already taken, leaves the group out and is
+    reported.
+
 ## Context
 
 The app's catalog has been a hand-curated list of 96 imaging targets, written in a notebook in
