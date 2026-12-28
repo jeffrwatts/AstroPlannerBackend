@@ -35,6 +35,8 @@ object PhotometryPaths {
     val fieldFiles = File(out, "fields")
     /** The standard fields in the catalog's shape, for the Sky images workflow. */
     val fieldList = File(out, "fields.json")
+    /** The daily campaigns file and its report (ADR 0010): published by a workflow, not committed. */
+    val campaignsOut = File("build/campaigns")
     /** The catalog's ids, which photometry ids must not repeat. */
     val catalog = File("../catalog/out/catalog.json")
 }
@@ -65,6 +67,7 @@ private val json = Json { prettyPrint = true; encodeDefaults = false; explicitNu
  * `refresh <id>` drops one field's chart and fetches it again.
  * `fetch-variables` asks VizieR for VSX once and keeps the variable list's rows in `cache/vsx-list/`.
  * `build` rebuilds `out/` (the index, field files, the Sky images list and reports) from `data/` and `cache/`, offline.
+ * `campaigns [previous.json]` writes AAVSO's current photometry campaigns, every target resolved, to `build/campaigns/`.
  */
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
@@ -82,6 +85,11 @@ fun main(args: Array<String>) {
             println("Wrote ${index.targets.size} index entries to ${PhotometryPaths.index.path} and ${fieldFiles.size} field files to ${PhotometryPaths.fieldFiles.path}")
         }
         "fetch-variables" -> runBlocking { fetchVariables() }
+        "campaigns" -> {
+            val index = Json { ignoreUnknownKeys = true }.decodeFromString(IndexFile.serializer(), PhotometryPaths.index.readText())
+            val previous = args.getOrNull(1)?.let(::File)?.takeIf { it.exists() }?.let { runCatching { Campaigns.parse(it.readText()) }.getOrNull() }
+            runBlocking { fetchCampaigns(index, previous, PhotometryPaths.campaignsOut) }
+        }
         "fetch" -> runBlocking { fetch(fieldInputs()) }
         "refresh" -> {
             val id = args.getOrNull(1) ?: usage()
@@ -96,7 +104,7 @@ fun main(args: Array<String>) {
 }
 
 private fun usage(): Nothing {
-    System.err.println("usage: build | fetch | refresh <id> | fetch-variables")
+    System.err.println("usage: build | fetch | refresh <id> | fetch-variables | campaigns [previous.json]")
     exitProcess(2)
 }
 

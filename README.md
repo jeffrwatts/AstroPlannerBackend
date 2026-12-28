@@ -49,6 +49,9 @@ file per standard field ([ADR 0008](docs/adr/0008-variable-star-lookup.md),
 - **Standard fields:** `photometry/data/fields.csv` (SA 92–115), with each field's AAVSO VSP chart
   committed in `photometry/cache/vsp/`, so AAVSO is asked once per field.
 
+The **Publish campaigns** workflow publishes AAVSO's current photometry campaigns daily, every
+target resolved to a star (ADR 0010, [`specs/photometry-campaigns-v1.md`](specs/photometry-campaigns-v1.md)).
+
 The **Publish photometry** workflow uploads the index and field files on merges to `main`; a
 **Sky images** run on `photometry/out/fields.json` (its default) makes the fields' images.
 
