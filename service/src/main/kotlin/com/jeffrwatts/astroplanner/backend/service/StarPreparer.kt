@@ -1,5 +1,6 @@
 package com.jeffrwatts.astroplanner.backend.service
 
+import com.jeffrwatts.astroplanner.backend.photometry.AAVSO_SPACING
 import com.jeffrwatts.astroplanner.backend.photometry.CREDITS
 import com.jeffrwatts.astroplanner.backend.photometry.ComparisonStar
 import com.jeffrwatts.astroplanner.backend.photometry.Band
@@ -15,6 +16,9 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.slf4j.LoggerFactory
 import java.net.URLEncoder
 import kotlin.coroutines.cancellation.CancellationException
@@ -22,6 +26,9 @@ import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.roundToLong
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** One chart request to AAVSO VSP; the raw JSON, or an exception when VSP should be asked again later. */
 fun interface VspSource {
@@ -35,6 +42,30 @@ class HttpVspSource(private val client: HttpClient) : VspSource {
         val response = client.get(url) { header(HttpHeaders.UserAgent, USER_AGENT) }
         check(response.status.isSuccess()) { "VSP answered HTTP ${response.status.value}" }
         return response.bodyAsText()
+    }
+}
+
+/**
+ * [inner], with at least [spacing] between the end of one chart request and the start of the next.
+ * Cloud Tasks lets a burst through before its rate applies (13 charts in a minute on 2026-12-28), and
+ * the queue runs one task at a time, so spacing here holds AAVSO's 20 seconds whatever the queue does.
+ * A new instance starts with no wait.
+ */
+class SpacedVspSource(
+    private val inner: VspSource,
+    private val spacing: Duration = AAVSO_SPACING,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+) : VspSource {
+    private val lock = Mutex()
+    private var lastEnded: TimeMark? = null
+
+    override suspend fun chart(name: String, fovArcmin: Int, magLimit: Double): String = lock.withLock {
+        lastEnded?.let { val wait = spacing - it.elapsedNow(); if (wait.isPositive()) delay(wait) }
+        try {
+            inner.chart(name, fovArcmin, magLimit)
+        } finally {
+            lastEnded = timeSource.markNow()
+        }
     }
 }
 

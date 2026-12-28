@@ -103,7 +103,7 @@ private fun runPhotometryWorker(config: Config) {
     val preparer = StarPreparer(
         variables = { variables.current + campaigns.current },
         refresh = { campaigns.reloadIfOlderThan(10.minutes) },
-        vsp = HttpVspSource(client),
+        vsp = SpacedVspSource(HttpVspSource(client)),
         store = GcsStarStore(client, config.bucket, MetadataAccessTokens(client)),
         refreshAfterDays = config.starRefreshDays,
         images = config.imageRequestTopic?.let { PubSubImageRequestPublisher(client, MetadataAccessTokens(client), it) },
