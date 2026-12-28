@@ -2,7 +2,8 @@ name: Publish campaigns
 
 # AAVSO's current photometry campaigns, every target resolved (ADR 0010,
 # specs/photometry-campaigns-v1.md): built and uploaded daily, then every campaign star without a
-# star file is queued for preparation (comparison stars, then images). Nothing is committed; when
+# star file is queued for preparation (comparison stars, then images), and every one with a star file
+# but no hero image gets its images asked for again. Nothing is committed; when
 # AAVSO doesn't answer, the job fails and yesterday's file stays.
 
 on:
@@ -91,4 +92,34 @@ jobs:
             fi
           done
           echo "Preparation: $prepared campaign stars prepared already, $queued queued, $failed failed." | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$failed" = 0 ]
+
+      # A star asks for its images once, when its file is first written (specs/image-requests.md); a
+      # request lost then (dead-lettered, or the worker stopped between the file and the request) is
+      # never made again. So: each prepared campaign star whose hero is missing is asked for again,
+      # through the same topic, from the star file's own position. Stars still being prepared are
+      # left to their worker.
+      - name: Ask again for missing campaign star images
+        env:
+          PROJECT: astroplanner-backend
+          TOPIC: sky-image-requests
+        run: |
+          set -uo pipefail
+          present=0; asked=0; failed=0
+          for id in $(jq -r '[.campaigns[].targets[] | select(.id) | .id] | unique | .[]' photometry/build/campaigns/campaigns.json); do
+            star=$(curl -sf "https://storage.googleapis.com/$BUCKET/photometry/v1/stars/$id.json") || continue
+            request=$(jq -c '.star | {version: 1, raDegrees: (.raHours * 15), decDegrees, frameArcmin, name, requestedBy: "campaigns"}' <<<"$star")
+            # The worker's name for it: framedImagePath, four decimals rounded half away from zero (fixed4).
+            hero=$(jq -r 'def f4: (if . < 0 then -. else . end) as $a | ($a * 10000 + 0.5 | floor) as $s
+                | (if . < 0 and $s != 0 then "-" else "" end) + "\($s / 10000 | floor).\($s % 10000 | tostring | "000" + . | .[-4:])";
+              "dss2color/hero/\(.frameArcmin)arcmin/\(.raDegrees | f4)_\(.decDegrees | f4).jpg"' <<<"$request")
+            code=$(curl -s -o /dev/null -w '%{http_code}' -I "https://storage.googleapis.com/$BUCKET/$hero")
+            if [ "$code" = 200 ]; then present=$((present + 1)); continue; fi
+            if out=$(gcloud pubsub topics publish "$TOPIC" --project="$PROJECT" --message="$request" --attribute="imagePath=$hero" 2>&1); then
+              asked=$((asked + 1))
+            else
+              failed=$((failed + 1)); echo "$id: images not asked for: $out"
+            fi
+          done
+          echo "Images: $present campaign stars have theirs, $asked asked for again, $failed failed." | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$failed" = 0 ]

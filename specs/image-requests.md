@@ -15,8 +15,8 @@ Who publishes:
 | Name | Kind | Settings |
 |---|---|---|
 | `sky-image-requests` | topic | publishers: `photometry-worker`, `lookup-service` |
-| `sky-image-worker-push` | push subscription on `sky-image-requests` | endpoint `https://<worker>/v1/image-requests`; OIDC token for `sky-image-pusher`; ack deadline 600 s; retry backoff 10–600 s; dead letter after 5 attempts |
-| `sky-image-requests-dead` | topic | receives requests that failed 5 times |
+| `sky-image-worker-push` | push subscription on `sky-image-requests` | endpoint `https://<worker>/v1/image-requests`; OIDC token for `sky-image-pusher`; ack deadline 600 s; retry backoff 10–600 s; dead letter after 20 attempts |
+| `sky-image-requests-dead` | topic | receives requests that failed 20 times |
 | `sky-image-requests-dead-pull` | pull subscription on `sky-image-requests-dead` | retention 7 days |
 
 ## Message
@@ -40,7 +40,7 @@ The message's `data` is UTF-8 JSON:
 | `raDegrees`, `decDegrees` | J2000 position, as the lookup answered it. Paths are written from it exactly as `specs/sky-images.md` says. |
 | `frameArcmin` | The frame, 3 to 300, as in the lookup's answer and `specs/catalog-v2.md`. |
 | `name` | For logs only. |
-| `requestedBy` | For logs only: `photometry` from the photometry worker, `lookup` from the lookup service, `replay` when the owner publishes one again. |
+| `requestedBy` | For logs only: `photometry` from the photometry worker, `lookup` from the lookup service, `campaigns` from the Publish campaigns workflow asking again for a campaign star's missing images, `replay` when the owner publishes one again. |
 
 Attribute `imagePath`: the hero's path (`dss2color/hero/<frame>arcmin/<ra>_<dec>.jpg`), so logs
 and the dead-letter subscription show which object a request is for without decoding `data`.
@@ -62,7 +62,7 @@ For each image:
 | `204` | All four images exist (made now or before) | removes the request |
 | `204` | The survey does not cover an image's field (the same check as the workflow's "survey gap"). The other images are made; the gap is logged as a warning. A retry would not change it. | removes the request |
 | `204` | The request can never succeed: unreadable, an unknown `version`, a position outside the sky, a frame outside 3–300. Logged as an error. | removes the request |
-| `500` | An image could not be made or uploaded (hips2fits 5xx, a timeout, a failed check, a storage error) | retries with backoff; after 5 attempts, dead letter |
+| `500` | An image could not be made or uploaded (hips2fits 5xx, a timeout, a failed check, a storage error) | retries with backoff; after 20 attempts, dead letter |
 
 Images made before a failure stay in the bucket. The retry finds them and makes only the rest.
 

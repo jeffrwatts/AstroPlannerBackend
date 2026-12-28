@@ -36,7 +36,7 @@ data class ImageRequest(
     val decDegrees: Double,
     val frameArcmin: Int,
     val name: String,
-    /** For logs only: `lookup`, `photometry` or `replay`. */
+    /** For logs only: `lookup`, `photometry`, `campaigns` or `replay`. */
     val requestedBy: String,
 ) {
     /** Why the request can never succeed, or null when it is valid. */
