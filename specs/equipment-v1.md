@@ -1,6 +1,6 @@
 # Equipment list, format version 1
 
-Telescopes, cameras and smart telescopes the app's equipment picker offers, with the numbers that
+Telescopes, cameras, smart telescopes, and reducers and Barlows the app's equipment picker offers, with the numbers that
 set a field of view (ADR 0009). Choosing an entry fills in the setup form; the user can still edit
 every field, and anything missing is typed in by hand.
 
@@ -26,6 +26,9 @@ additions within v1 are new optional fields, which apps ignore.
   ],
   "smartTelescopes": [
     {"id":"zwo-seestar-s50","brand":"ZWO","model":"Seestar S50","focalLengthMm":250,"apertureMm":50,"sensor":"IMX462","pixelSizeUm":2.9,"widthPx":1920,"heightPx":1080}
+  ],
+  "reducers": [
+    {"id":"celestron-reducer-corrector-f6-3","brand":"Celestron","model":"Reducer/Corrector f/6.3","aliases":["f/6.3 reducer"],"factor":0.63,"type":"reducer","fits":["celestron-c8"]}
   ]
 }
 ```
@@ -65,3 +68,14 @@ Cameras:
 Smart telescopes (fixed optics and camera) have the telescope fields `focalLengthMm` and
 `apertureMm` and the camera fields `sensor`, `pixelSizeUm`, `widthPx` and `heightPx`. The array is
 the image the telescope delivers.
+
+Reducers and Barlows (`reducers`, optional; added 2026-12-28, so apps from before then ignore it):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `factor` | number | What the focal length is multiplied by: below 1 for a reducer (0.63), above 1 for a Barlow or extender (2.5). The nominal factor the maker publishes, usually in the product name; the real one depends on spacing. |
+| `type` | string | `reducer` or `barlow` (Barlows, Powermates, focal extenders). An app shows a type it doesn't know as is. |
+| `fits` | string[]? | Ids from `telescopes` the part is made for: a dedicated reducer. Absent for a part that works with most telescopes. The app lists parts that fit the chosen telescope first. |
+
+Flatteners that leave the focal length unchanged (factor 1) are not listed: they don't change the
+field of view.

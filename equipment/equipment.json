@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "released": "2026-12-26",
+  "released": "2026-12-28",
   "telescopes": [
     {"id":"apertura-10in-carbon-fiber-truss-rc","brand":"Apertura","model":"10\" Carbon Fiber Truss RC","aliases":["ARCT10"],"focalLengthMm":2000,"apertureMm":250,"design":"ritchey-chretien"},
     {"id":"apertura-10in-f-4-imaging-newtonian","brand":"Apertura","model":"10\" f/4 Imaging Newtonian","aliases":["10F4N","10F4TN","Apertura 10\" Truss Tube Newtonian"],"focalLengthMm":1016,"apertureMm":254,"design":"newtonian"},
@@ -235,5 +235,26 @@
     {"id":"zwo-seestar-s30-pro","brand":"ZWO","model":"Seestar S30 Pro","focalLengthMm":160,"apertureMm":30,"sensor":"IMX585","pixelSizeUm":2.9,"widthPx":3840,"heightPx":2160},
     {"id":"zwo-seestar-s50","brand":"ZWO","model":"Seestar S50","focalLengthMm":250,"apertureMm":50,"sensor":"IMX462","pixelSizeUm":2.9,"widthPx":1920,"heightPx":1080},
     {"id":"zwo-seestar-s50-pro","brand":"ZWO","model":"Seestar S50 Pro","focalLengthMm":260,"apertureMm":50,"sensor":"OS08B10","pixelSizeUm":2.9,"widthPx":3840,"heightPx":2160}
+  ],
+  "reducers": [
+    {"id":"baader-vip-modular-barlow-2x","brand":"Baader","model":"VIP Modular Barlow 2x","aliases":["VIP Barlow"],"factor":2.0,"type":"barlow"},
+    {"id":"celestron-edgehd-0-7x-reducer-11","brand":"Celestron","model":"EdgeHD 0.7x Reducer (11\")","aliases":["EdgeHD 11 reducer"],"factor":0.7,"type":"reducer","fits":["celestron-edgehd-11"]},
+    {"id":"celestron-edgehd-0-7x-reducer-14","brand":"Celestron","model":"EdgeHD 0.7x Reducer (14\")","aliases":["EdgeHD 14 reducer"],"factor":0.7,"type":"reducer","fits":["celestron-edgehd-14"]},
+    {"id":"celestron-edgehd-0-7x-reducer-8","brand":"Celestron","model":"EdgeHD 0.7x Reducer (8\")","aliases":["EdgeHD 8 reducer"],"factor":0.7,"type":"reducer","fits":["celestron-edgehd-8"]},
+    {"id":"celestron-luminos-2-5x-barlow","brand":"Celestron","model":"Luminos 2.5x Barlow","factor":2.5,"type":"barlow"},
+    {"id":"celestron-reducer-corrector-f6-3","brand":"Celestron","model":"Reducer/Corrector f/6.3","aliases":["f/6.3 reducer","0.63x reducer"],"factor":0.63,"type":"reducer","fits":["celestron-c6","celestron-c8","celestron-c9-25","celestron-c11","celestron-c14"]},
+    {"id":"celestron-x-cel-lx-2x-barlow","brand":"Celestron","model":"X-Cel LX 2x Barlow","factor":2.0,"type":"barlow"},
+    {"id":"celestron-x-cel-lx-3x-barlow","brand":"Celestron","model":"X-Cel LX 3x Barlow","factor":3.0,"type":"barlow"},
+    {"id":"explore-scientific-focus-extender-2x","brand":"Explore Scientific","model":"Focus Extender 2x","aliases":["2x Barlow"],"factor":2.0,"type":"barlow"},
+    {"id":"explore-scientific-focus-extender-3x","brand":"Explore Scientific","model":"Focus Extender 3x","aliases":["3x Barlow"],"factor":3.0,"type":"barlow"},
+    {"id":"explore-scientific-focus-extender-5x","brand":"Explore Scientific","model":"Focus Extender 5x","aliases":["5x Barlow"],"factor":5.0,"type":"barlow"},
+    {"id":"generic-0-5x-focal-reducer","brand":"Generic","model":"0.5x Focal Reducer","aliases":["0.5x reducer"],"factor":0.5,"type":"reducer"},
+    {"id":"generic-2x-barlow","brand":"Generic","model":"2x Barlow","factor":2.0,"type":"barlow"},
+    {"id":"generic-3x-barlow","brand":"Generic","model":"3x Barlow","factor":3.0,"type":"barlow"},
+    {"id":"sky-watcher-evostar-0-85x-reducer-corrector","brand":"Sky-Watcher","model":"Evostar 0.85x Reducer/Corrector","aliases":["ED80 reducer","ED100 reducer","ED120 reducer"],"factor":0.85,"type":"reducer","fits":["sky-watcher-evostar-80ed","sky-watcher-evostar-100ed","sky-watcher-evostar-120ed"]},
+    {"id":"tele-vue-powermate-2-5x","brand":"Tele Vue","model":"Powermate 2.5x","factor":2.5,"type":"barlow"},
+    {"id":"tele-vue-powermate-2x","brand":"Tele Vue","model":"Powermate 2x","factor":2.0,"type":"barlow"},
+    {"id":"tele-vue-powermate-4x","brand":"Tele Vue","model":"Powermate 4x","factor":4.0,"type":"barlow"},
+    {"id":"tele-vue-powermate-5x","brand":"Tele Vue","model":"Powermate 5x","factor":5.0,"type":"barlow"}
   ]
 }
