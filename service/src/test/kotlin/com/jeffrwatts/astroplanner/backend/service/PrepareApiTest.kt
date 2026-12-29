@@ -7,6 +7,7 @@ import com.jeffrwatts.astroplanner.backend.resolver.ResolverChain
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -23,6 +24,7 @@ import java.io.File
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -121,6 +123,28 @@ class PrepareApiTest {
         assertEquals(HttpStatusCode.OK, done.status)
         assertEquals("WRITTEN", done.bodyAsText())
         assertEquals(HttpStatusCode.OK, client.post(WORKER_PATH) { setBody("not json") }.status, "never retried")
+    }
+
+    @Test
+    fun onlyTheQueuesLastAttemptGivesUp() {
+        assertFalse(isLastAttempt(null))
+        assertFalse(isLastAttempt("0"))
+        assertFalse(isLastAttempt("${PREPARE_MAX_ATTEMPTS - 2}"))
+        assertTrue(isLastAttempt("${PREPARE_MAX_ATTEMPTS - 1}"))
+        assertTrue(isLastAttempt("$PREPARE_MAX_ATTEMPTS"))
+        assertFalse(isLastAttempt("not a number"))
+    }
+
+    @Test
+    fun theLastAttemptStillAnswers503() = testApplication {
+        val preparer = StarPreparer({ mapOf(star.id to star) }, { _, _, _ -> error("HTTP 503") }, store, clock)
+        application { workerApi(preparer, ready = { true }) }
+
+        val last = client.post(WORKER_PATH) {
+            header(TASK_RETRY_COUNT_HEADER, "${PREPARE_MAX_ATTEMPTS - 1}")
+            setBody("""{"id":"vsx136545"}""")
+        }
+        assertEquals(HttpStatusCode.ServiceUnavailable, last.status)
     }
 
     @Test

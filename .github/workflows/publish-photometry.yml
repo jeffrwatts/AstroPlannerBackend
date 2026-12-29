@@ -31,10 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check the files parse and hold entries
+      - name: Check the files against their formats (specs/photometry-index-v1.md, photometry-stars-v1.md)
         run: |
-          jq -e '.version == 1 and (.targets | length) > 0' photometry/out/index.json > /dev/null
-          for f in photometry/out/fields/*.json; do jq -e '.version == 1 and .star.kind == "standard_field"' "$f" > /dev/null; done
+          specs/checks/check.sh photometry-index-v1 photometry/out/index.json
+          specs/checks/check.sh photometry-stars-v1 photometry/out/fields/*.json
 
       - uses: google-github-actions/auth@v3
         with:
@@ -53,3 +53,10 @@ jobs:
           gcloud storage cp photometry/out/fields/*.json "gs://$BUCKET/photometry/v1/fields/" \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=3600'
           echo "Published $(ls photometry/out/fields/*.json | wc -l) standard field files to https://storage.googleapis.com/$BUCKET/photometry/v1/fields/" >> "$GITHUB_STEP_SUMMARY"
+
+      # The index is stored gzipped, so this also checks that phones get it decoded.
+      - name: Read them back as phones do
+        run: |
+          specs/checks/readback.sh photometry-index-v1 photometry/out/index.json "https://storage.googleapis.com/$BUCKET/photometry/v1/index.json"
+          first=$(ls photometry/out/fields/*.json | head -n 1)
+          specs/checks/readback.sh photometry-stars-v1 "$first" "https://storage.googleapis.com/$BUCKET/photometry/v1/fields/$(basename "$first")"

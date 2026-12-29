@@ -34,6 +34,7 @@ step "Enable Cloud Tasks"
 gcloud services enable cloudtasks.googleapis.com || FAILED=1
 
 step "Queue $QUEUE: one task at a time, at most one every 20 seconds (AAVSO's spacing)"
+# --max-attempts is PREPARE_MAX_ATTEMPTS in the service (Application.kt): change both together.
 QUEUE_SETTINGS=(--max-concurrent-dispatches=1 --max-dispatches-per-second=0.05 --max-attempts=6 --min-backoff=60s --max-backoff=3600s)
 create gcloud tasks queues create "$QUEUE" --location="$REGION" "${QUEUE_SETTINGS[@]}"
 gcloud tasks queues update "$QUEUE" --location="$REGION" "${QUEUE_SETTINGS[@]}" --quiet >/dev/null && echo "settings applied" || FAILED=1

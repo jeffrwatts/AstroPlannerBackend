@@ -46,10 +46,18 @@ jobs:
       - name: Build
         run: ./gradlew :photometry:run --args="campaigns $RUNNER_TEMP/previous.json"
 
-      - name: Check the file parses and lists campaigns
+      # A failure keeps yesterday's file. Fewer than half of yesterday's campaigns is more likely a
+      # problem reading AAVSO than campaigns closing overnight.
+      - name: Check the file against its format (specs/photometry-campaigns-v1.md)
         run: |
-          jq -e '.version == 1 and (.campaigns | length) > 0' photometry/build/campaigns/campaigns.json > /dev/null
           cat photometry/build/campaigns/campaigns-report.md >> "$GITHUB_STEP_SUMMARY"
+          specs/checks/check.sh photometry-campaigns-v1 photometry/build/campaigns/campaigns.json
+          now=$(jq '.campaigns | length' photometry/build/campaigns/campaigns.json)
+          before=$(jq '.campaigns | length' "$RUNNER_TEMP/previous.json" 2>/dev/null || echo 0)
+          if [ "$before" -ge 4 ] && [ $((now * 2)) -lt "$before" ]; then
+            echo "Only $now campaigns, from $before yesterday: not published." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - uses: google-github-actions/auth@v3
         with:
@@ -63,6 +71,9 @@ jobs:
           gcloud storage cp photometry/build/campaigns/campaigns.json "gs://$BUCKET/photometry/v1/campaigns.json" \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=21600'
           echo "Published to https://storage.googleapis.com/$BUCKET/photometry/v1/campaigns.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Read it back as phones do
+        run: specs/checks/readback.sh photometry-campaigns-v1 photometry/build/campaigns/campaigns.json "https://storage.googleapis.com/$BUCKET/photometry/v1/campaigns.json"
 
       # Through the queue the lookup service and ops/seed-stars.sh use, so AAVSO is still asked at most
       # once every 20 s. Stars with a file are skipped (the worker refreshes on use), so users' own

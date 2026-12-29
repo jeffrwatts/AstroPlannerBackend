@@ -100,7 +100,9 @@ no ephemeris, it is added without predicted maxima, and the app says so.
     task is refused as a duplicate, and AAVSO is asked once.
   - **Its worker makes one VSP chart request per task.** It writes the star file and the raw VSP
     answer, the latter kept for rebuilds. A task that fails every retry is logged, since Cloud Tasks
-    has no dead-letter queue.
+    has no dead-letter queue. *Amended:* the last attempt's failure is logged as an error ("gave up
+    after 6 attempts"), and a Cloud Monitoring alert on that line emails the owner at most hourly
+    (`ops/setup-monitoring.sh`).
 - **Limits:** App Check is enforced on the service, as it is today. A daily cap on new stars
   prepared (proposed 200) bounds what one bad client can ask of AAVSO. Stars already cached are
   never capped.
