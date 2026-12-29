@@ -36,7 +36,9 @@ jobs:
           jq -e '.version == 1 and (.released | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
             and (.telescopes | length) > 0 and (.cameras | length) > 0 and (.smartTelescopes | length) > 0
             and ([.telescopes[], .smartTelescopes[]] | all(.focalLengthMm > 0))
-            and ([.cameras[], .smartTelescopes[]] | all(.pixelSizeUm > 0 and .widthPx > 0 and .heightPx > 0))' \
+            and ([.cameras[], .smartTelescopes[]] | all(.pixelSizeUm > 0 and .widthPx > 0 and .heightPx > 0))
+            and ((.reducers // []) | all(.factor > 0 and .factor != 1))
+            and ([.telescopes[].id] as $ids | (.reducers // []) | all((.fits // []) | all(. as $f | $ids | index($f))))' \
             equipment/equipment.json > /dev/null
 
       - uses: google-github-actions/auth@v3
@@ -50,4 +52,4 @@ jobs:
         run: |
           gcloud storage cp equipment/equipment.json "gs://$BUCKET/equipment/v1/equipment.json" \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=86400'
-          echo "Published $(jq '.telescopes | length' equipment/equipment.json) telescopes, $(jq '.cameras | length' equipment/equipment.json) cameras and $(jq '.smartTelescopes | length' equipment/equipment.json) smart telescopes to https://storage.googleapis.com/$BUCKET/equipment/v1/equipment.json" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published $(jq '.telescopes | length' equipment/equipment.json) telescopes, $(jq '.cameras | length' equipment/equipment.json) cameras, $(jq '.smartTelescopes | length' equipment/equipment.json) smart telescopes and $(jq '.reducers // [] | length' equipment/equipment.json) reducers and Barlows to https://storage.googleapis.com/$BUCKET/equipment/v1/equipment.json" >> "$GITHUB_STEP_SUMMARY"
