@@ -230,15 +230,23 @@ fun Application.workerApi(preparer: StarPreparer, ready: suspend () -> Boolean) 
     routing {
         get("/health") { call.respondText("ok") }
         post(WORKER_PATH) {
-            if (!ready()) return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("The photometry index is not loaded yet."))
+            val lastAttempt = isLastAttempt(call.request.headers[TASK_RETRY_COUNT_HEADER])
             val request = runCatching { starJson.decodeFromString(PrepareRequest.serializer(), call.receiveText()) }.getOrNull()
                 ?: return@post call.respond(HttpStatusCode.OK, ErrorResponse("Not a prepare request; dropped."))
+            if (!ready()) {
+                if (lastAttempt) log.error("prepare {} {}: the photometry index never loaded", request.id, GAVE_UP)
+                return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("The photometry index is not loaded yet."))
+            }
             val outcome = try {
                 preparer.prepare(request.id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                log.warn("prepare {} failed; Cloud Tasks will retry: {}", request.id, e.message)
+                if (lastAttempt) {
+                    log.error("prepare {} {}: {}", request.id, GAVE_UP, e.message)
+                } else {
+                    log.warn("prepare {} failed; Cloud Tasks will retry: {}", request.id, e.message)
+                }
                 return@post call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Try again later."))
             }
             if (outcome == PrepareOutcome.NOT_ON_LIST) log.warn("prepare {}: not on the variable list; dropped", request.id)
@@ -248,6 +256,19 @@ fun Application.workerApi(preparer: StarPreparer, ready: suspend () -> Boolean) 
 }
 
 const val WORKER_PATH = "/tasks/prepare-star"
+
+/** Cloud Tasks' count of earlier attempts at a task: 0 on the first. */
+const val TASK_RETRY_COUNT_HEADER = "X-CloudTasks-TaskRetryCount"
+
+/** The queue's `--max-attempts`, as `ops/setup-photometry-preparation.sh` sets it. */
+const val PREPARE_MAX_ATTEMPTS = 6
+
+/** In the log line of a star the queue drops; the alert in `ops/setup-monitoring.sh` matches it. */
+const val GAVE_UP = "gave up after $PREPARE_MAX_ATTEMPTS attempts"
+
+/** True on the queue's last attempt, after which Cloud Tasks drops the task without a word. */
+fun isLastAttempt(retryCountHeader: String?): Boolean =
+    (retryCountHeader?.toIntOrNull() ?: 0) >= PREPARE_MAX_ATTEMPTS - 1
 
 /**
  * The image worker's one route, for Pub/Sub's push subscription (`specs/image-requests.md`). Pub/Sub

@@ -107,6 +107,10 @@ stars in `photometry/data/seed-stars.csv`. The workflow deploys the worker with 
 The queue, its service accounts and their grants are set up once with
 [`ops/setup-photometry-preparation.sh`](ops/setup-photometry-preparation.sh).
 
+When the worker gives up on a star after the queue's last attempt, it logs an error and a Cloud
+Monitoring alert emails the owner, set up once with
+[`ops/setup-monitoring.sh`](ops/setup-monitoring.sh).
+
 Pause preparation (requests are still accepted; queued tasks wait):
 
 ```
@@ -117,6 +121,18 @@ gcloud tasks queues pause aavso-chart-requests --location us-west1
 
 ```
 ./gradlew check
+```
+
+## Checking data files
+
+Every publish workflow checks its file against its format in `specs/` before uploading it
+(`specs/checks/check.sh`), and reads it back from its public URL afterwards as phones do
+(`specs/checks/readback.sh`), gzip included. A file that fails is not published, and phones keep the
+copy they have. CI runs the same checks on the committed files and on broken copies of them
+(`specs/checks/test.sh`). Check a file by hand:
+
+```
+specs/checks/check.sh catalog-v2 catalog/out/catalog.json
 ```
 
 ## Credits

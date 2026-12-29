@@ -31,8 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check the file parses and holds objects
-        run: jq -e '.version == 2 and (.objects | length) > 0' catalog/out/catalog.json > /dev/null
+      - name: Check the file against its format (specs/catalog-v2.md)
+        run: specs/checks/check.sh catalog-v2 catalog/out/catalog.json
 
       - uses: google-github-actions/auth@v3
         with:
@@ -47,3 +47,6 @@ jobs:
           gcloud storage cp catalog/out/catalog.json "gs://$BUCKET/catalog/v2/catalog.json" \
             --content-type='application/json; charset=utf-8' --cache-control='public, max-age=3600'
           echo "Published $(jq '.objects | length' catalog/out/catalog.json) objects to https://storage.googleapis.com/$BUCKET/catalog/v2/catalog.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Read it back as phones do
+        run: specs/checks/readback.sh catalog-v2 catalog/out/catalog.json "https://storage.googleapis.com/$BUCKET/catalog/v2/catalog.json"
