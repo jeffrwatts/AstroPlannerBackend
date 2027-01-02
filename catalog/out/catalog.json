@@ -3662,6 +3662,22 @@
             "frameArcmin": 35
         },
         {
+            "id": "ngc1360",
+            "name": "Robin's Egg Nebula",
+            "designations": [
+                "NGC 1360"
+            ],
+            "catalogs": [],
+            "raHours": 3.5540694,
+            "decDegrees": -25.8717222,
+            "type": "nebula",
+            "subType": "Planetary Nebula",
+            "sizeArcmin": {
+                "major": 6.42
+            },
+            "frameArcmin": 12
+        },
+        {
             "id": "ngc1365",
             "name": "Great Barred Spiral Galaxy",
             "designations": [
@@ -3719,6 +3735,24 @@
                 "major": 320.0
             },
             "frameArcmin": 300
+        },
+        {
+            "id": "ngc1532",
+            "name": "NGC 1532",
+            "designations": [
+                "NGC 1532",
+                "PGC 14638"
+            ],
+            "catalogs": [],
+            "raHours": 4.2012028,
+            "decDegrees": -32.8742222,
+            "type": "galaxy",
+            "subType": "Barred Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 11.27,
+                "minor": 3.09
+            },
+            "frameArcmin": 20
         },
         {
             "id": "ngc1788",
