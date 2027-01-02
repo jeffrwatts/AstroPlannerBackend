@@ -3721,6 +3721,24 @@
             "frameArcmin": 300
         },
         {
+            "id": "ngc1532",
+            "name": "NGC 1532",
+            "designations": [
+                "NGC 1532",
+                "PGC 14638"
+            ],
+            "catalogs": [],
+            "raHours": 4.2012028,
+            "decDegrees": -32.8742222,
+            "type": "galaxy",
+            "subType": "Barred Spiral Galaxy",
+            "sizeArcmin": {
+                "major": 11.27,
+                "minor": 3.09
+            },
+            "frameArcmin": 20
+        },
+        {
             "id": "ngc1788",
             "name": "NGC 1788",
             "designations": [
